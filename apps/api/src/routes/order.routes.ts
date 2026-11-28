@@ -1,4 +1,5 @@
 import { Router, Request, Response, NextFunction } from 'express';
+import { randomUUID } from 'crypto';
 import { prisma } from '../config/database';
 import { sendSuccess, sendCreated } from '../utils/api-response';
 import { AppError } from '../middleware/error.middleware';
@@ -123,7 +124,7 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
       }
 
       // Validation 3: Check stock count (if finite)
-      const currentStock = dbItem.stockCount ?? dbItem.inventory[0]?.stockCount ?? null;
+      const currentStock = dbItem.stockCount ?? dbItem.inventory?.stockCount ?? null;
       if (currentStock !== null && currentStock < reqItem.quantity) {
         return next(
           new AppError(
