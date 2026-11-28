@@ -1,7 +1,24 @@
+
 import { z } from 'zod';
 
 // ============================================================
 // Order Zod Schemas
+// ============================================================
+
+// Modifier selection sent by customer or waiter.
+// Server will verify the option and calculate its actual price.
+export const modifierSelectionSchema = z.object({
+  optionId: z.string().min(1, 'Modifier option ID is required'),
+  action: z.enum(['ADD', 'REMOVE', 'SELECT']),
+  quantity: z.number().int().min(1).max(20).default(1),
+});
+
+export type ModifierSelectionInput = z.infer<
+  typeof modifierSelectionSchema
+>;
+
+// ============================================================
+// Order Item Schema
 // ============================================================
 
 const orderItemSchema = z.object({
@@ -10,6 +27,9 @@ const orderItemSchema = z.object({
   price: z.number().optional(),
   quantity: z.number().int().min(1, 'Quantity must be at least 1').max(20),
   specialInstructions: z.string().max(500).trim().optional(),
+
+  // Optional to keep existing orders and clients compatible.
+  modifiers: z.array(modifierSelectionSchema).max(50).optional(),
 });
 
 /** Payment methods supported by the platform */

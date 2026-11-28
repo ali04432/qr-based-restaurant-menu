@@ -57,7 +57,7 @@ export class ThermalPrinterService {
       lines.push(center('END OF KOT'));
     } else {
       // CUSTOMER BILL
-      lines.push(center(options.restaurantName || 'SILVER SAPOON'));
+      lines.push(center(options.restaurantName || 'TABLETAP'));
       lines.push(center('FINE DINING & RESTAURANT OS'));
       lines.push(center('TAX INVOICE / DINING BILL'));
       lines.push(divider);
@@ -81,7 +81,7 @@ export class ThermalPrinterService {
       if (options.total !== undefined) lines.push(row('TOTAL PAID:', `Rs. ${options.total.toLocaleString()}`));
       lines.push(divider);
       lines.push(center(`Payment: ${options.paymentMethod || 'CASH'}`));
-      lines.push(center('Thank you for visiting Silver Sapoon!'));
+      lines.push(center('Thank you for visiting us! Powered by TableTap'));
       lines.push(center('Please scan the QR code to review us.'));
     }
 

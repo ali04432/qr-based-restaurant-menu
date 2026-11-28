@@ -37,6 +37,7 @@ import adminAuditRouter from './admin/audit.routes';
 import adminCustomerRouter from './admin/customer.routes';
 import adminArRouter from './admin/ar.routes';
 import adminEventRouter from './admin/event.routes';
+import adminModifierRouter from './admin/modifier.routes';
 import waiterRouter from './waiter.routes';
 import cashierRouter from './cashier.routes';
 
@@ -91,6 +92,7 @@ router.use('/admin/audit', adminAuditRouter);                      // REQ-21: En
 router.use('/admin/customers', adminCustomerRouter);              // Customer Directory & Order History
 router.use('/admin/ar', adminArRouter);                           // Phase 4: AR Asset Management & Telemetry
 router.use('/admin/events', adminEventRouter);                    // Phase 6: Event Management
+router.use('/admin/modifiers', adminModifierRouter);              // Food Customization: Modifier Groups & Options
 
 // ── Phase 5: Waiter & Cashier POS System routes
 router.use('/waiter', waiterRouter);

@@ -224,7 +224,7 @@ export const mockMenuItems: MenuItem[] = [
     modelUrl: '/models/silver_sapoon_burger.glb',
     arAsset: {
       id: 'mock-ar-4',
-      name: 'Silver Sapoon Burger 3D Model',
+      name: 'TableTap Burger 3D Model',
       assetType: 'MODEL_3D',
       modelUrl: '/models/silver_sapoon_burger.glb',
       iosModelUrl: '/models/silver_sapoon_burger.usdz',

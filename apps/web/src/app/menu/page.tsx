@@ -67,7 +67,7 @@ function MenuContent() {
               <div className="max-w-3xl">
                 <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em] text-[var(--accent-gold)]">
                   <UtensilsCrossed className="h-3.5 w-3.5" />
-                  Silver Sapoon Menu
+                  TableTap Menu
                 </div>
 
                 <h1 className="mt-3 text-3xl font-black tracking-tight text-[var(--text-primary)] sm:text-4xl lg:text-5xl">

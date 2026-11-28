@@ -27,6 +27,7 @@ import { useTableContext } from '../../../../context/TableContext';
 import { menuService } from '../../../../services/menu.service';
 import { getArAssetForItem, trackArEvent, ArAssetData } from '../../../../services/ar.service';
 import { MenuItem } from '@qr-menu/shared';
+import FoodCustomizationModal from '../../../../components/customer/FoodCustomizationModal';
 
 export default function FoodDetailsPage() {
   const params = useParams();
@@ -42,9 +43,14 @@ export default function FoodDetailsPage() {
   const [quantity, setQuantity] = useState(1);
   const [instructions, setInstructions] = useState('');
   const [added, setAdded] = useState(false);
+  const [isCustomizing, setIsCustomizing] = useState(false);
   const [arAsset, setArAsset] = useState<ArAssetData | null>(null);
 
   const isFavorite = item ? favorites.includes(item.id) : false;
+  const hasModifiers = Boolean(
+    (item as any)?.hasRequiredModifiers ||
+    ((item as any)?.modifierGroups && (item as any)?.modifierGroups.length > 0)
+  );
 
   const loadDish = useCallback(async () => {
     if (!itemId) {
@@ -125,9 +131,27 @@ export default function FoodDetailsPage() {
   const handleAddToCart = () => {
     if (!item || item.isAvailable === false) return;
 
+    if (hasModifiers) {
+      setIsCustomizing(true);
+      return;
+    }
+
     addToCart(item, quantity, instructions);
     setAdded(true);
 
+    window.setTimeout(() => {
+      setAdded(false);
+    }, 1800);
+  };
+
+  const handleCustomizationConfirm = (data: {
+    selectedModifiers: any[];
+    quantity: number;
+    specialInstructions: string;
+  }) => {
+    if (!item) return;
+    addToCart(item, data.quantity, data.specialInstructions, data.selectedModifiers);
+    setAdded(true);
     window.setTimeout(() => {
       setAdded(false);
     }, 1800);
@@ -329,7 +353,7 @@ export default function FoodDetailsPage() {
               <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--accent-gold)]">
                 <span>{item.categoryId?.replace(/^cat-/, '').toUpperCase() || 'MAIN'}</span>
                 <span className="text-[var(--text-muted)]">•</span>
-                <span>Silver Sapoon</span>
+                <span>TableTap</span>
               </div>
 
               <h1 className="mt-3 text-3xl font-black tracking-tight text-[var(--text-primary)] sm:text-4xl">
@@ -467,12 +491,26 @@ export default function FoodDetailsPage() {
               ) : (
                 <>
                   <ShoppingCart className="h-5 w-5" />
-                  Add {quantity} to Cart (Rs. {(Number(item.price) * quantity).toLocaleString('en-PK')})
+                  {hasModifiers
+                    ? `Customize & Add (${quantity})`
+                    : `Add ${quantity} to Cart (Rs. ${(Number(item.price) * quantity).toLocaleString('en-PK')})`}
                 </>
               )}
             </button>
           </div>
         </div>
+
+        {/* Customization modal */}
+        {isCustomizing && (
+          <FoodCustomizationModal
+            isOpen={isCustomizing}
+            item={item as any}
+            initialQuantity={quantity}
+            initialInstructions={instructions}
+            onClose={() => setIsCustomizing(false)}
+            onConfirm={handleCustomizationConfirm}
+          />
+        )}
 
         {/* Pairing */}
         {suggestions.length > 0 && (

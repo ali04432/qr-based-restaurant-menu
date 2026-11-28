@@ -15,8 +15,8 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Silver Sapoon',
-    template: '%s | Silver Sapoon',
+    default: 'TableTap',
+    template: '%s | TableTap',
   },
   description:
     'Scan, order, and track — a seamless QR-based restaurant dining experience.',
@@ -26,13 +26,18 @@ export const metadata: Metadata = {
     'digital menu',
     'online ordering',
     'food ordering',
-    'Silver Sapoon',
+    'TableTap',
   ],
-  authors: [{ name: 'Silver Sapoon' }],
+  authors: [{ name: 'TableTap' }],
   robots: {
     index: true,
     follow: true,
   },
+  icons: {
+    icon: '/images/tabletap-logo.png',
+    apple: '/images/tabletap-logo.png',
+  },
+  manifest: '/manifest.json',
 };
 
 export const viewport: Viewport = {

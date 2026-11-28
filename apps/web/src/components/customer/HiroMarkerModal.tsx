@@ -19,7 +19,7 @@ export default function HiroMarkerModal({ isOpen, onClose }: HiroMarkerModalProp
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Silver Sapoon — Hiro AR Marker</title>
+          <title>TableTap — Hiro AR Marker</title>
           <style>
             body {
               font-family: system-ui, sans-serif;
@@ -44,7 +44,7 @@ export default function HiroMarkerModal({ isOpen, onClose }: HiroMarkerModalProp
           </style>
         </head>
         <body>
-          <h1>Silver Sapoon — Hiro AR Dining Marker</h1>
+          <h1>TableTap — Hiro AR Dining Marker</h1>
           <p>Place this printed marker on your dining table, then point your phone camera at it to see the dish in full 3D AR.</p>
           <div class="marker-box">
             <img src="/ar/hiro-marker.png" alt="Hiro Marker" />

@@ -78,7 +78,7 @@ export default function HomePage() {
 
                 <p className="mt-1 text-sm text-[var(--text-secondary)]">
                   {activeCategory === 'All'
-                    ? 'Discover something delicious from Silver Sapoon.'
+                    ? 'Discover something delicious from TableTap.'
                     : `Finest ${activeCategory.toLowerCase()} prepared fresh by our culinary team.`}
                 </p>
               </div>
@@ -92,7 +92,7 @@ export default function HomePage() {
                 <div className="overflow-hidden rounded-3xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6 sm:p-8 relative">
                   <div className="absolute top-0 right-0 w-80 h-80 bg-[var(--accent-orange)]/5 rounded-full blur-3xl pointer-events-none" />
                   <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--accent-orange)]">
-                    Silver Sapoon
+                    TableTap
                   </p>
 
                   <h2 className="mt-2 text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl">

@@ -64,7 +64,7 @@ export default function ProfilePage() {
 
           <div className="mt-5">
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--accent-gold)]">
-              Silver Sapoon
+              TableTap
             </p>
 
             <h1 className="mt-1 text-3xl font-black tracking-tight text-[var(--text-primary)] sm:text-4xl">
@@ -93,7 +93,7 @@ export default function ProfilePage() {
                   </p>
 
                   <h2 className="mt-1 text-2xl font-black text-[var(--text-primary)]">
-                    Silver Sapoon Guest
+                    TableTap Guest
                   </h2>
 
                   <p className="mt-1 text-sm text-[var(--text-secondary)]">
@@ -115,7 +115,7 @@ export default function ProfilePage() {
                 </h2>
 
                 <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                  Choose how Silver Sapoon looks on your device.
+                  Choose how TableTap looks on your device.
                 </p>
               </div>
 

@@ -305,17 +305,15 @@ export default function CustomerSidebar() {
           type="button"
           onClick={() => navigate('/')}
           className="group flex w-full items-center gap-3 text-left"
-          aria-label="Go to Silver Sapoon home"
+          aria-label="Go to TableTap home"
         >
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--accent-gold)]/30 bg-[var(--accent-gold)]/10">
-            <UtensilsCrossed className="h-5 w-5 text-[var(--accent-gold)]" />
-          </div>
-
           <div className="min-w-0">
-            <div className="truncate font-serif text-lg font-semibold tracking-wide text-[var(--text-primary)]">
-              Silver Sapoon
-            </div>
-            <div className="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.28em] text-[var(--accent-gold)]">
+            <img
+              src="/images/tabletap-logo.png"
+              alt="TableTap"
+              className="h-8 w-auto object-contain max-w-[170px]"
+            />
+            <div className="mt-1 text-[9px] font-semibold uppercase tracking-[0.28em] text-[var(--accent-gold)]">
               Gourmet Dining
             </div>
           </div>
@@ -436,7 +434,7 @@ export default function CustomerSidebar() {
         </button>
 
         <div className="mt-3 px-3 text-[9px] leading-relaxed text-[var(--text-muted)]">
-          Silver Sapoon Customer
+          TableTap Customer
           <br />
           Premium dining experience
         </div>

@@ -40,7 +40,7 @@ export class EmailService {
 <body style="margin: 0; padding: 24px; background-color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
   <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; padding: 24px;">
     <div style="text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 16px; margin-bottom: 20px;">
-      <h1 style="margin: 0; font-size: 20px; color: #0f172a; letter-spacing: -0.5px;">Silver Sapoon Restaurant</h1>
+      <h1 style="margin: 0; font-size: 20px; color: #0f172a; letter-spacing: -0.5px;">TableTap Restaurant</h1>
       <p style="margin: 4px 0 0; font-size: 12px; color: #64748b;">Official Tax Invoice & Dining Receipt</p>
     </div>
 

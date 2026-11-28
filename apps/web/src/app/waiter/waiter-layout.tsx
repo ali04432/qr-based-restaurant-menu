@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 // ============================================================
-// Silver Sapoon — Waiter-Specific Layout
+// TableTap — Waiter-Specific Layout
 // Design: #0B0B0D bg, #0F0F12 sidebar, #D6A84F gold accent
 // ============================================================
 
@@ -116,14 +116,13 @@ export function WaiterLayout({
       <div className="px-6 pt-6 pb-5 border-b border-[#1F1F24]">
         <div className="flex items-center justify-between">
           <div>
-            <h1
-              className="text-lg font-semibold tracking-wide"
-              style={{ color: '#D6A84F', fontFamily: 'Playfair Display, Georgia, serif' }}
-            >
-              Silver Sapoon
-            </h1>
-            <p className="text-[11px] mt-0.5" style={{ color: '#A39F96' }}>
-              Waiter Panel · Live service
+            <img
+              src="/images/tabletap-logo.png"
+              alt="TableTap"
+              className="h-9 w-auto object-contain max-w-[150px]"
+            />
+            <p className="text-[11px] mt-1 text-[#E6A52E] font-medium tracking-wide">
+              Waiter Panel · Live Service
             </p>
           </div>
           {/* Mobile close */}

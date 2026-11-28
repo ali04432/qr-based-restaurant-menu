@@ -197,13 +197,22 @@ export default function CheckoutPage() {
                             cartItem.menuItem.name,
 
                         price:
-                            cartItem.menuItem.price,
+                            cartItem.unitPrice || cartItem.menuItem.price,
 
                         quantity:
                             cartItem.quantity,
 
                         specialInstructions:
-                            cartItem.specialInstructions || (orderNotes ? orderNotes : undefined),
+                            cartItem.specialInstructions ? cartItem.specialInstructions.trim() : undefined,
+
+                        modifiers:
+                            cartItem.selectedModifiers && cartItem.selectedModifiers.length > 0
+                                ? cartItem.selectedModifiers.map((m) => ({
+                                    optionId: m.optionId,
+                                    action: m.action,
+                                    quantity: m.quantity || 1,
+                                }))
+                                : undefined,
                     })
                 ),
             };
@@ -324,7 +333,7 @@ export default function CheckoutPage() {
                         </div>
 
                         <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--accent-gold)]">
-                            Silver Sapoon
+                            TableTap
                         </p>
 
                         <h1 className="mt-2 text-2xl font-black text-[var(--text-primary)] sm:text-3xl">
@@ -363,7 +372,7 @@ export default function CheckoutPage() {
                         </Link>
 
                         <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--accent-gold)]">
-                            Silver Sapoon
+                            TableTap
                         </p>
 
                         <h1 className="mt-1 text-3xl font-black tracking-tight text-[var(--text-primary)] sm:text-4xl">
@@ -661,14 +670,16 @@ export default function CheckoutPage() {
                                 {cart.map((item) => {
                                     const menuItem =
                                         item.menuItem;
-
+                                    const unitPrice =
+                                        item.unitPrice ||
+                                        menuItem.price;
                                     const lineTotal =
-                                        menuItem.price *
-                                        item.quantity;
+                                        item.itemTotal ||
+                                        unitPrice * item.quantity;
 
                                     return (
                                         <div
-                                            key={menuItem.id}
+                                            key={item.id}
                                             className="flex gap-3 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-elevated)] p-3"
                                         >
                                             <img
@@ -686,7 +697,7 @@ export default function CheckoutPage() {
 
                                                         <p className="mt-1 text-xs text-[var(--text-secondary)]">
                                                             Rs.{' '}
-                                                            {menuItem.price.toLocaleString(
+                                                            {unitPrice.toLocaleString(
                                                                 'en-PK'
                                                             )}{' '}
                                                             × {item.quantity}
@@ -700,6 +711,27 @@ export default function CheckoutPage() {
                                                         )}
                                                     </span>
                                                 </div>
+
+                                                {/* Modifiers List in Checkout */}
+                                                {item.selectedModifiers && item.selectedModifiers.length > 0 && (
+                                                    <div className="mt-2 flex flex-wrap gap-1.5">
+                                                        {item.selectedModifiers.map((mod, idx) => (
+                                                            <span
+                                                                key={idx}
+                                                                className={`inline-flex items-center text-[10px] px-2 py-0.5 rounded-md border font-medium ${
+                                                                    mod.action === 'REMOVE'
+                                                                        ? 'bg-red-950/40 text-red-300 border-red-800/40 line-through'
+                                                                        : mod.action === 'ADD'
+                                                                        ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+                                                                        : 'bg-cyan-950/40 text-cyan-300 border-cyan-800/40'
+                                                                }`}
+                                                            >
+                                                                {mod.action === 'REMOVE' ? `No ${mod.optionName}` : mod.optionName}
+                                                                {mod.priceAdjustment ? ` (+Rs. ${Number(mod.priceAdjustment).toFixed(0)})` : ''}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                )}
 
                                                 {item.specialInstructions && (
                                                     <p className="mt-2 text-[10px] text-[var(--text-muted)]">

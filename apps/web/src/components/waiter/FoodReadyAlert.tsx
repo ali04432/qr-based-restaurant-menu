@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useCallback } from 'react';
 import { Bell, X, ChefHat } from 'lucide-react';
 
 // ============================================================
-// Silver Sapoon — Food Ready Alert System
+// TableTap — Food Ready Alert System
 // Plays audible chime + shows toast when order status = READY
 // Deduplicates by orderId using a persistent ref Set
 // ============================================================

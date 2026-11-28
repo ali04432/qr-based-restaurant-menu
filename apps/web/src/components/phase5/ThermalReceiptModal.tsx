@@ -188,8 +188,8 @@ ${receipt.amountReceived ? `Received:       PKR ${receipt.amountReceived.toLocal
 
             {/* Footer */}
             <div className="text-center text-[10px] text-neutral-600 pt-1">
-              <p className="font-semibold text-neutral-800">Thank you for dining with Silver Sapoon!</p>
-              <p>For feedback: support@silversapoon.com</p>
+              <p className="font-semibold text-neutral-800">Thank you for dining with {receipt.restaurantName || 'us'}!</p>
+              <p>Powered by TableTap OS</p>
             </div>
           </div>
         </div>

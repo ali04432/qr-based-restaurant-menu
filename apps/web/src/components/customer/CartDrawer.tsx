@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import {
     Minus,
@@ -10,15 +10,18 @@ import {
     X,
     ArrowRight,
     ReceiptText,
+    SlidersHorizontal,
 } from 'lucide-react';
 
-import { useCart } from '../../context/CartContext';
+import { useCart, CartItem } from '../../context/CartContext';
+import FoodCustomizationModal from './FoodCustomizationModal';
 
 export default function CartDrawer() {
     const {
         cart,
         removeFromCart,
         updateQuantity,
+        updateCartItem,
         clearCart,
         subtotal,
         tax,
@@ -27,6 +30,8 @@ export default function CartDrawer() {
         isCartOpen,
         closeDrawer,
     } = useCart();
+
+    const [editingItem, setEditingItem] = useState<CartItem | null>(null);
 
     if (!isCartOpen) {
         return null;
@@ -37,6 +42,21 @@ export default function CartDrawer() {
             total + item.quantity,
         0
     );
+
+    const handleEditConfirm = (data: {
+        cartItemId?: string;
+        selectedModifiers: any[];
+        quantity: number;
+        specialInstructions: string;
+    }) => {
+        if (!editingItem) return;
+        updateCartItem(editingItem.id, {
+            quantity: data.quantity,
+            specialInstructions: data.specialInstructions,
+            selectedModifiers: data.selectedModifiers,
+        });
+        setEditingItem(null);
+    };
 
     return (
         <>
@@ -131,16 +151,17 @@ export default function CartDrawer() {
 
                             {/* Items */}
                             {cart.map((item) => {
-                                const menuItem =
-                                    item.menuItem;
-
-                                const lineTotal =
-                                    menuItem.price *
-                                    item.quantity;
+                                const menuItem = item.menuItem;
+                                const unitPrice = item.unitPrice || Number(menuItem.price) || 0;
+                                const lineTotal = item.itemTotal || (unitPrice * item.quantity);
+                                const hasMods = Boolean(
+                                    (item.selectedModifiers && item.selectedModifiers.length > 0) ||
+                                    (menuItem.modifierGroups && menuItem.modifierGroups.length > 0)
+                                );
 
                                 return (
                                     <div
-                                        key={menuItem.id}
+                                        key={item.id}
                                         className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-3"
                                     >
                                         <div className="flex gap-3">
@@ -161,7 +182,7 @@ export default function CartDrawer() {
 
                                                         <p className="mt-1 text-xs text-[var(--text-secondary)]">
                                                             Rs.{' '}
-                                                            {menuItem.price.toLocaleString(
+                                                            {unitPrice.toLocaleString(
                                                                 'en-PK'
                                                             )}{' '}
                                                             each
@@ -172,7 +193,7 @@ export default function CartDrawer() {
                                                         type="button"
                                                         onClick={() =>
                                                             removeFromCart(
-                                                                menuItem.id
+                                                                item.id
                                                             )
                                                         }
                                                         aria-label={`Remove ${menuItem.name} from cart`}
@@ -182,6 +203,54 @@ export default function CartDrawer() {
                                                     </button>
                                                 </div>
 
+                                                {/* Modifier Chips */}
+                                                {item.selectedModifiers && item.selectedModifiers.length > 0 && (
+                                                    <div className="mt-2 flex flex-wrap gap-1.5">
+                                                        {item.selectedModifiers.map((mod, idx) => {
+                                                            if (mod.action === 'REMOVE') {
+                                                                return (
+                                                                    <span
+                                                                        key={idx}
+                                                                        className="inline-flex items-center text-[10px] px-2 py-0.5 rounded-md bg-red-950/40 text-red-300 border border-red-800/40 line-through"
+                                                                    >
+                                                                        No {mod.optionName}
+                                                                    </span>
+                                                                );
+                                                            }
+                                                            if (mod.action === 'ADD') {
+                                                                return (
+                                                                    <span
+                                                                        key={idx}
+                                                                        className="inline-flex items-center text-[10px] px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/30 font-medium"
+                                                                    >
+                                                                        +{mod.optionName} {mod.priceAdjustment ? `(+Rs. ${Number(mod.priceAdjustment).toFixed(0)})` : ''}
+                                                                    </span>
+                                                                );
+                                                            }
+                                                            return (
+                                                                <span
+                                                                    key={idx}
+                                                                    className="inline-flex items-center text-[10px] px-2 py-0.5 rounded-md bg-cyan-950/40 text-cyan-300 border border-cyan-800/40 font-medium"
+                                                                >
+                                                                    {mod.optionName} {mod.priceAdjustment ? `(+Rs. ${Number(mod.priceAdjustment).toFixed(0)})` : ''}
+                                                                </span>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                )}
+
+                                                {/* Edit Customization button */}
+                                                {hasMods && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setEditingItem(item)}
+                                                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-400 hover:text-amber-300 transition-colors mt-2"
+                                                    >
+                                                        <SlidersHorizontal className="h-3 w-3" />
+                                                        Edit Customization
+                                                    </button>
+                                                )}
+
                                                 <div className="mt-3 flex items-center justify-between">
                                                     {/* Quantity */}
                                                     <div className="flex items-center overflow-hidden rounded-lg border border-[var(--border-color)] bg-[var(--bg-elevated)]">
@@ -189,7 +258,7 @@ export default function CartDrawer() {
                                                             type="button"
                                                             onClick={() =>
                                                                 updateQuantity(
-                                                                    menuItem.id,
+                                                                    item.id,
                                                                     -1
                                                                 )
                                                             }
@@ -207,7 +276,7 @@ export default function CartDrawer() {
                                                             type="button"
                                                             onClick={() =>
                                                                 updateQuantity(
-                                                                    menuItem.id,
+                                                                    item.id,
                                                                     1
                                                                 )
                                                             }
@@ -269,7 +338,7 @@ export default function CartDrawer() {
 
                                 <div className="flex items-center justify-between text-xs">
                                     <span className="text-[var(--text-secondary)]">
-                                        Tax
+                                        Tax (8%)
                                     </span>
 
                                     <span className="font-semibold text-[var(--text-primary)]">
@@ -325,6 +394,20 @@ export default function CartDrawer() {
                     </div>
                 )}
             </aside>
+
+            {/* Customization modal for editing existing cart lines */}
+            {editingItem && (
+                <FoodCustomizationModal
+                    isOpen={Boolean(editingItem)}
+                    item={editingItem.menuItem}
+                    initialCartItemId={editingItem.id}
+                    initialModifiers={editingItem.selectedModifiers}
+                    initialQuantity={editingItem.quantity}
+                    initialInstructions={editingItem.specialInstructions}
+                    onClose={() => setEditingItem(null)}
+                    onConfirm={handleEditConfirm}
+                />
+            )}
         </>
     );
 }

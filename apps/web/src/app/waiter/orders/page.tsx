@@ -103,7 +103,7 @@ export default function WaiterOrdersPage() {
 
   const handlePrintReceipt = (order: any) => {
     const receipt: ThermalReceiptPayload = {
-      restaurantName: 'Silver Sapoon Restaurant',
+      restaurantName: order.restaurant?.name || 'TableTap Restaurant',
       address: 'Main Boulevard, Gulberg III, Lahore',
       phone: '+92 42 111 727 666',
       orderNumber: order.orderNumber,

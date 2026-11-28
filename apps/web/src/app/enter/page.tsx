@@ -20,7 +20,7 @@ export default function QrEnterPage() {
   const { setSession } = useTableContext();
 
   const [status, setStatus] = useState<'verifying' | 'success' | 'error'>('verifying');
-  const [restaurantName, setRestaurantName] = useState('Silver Sapoon');
+  const [restaurantName, setRestaurantName] = useState('TableTap');
   const [tableNumber, setTableNumber] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -43,7 +43,7 @@ export default function QrEnterPage() {
       .then((data) => {
         if (!isMounted) return;
 
-        const resolvedName = data.restaurantName || 'Silver Sapoon';
+        const resolvedName = data.restaurantName || 'TableTap';
         const cleanNum = tableId.replace(/^(t-|table-)/i, '').toUpperCase();
         const paddedNum = cleanNum.length === 1 ? `0${cleanNum}` : cleanNum;
 
@@ -77,7 +77,7 @@ export default function QrEnterPage() {
             restaurantId,
             tableId,
             tableNumber: paddedNum,
-            restaurantName: 'Silver Sapoon',
+            restaurantName: 'TableTap',
             qrToken: token || undefined,
           });
           setStatus('success');

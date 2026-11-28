@@ -94,7 +94,7 @@ function getFallbackResponse(
     text === 'hello' ||
     text === 'hey'
   ) {
-    return 'Hello. I am your Silver Sapoon AI Chef. Tell me your craving, budget, or spice preference.';
+    return 'Hello. I am your TableTap AI Chef. Tell me your craving, budget, or spice preference.';
   }
 
   return 'I can help you choose food based on your taste, budget, spice preference, popular items, and meal pairings.';
@@ -118,7 +118,7 @@ export function FloatingAIAssistant() {
       {
         role: 'assistant',
         text:
-          'Hello. I am your Silver Sapoon AI Chef. How can I help you choose something delicious?',
+          'Hello. I am your TableTap AI Chef. How can I help you choose something delicious?',
       },
     ]);
 

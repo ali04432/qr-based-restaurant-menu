@@ -5,6 +5,7 @@ import { AppError } from '../middleware/error.middleware';
 import { authMiddleware } from '../middleware/auth.middleware';
 import { requireRole } from '../middleware/role.middleware';
 import { UserRole } from '@qr-menu/shared';
+import { isFoodCustomizationEnabled } from '../config/features';
 
 // ============================================================
 // Menu Routes
@@ -62,6 +63,7 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
     }
 
     // Fetch active categories and available items
+    const customizationEnabled = isFoodCustomizationEnabled();
     const [categories, items] = await Promise.all([
       prisma.menuCategory.findMany({
         where: { restaurantId: restaurant.id, isActive: true },
@@ -88,6 +90,22 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
               status: true,
             },
           },
+          ...(customizationEnabled && {
+            modifierGroups: {
+              where: { modifierGroup: { isActive: true } },
+              include: {
+                modifierGroup: {
+                  include: {
+                    options: {
+                      where: { isAvailable: true },
+                      orderBy: { sortOrder: 'asc' },
+                    },
+                  },
+                },
+              },
+              orderBy: { sortOrder: 'asc' },
+            },
+          }),
         },
         orderBy: { name: 'asc' },
       }),
@@ -104,6 +122,17 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
       if (!menu[catName]) {
         menu[catName] = [];
       }
+      const formattedModifierGroups = customizationEnabled
+        ? ((item as any).modifierGroups?.map((link: any) => ({
+            ...link.modifierGroup,
+            minSelect: link.minSelectOverride ?? link.modifierGroup.minSelect,
+            maxSelect: link.maxSelectOverride ?? link.modifierGroup.maxSelect,
+            isRequired: link.isRequiredOverride ?? link.modifierGroup.isRequired,
+            sortOrder: link.sortOrder,
+          })) || [])
+        : [];
+      const hasRequiredModifiers = formattedModifierGroups.some((g: any) => g.isRequired);
+
       menu[catName].push({
         id: item.id,
         restaurantId: item.restaurantId,
@@ -116,6 +145,8 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
         arAsset: item.arAsset?.status === 'ACTIVE' ? item.arAsset : null,
         category: catName,
         isAvailable: item.isAvailable,
+        modifierGroups: formattedModifierGroups,
+        hasRequiredModifiers,
       });
     }
 
@@ -172,6 +203,7 @@ router.get('/items', async (req: Request, res: Response, next: NextFunction) => 
   }
 
   try {
+    const customizationEnabled = isFoodCustomizationEnabled();
     const items = await prisma.menuItem.findMany({
       where: {
         restaurantId,
@@ -203,18 +235,49 @@ router.get('/items', async (req: Request, res: Response, next: NextFunction) => 
             status: true,
           },
         },
+        ...(customizationEnabled && {
+          modifierGroups: {
+            where: { modifierGroup: { isActive: true } },
+            include: {
+              modifierGroup: {
+                include: {
+                  options: {
+                    where: { isAvailable: true },
+                    orderBy: { sortOrder: 'asc' },
+                  },
+                },
+              },
+            },
+            orderBy: { sortOrder: 'asc' },
+          },
+        }),
       },
       orderBy: { name: 'asc' },
     });
-    const mapped = items.map(item => ({
-      ...item,
-      category: item.category?.name || 'General',
-      categoryDetails: item.category,
-      imageUrl: item.image,
-      modelUrl: item.arAsset?.status === 'ACTIVE' ? item.arAsset.modelUrl : null,
-      hasAr: !!(item.arAsset && item.arAsset.status === 'ACTIVE'),
-      arAsset: item.arAsset?.status === 'ACTIVE' ? item.arAsset : null,
-    }));
+    const mapped = items.map(item => {
+      const formattedModifierGroups = customizationEnabled
+        ? ((item as any).modifierGroups?.map((link: any) => ({
+            ...link.modifierGroup,
+            minSelect: link.minSelectOverride ?? link.modifierGroup.minSelect,
+            maxSelect: link.maxSelectOverride ?? link.modifierGroup.maxSelect,
+            isRequired: link.isRequiredOverride ?? link.modifierGroup.isRequired,
+            sortOrder: link.sortOrder,
+          })) || [])
+        : [];
+      const hasRequiredModifiers = formattedModifierGroups.some((g: any) => g.isRequired);
+
+      return {
+        ...item,
+        category: item.category?.name || 'General',
+        categoryDetails: item.category,
+        imageUrl: item.image,
+        modelUrl: item.arAsset?.status === 'ACTIVE' ? item.arAsset.modelUrl : null,
+        hasAr: !!(item.arAsset && item.arAsset.status === 'ACTIVE'),
+        arAsset: item.arAsset?.status === 'ACTIVE' ? item.arAsset : null,
+        modifierGroups: formattedModifierGroups,
+        hasRequiredModifiers,
+      };
+    });
     return sendSuccess(res, mapped);
   } catch (err) {
     return next(err);
@@ -328,16 +391,44 @@ router.get(['/items/:id', '/item/:id'], async (req: Request, res: Response, next
   const { id } = req.params;
 
   try {
+    const customizationEnabled = isFoodCustomizationEnabled();
     const item = await prisma.menuItem.findUnique({
       where: { id },
       include: {
         category: { select: { id: true, name: true } },
         arAsset: true,
+        ...(customizationEnabled && {
+          modifierGroups: {
+            where: { modifierGroup: { isActive: true } },
+            include: {
+              modifierGroup: {
+                include: {
+                  options: {
+                    where: { isAvailable: true },
+                    orderBy: { sortOrder: 'asc' },
+                  },
+                },
+              },
+            },
+            orderBy: { sortOrder: 'asc' },
+          },
+        }),
       },
     });
     if (!item || !item.isAvailable) {
       return next(new AppError('Menu item not found', 404, 'NOT_FOUND'));
     }
+    const formattedModifierGroups = customizationEnabled
+      ? ((item as any).modifierGroups?.map((link: any) => ({
+          ...link.modifierGroup,
+          minSelect: link.minSelectOverride ?? link.modifierGroup.minSelect,
+          maxSelect: link.maxSelectOverride ?? link.modifierGroup.maxSelect,
+          isRequired: link.isRequiredOverride ?? link.modifierGroup.isRequired,
+          sortOrder: link.sortOrder,
+        })) || [])
+      : [];
+    const hasRequiredModifiers = formattedModifierGroups.some((g: any) => g.isRequired);
+
     const mapped = {
       ...item,
       category: item.category?.name || 'General',
@@ -345,6 +436,8 @@ router.get(['/items/:id', '/item/:id'], async (req: Request, res: Response, next
       imageUrl: item.image,
       modelUrl: item.arAsset?.status === 'ACTIVE' ? item.arAsset.modelUrl : null,
       hasAr: !!(item.arAsset && item.arAsset.status === 'ACTIVE'),
+      modifierGroups: formattedModifierGroups,
+      hasRequiredModifiers,
     };
     return sendSuccess(res, mapped);
   } catch (err) {

@@ -13,7 +13,7 @@ export class WhatsAppService {
   static renderTemplate(templateName: string, params: Record<string, string | number>): string {
     switch (templateName) {
       case 'ORDER_CONFIRMATION':
-        return `🍽️ *Silver Sapoon — Order #${params.orderNumber} Confirmed!*\n\n` +
+        return `🍽️ *TableTap — Order #${params.orderNumber} Confirmed!*\n\n` +
           `Table: *${params.tableNumber}*\n` +
           `Items: ${params.itemsSummary}\n` +
           `Total: *Rs. ${Number(params.total).toLocaleString()}*\n\n` +
@@ -30,12 +30,12 @@ export class WhatsAppService {
           `Redeem for exclusive discounts on your next visit.`;
 
       case 'BILL_RECEIPT':
-        return `🧾 *Silver Sapoon Official Receipt — Order #${params.orderNumber}*\n\n` +
+        return `🧾 *TableTap Official Receipt — Order #${params.orderNumber}*\n\n` +
           `Total Paid: *Rs. ${Number(params.total).toLocaleString()}* via ${params.paymentMethod}\n` +
           `View Itemized Digital Receipt: ${params.receiptUrl}`;
 
       default:
-        return `Notification from Silver Sapoon: ${JSON.stringify(params)}`;
+        return `Notification from TableTap: ${JSON.stringify(params)}`;
     }
   }
 

@@ -59,29 +59,13 @@ export function CashierSidebar({ isOpen, onClose }: CashierSidebarProps) {
             <X className="w-5 h-5" />
           </button>
 
-          {/* 48x48 amber logo tile with fork/knife icon */}
-          <div className="w-[48px] h-[48px] rounded-[12px] bg-[#F5B342] text-[#08090B] flex items-center justify-center shadow-lg shadow-[#F5B342]/20">
-            <svg
-              width="26"
-              height="26"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2 M7 2v20 M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7" />
-            </svg>
-          </div>
-
-          {/* Playfair Display Brand Name */}
-          <div
-            className="font-bold text-[17px] tracking-[0.04em] text-[#F8FAFC]"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-          >
-            SILVER SAPOON
+          {/* TableTap Logo (aspect ratio preserved, no adjacent text) */}
+          <div className="flex items-center justify-center my-1">
+            <img
+              src="/images/tabletap-logo.png"
+              alt="TableTap"
+              className="h-10 w-auto object-contain max-w-[170px]"
+            />
           </div>
 
           {/* Cashier Badge */}

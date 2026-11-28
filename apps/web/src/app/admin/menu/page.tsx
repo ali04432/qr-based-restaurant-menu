@@ -18,11 +18,13 @@ import {
   Sparkles,
   ToggleLeft,
   ToggleRight,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { AdminLayout } from '../../../components/admin/AdminLayout';
 import { adminService } from '../../../services/admin.service';
 import { useAuthContext } from '../../../context/AuthContext';
 import { MenuItem, UserRole } from '@qr-menu/shared';
+import DishModifiersModal from '../../../components/admin/DishModifiersModal';
 
 export default function AdminMenuPage() {
   const { user, token } = useAuthContext();
@@ -37,6 +39,7 @@ export default function AdminMenuPage() {
 
   // Modal State
   const [modalOpen, setModalOpen] = useState(false);
+  const [selectedDishForModifiers, setSelectedDishForModifiers] = useState<any | null>(null);
   const [editingItem, setEditingItem] = useState<any | null>(null);
   const [name, setName] = useState('');
   const [categoryId, setCategoryId] = useState('');
@@ -368,6 +371,14 @@ export default function AdminMenuPage() {
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
+                            onClick={() => setSelectedDishForModifiers(item)}
+                            className="p-1.5 rounded-lg text-zinc-400 hover:text-[#E6A52E] hover:bg-[#1B1D20] transition"
+                            title="Manage Modifiers & Ingredients"
+                          >
+                            <SlidersHorizontal className="w-3.5 h-3.5 text-[#E6A52E]" />
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => handleOpenEdit(item)}
                             className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-[#1B1D20] transition"
                             title="Edit dish"
@@ -599,6 +610,18 @@ export default function AdminMenuPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {/* Dish Modifiers & Ingredients Management Modal */}
+      {selectedDishForModifiers && (
+        <DishModifiersModal
+          isOpen={Boolean(selectedDishForModifiers)}
+          dish={selectedDishForModifiers}
+          restaurantId={restaurantId}
+          token={token || ''}
+          onClose={() => setSelectedDishForModifiers(null)}
+          onUpdated={fetchData}
+        />
       )}
     </AdminLayout>
   );

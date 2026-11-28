@@ -83,18 +83,12 @@ export function DashboardSidebar({ isOpen, onClose }: DashboardSidebarProps) {
             isLight ? 'border-slate-200 bg-slate-50' : 'border-[#25282D] bg-[#08090B]'
           }`}
         >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F5B342] to-[#D6A84F] flex items-center justify-center text-[#08090B] font-black shadow-md shadow-[#F5B342]/20">
-              <Crown className="w-5 h-5 text-[#08090B]" />
-            </div>
-            <div>
-              <span className="font-bold text-sm tracking-tight text-inherit block">
-                Silver Sapoon
-              </span>
-              <span className="text-[10px] font-semibold text-[#F5B342] block tracking-wide">
-                Good Food &middot; Good Mood
-              </span>
-            </div>
+          <div className="flex items-center">
+            <img
+              src="/images/tabletap-logo.png"
+              alt="TableTap"
+              className="h-10 w-auto object-contain max-w-[170px]"
+            />
           </div>
 
           <button

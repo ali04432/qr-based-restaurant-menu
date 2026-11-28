@@ -412,7 +412,7 @@ export default function AdminTablesPage() {
       <body>
         <div class="standee-card">
           <div class="restaurant-badge">Dining Table Standee</div>
-          <h1 class="restaurant-name">${table.restaurantName || 'Silver Sapoon'}</h1>
+          <h1 class="restaurant-name">${table.restaurantName || 'TableTap'}</h1>
           <div class="table-pill">TABLE ${table.tableNumber}</div>
           <div class="qr-frame">
             <img class="qr-image" src="${dataUrl}" alt="QR Code Table ${table.tableNumber}" />
@@ -797,7 +797,7 @@ export default function AdminTablesPage() {
             {/* Standee Visual Card Preview */}
             <div className="bg-[#0D0F12] border-2 border-[#E6A52E]/50 rounded-2xl p-6 flex flex-col items-center text-center shadow-md">
               <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#E6A52E] mb-1">
-                {qrModalTable.restaurantName || 'Silver Sapoon'}
+                {qrModalTable.restaurantName || 'TableTap'}
               </span>
               <div className="bg-[#E6A52E] text-[#08090B] px-4 py-1 rounded-full text-xs font-black tracking-wider mb-4 shadow-xs">
                 TABLE {qrModalTable.tableNumber}
@@ -942,7 +942,7 @@ export default function AdminTablesPage() {
                       className="bg-[#151719] border-2 border-dashed border-[#292B2F] rounded-2xl p-5 flex flex-col items-center text-center shadow-xs relative"
                     >
                       <div className="text-[10px] font-black uppercase tracking-[0.25em] text-[#E6A52E] mb-1">
-                        {table.restaurantName || 'Silver Sapoon'}
+                        {table.restaurantName || 'TableTap'}
                       </div>
                       <div className="bg-[#E6A52E] text-[#08090B] px-3.5 py-0.5 rounded-full text-xs font-black tracking-wider mb-3">
                         TABLE {table.tableNumber}

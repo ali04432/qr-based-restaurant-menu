@@ -467,7 +467,7 @@ export default function AdminStaffPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="staff@silversapoon.com"
+                    placeholder="staff@tabletap.com"
                     className="w-full p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-hidden focus:border-[#E6A52E]"
                   />
                 </div>

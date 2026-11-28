@@ -155,13 +155,20 @@ export default function WaiterPanelPage() {
                     </span>
                   </div>
 
-                  <div className="py-3 space-y-1 text-xs">
+                  <div className="py-3 space-y-1.5 text-xs">
                     {ord.items?.map((item: any) => (
-                      <div key={item.id} className="flex justify-between font-semibold text-[#F5F5F5]">
-                        <span>
-                          <strong className="text-[#E6A52E]">{item.quantity}x </strong>
-                          {item.name}
-                        </span>
+                      <div key={item.id} className="space-y-0.5">
+                        <div className="flex justify-between font-semibold text-[#F5F5F5]">
+                          <span>
+                            <strong className="text-[#E6A52E]">{item.quantity}x </strong>
+                            {item.name}
+                          </span>
+                        </div>
+                        {item.specialInstructions && (
+                          <div className="text-[10px] text-amber-300/90 italic pl-5">
+                            {item.specialInstructions}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>

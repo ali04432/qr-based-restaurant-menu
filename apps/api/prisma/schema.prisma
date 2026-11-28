@@ -158,6 +158,7 @@ model Restaurant {
   visualizationEvents VisualizationEvent[]
   events              Event[]
   orderEvents         OrderEvent[]
+  modifierGroups      ModifierGroup[]
 
   @@map("restaurants")
 }
@@ -291,13 +292,14 @@ model MenuItem {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  restaurant        Restaurant         @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  category          MenuCategory       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  restaurant        Restaurant              @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  category          MenuCategory            @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   orderItems        OrderItem[]
   inventory         Inventory[]
   aiRecommendations AiRecommendation[]
   rewards           Reward[]
   arAsset           ArAsset?
+  modifierGroups    MenuItemModifierGroup[]
 
   @@index([restaurantId])
   @@index([categoryId])
@@ -339,11 +341,11 @@ model Order {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  restaurant       Restaurant        @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  branch           Branch?           @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  table            Table             @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  branch     Branch?    @relation(fields: [branchId], references: [id], onDelete: SetNull)
   loyaltyAccount   LoyaltyAccount?   @relation(fields: [loyaltyAccountId], references: [id], onDelete: SetNull)
   rewardRedemption RewardRedemption? @relation(fields: [rewardRedemptionId], references: [id], onDelete: SetNull)
+  table            Table             @relation(fields: [tableId], references: [id], onDelete: Cascade)
   items            OrderItem[]
   payments         Payment[]
   feedbacks        Feedback[]
@@ -375,6 +377,7 @@ model OrderItem {
   // Relations
   order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   menuItem MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  modifiers OrderItemModifier[]
 
   @@index([orderId])
   @@index([menuItemId])
@@ -936,6 +939,121 @@ model Event {
   @@index([branchId])
   @@index([startDate, endDate])
   @@map("events")
+}
+
+// ============================================================
+// Food Customization & Modifier System (Additive — no existing tables modified)
+// ============================================================
+
+enum ModifierSelectionType {
+  SINGLE
+  MULTI
+}
+
+enum ModifierGroupType {
+  INGREDIENT  // Included removable ingredients; priceAdjustment always 0
+  FREE_EXTRA  // Optional unchecked extras; priceAdjustment 0; isRequired false
+  PAID_EXTRA  // Optional unchecked extras; priceAdjustment > 0
+  CHOICE      // Single-select mandatory or optional (cooking temp, sauce)
+  VARIANT     // Single-select dimensional variant (size, spice, ice, crust)
+}
+
+enum ModifierActionType {
+  ADD     // Extra (free or paid) explicitly selected
+  REMOVE  // Included ingredient explicitly removed
+  SELECT  // Single-select choice or variant chosen
+}
+
+model ModifierGroup {
+  id            String                @id @default(uuid())
+  restaurantId  String                @map("restaurant_id")
+  name          String                @db.VarChar(100)
+  internalName  String?               @map("internal_name") @db.VarChar(100)
+  description   String?               @db.VarChar(255)
+  groupType     ModifierGroupType     @default(INGREDIENT) @map("group_type")
+  selectionType ModifierSelectionType @default(MULTI) @map("selection_type")
+  minSelect     Int                   @default(0) @map("min_select")
+  maxSelect     Int?                  @map("max_select")
+  isRequired    Boolean               @default(false) @map("is_required")
+  sortOrder     Int                   @default(0) @map("sort_order")
+  isActive      Boolean               @default(true) @map("is_active")
+  createdAt     DateTime              @default(now()) @map("created_at")
+  updatedAt     DateTime              @updatedAt @map("updated_at")
+
+  restaurant        Restaurant              @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  options           ModifierOption[]
+  menuItemLinks     MenuItemModifierGroup[]
+  orderItemModifiers OrderItemModifier[]
+
+  @@index([restaurantId])
+  @@map("modifier_groups")
+}
+
+model ModifierOption {
+  id              String    @id @default(uuid())
+  modifierGroupId String    @map("modifier_group_id")
+  name            String    @db.VarChar(100)
+  priceAdjustment Float     @default(0.0) @map("price_adjustment")
+  isIncluded      Boolean   @default(false)
+  isRemovable     Boolean   @default(true)
+  maxQuantity     Int       @default(1) @map("max_quantity")
+  sortOrder       Int       @default(0) @map("sort_order")
+  isAvailable     Boolean   @default(true)
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  modifierGroup      ModifierGroup       @relation(fields: [modifierGroupId], references: [id], onDelete: Cascade)
+  orderItemModifiers OrderItemModifier[]
+
+  @@index([modifierGroupId])
+  @@map("modifier_options")
+}
+
+model MenuItemModifierGroup {
+  id                 String   @id @default(uuid())
+  menuItemId         String   @map("menu_item_id")
+  modifierGroupId    String   @map("modifier_group_id")
+  sortOrder          Int      @default(0) @map("sort_order")
+  minSelectOverride  Int?     @map("min_select_override")
+  maxSelectOverride  Int?     @map("max_select_override")
+  isRequiredOverride Boolean? @map("is_required_override")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  menuItem      MenuItem      @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  modifierGroup ModifierGroup @relation(fields: [modifierGroupId], references: [id], onDelete: Cascade)
+
+  @@unique([menuItemId, modifierGroupId])
+  @@index([menuItemId])
+  @@index([modifierGroupId])
+  @@map("menu_item_modifier_groups")
+}
+
+// Immutable write-once snapshot. Never updated or deleted after INSERT.
+// onDelete: Restrict on orderItem — prevents silent snapshot destruction.
+// onDelete: SetNull on group/option — admin edits never alter historical receipts.
+model OrderItemModifier {
+  id               String             @id @default(uuid())
+  orderItemId      String             @map("order_item_id")
+  modifierGroupId  String?            @map("modifier_group_id")
+  modifierOptionId String?            @map("modifier_option_id")
+
+  groupName        String             @map("group_name") @db.VarChar(100)
+  optionName       String             @map("option_name") @db.VarChar(100)
+  priceAdjustment  Float              @default(0.0) @map("price_adjustment")
+  quantity         Int                @default(1)
+  actionType       ModifierActionType @default(ADD) @map("action_type")
+
+  createdAt        DateTime           @default(now()) @map("created_at")
+
+  orderItem      OrderItem       @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  modifierGroup  ModifierGroup?  @relation(fields: [modifierGroupId], references: [id], onDelete: SetNull)
+  modifierOption ModifierOption? @relation(fields: [modifierOptionId], references: [id], onDelete: SetNull)
+
+  @@index([orderItemId])
+  @@index([modifierGroupId])
+  @@index([modifierOptionId])
+  @@map("order_item_modifiers")
 }
 
 model OrderEvent {

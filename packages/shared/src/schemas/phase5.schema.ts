@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { modifierSelectionSchema } from './order.schema';
 
 // ============================================================
 // Phase 5: Waiter & Cashier Zod Validation Schemas
@@ -8,6 +9,9 @@ export const walkInOrderItemSchema = z.object({
   menuItemId: z.string().min(1, 'Menu item ID is required'),
   quantity: z.number().int().min(1, 'Quantity must be at least 1'),
   specialInstructions: z.string().max(300).optional(),
+  // Optional modifier selections — same schema as customer ordering.
+  // Server validates against DB; frontend-submitted prices are ignored.
+  modifiers: z.array(modifierSelectionSchema).max(50).optional(),
 });
 
 export const walkInOrderSchema = z.object({

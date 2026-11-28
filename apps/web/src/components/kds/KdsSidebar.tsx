@@ -122,6 +122,14 @@ export function KdsSidebar({ activeTab, onTabChange, kdsTheme = 'dark' }: KdsSid
             <LogOut className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
+        {/* TableTap Platform Footer */}
+        <div className="pt-1 flex items-center justify-center opacity-75">
+          <img
+            src="/images/tabletap-logo.png"
+            alt="TableTap"
+            className="h-6 w-auto object-contain max-w-[120px]"
+          />
+        </div>
       </div>
     </aside>
   );

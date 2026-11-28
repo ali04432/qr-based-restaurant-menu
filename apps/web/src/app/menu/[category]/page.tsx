@@ -95,7 +95,7 @@ export default function CategoryPage() {
 
                     <div>
                         <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-[var(--accent-gold)]">
-                            Silver Sapoon Menu
+                            TableTap Menu
                         </p>
 
                         <p className="mt-1 text-sm font-medium text-[var(--text-secondary)]">
@@ -160,7 +160,7 @@ export default function CategoryPage() {
                                         <Sparkles className="h-4 w-4 text-[var(--accent-gold)]" />
 
                                         <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                                            Silver Sapoon Selection
+                                            TableTap Selection
                                         </span>
                                     </div>
                                 </div>

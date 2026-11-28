@@ -82,13 +82,12 @@ export function Phase5Layout({
           <div>
             {/* Brand Header */}
             <div className="p-4 border-b border-slate-800/60 flex flex-col items-center text-center">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-600 to-amber-400 flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/20 mb-2">
-                <Utensils className="w-5 h-5 stroke-[2.5]" />
-              </div>
-              <h1 className="text-xs font-bold tracking-wider uppercase text-white font-serif">
-                Silver Sapoon
-              </h1>
-              <span className="text-[10px] uppercase font-semibold tracking-widest text-amber-400 mt-0.5 px-2 py-0.5 bg-amber-500/10 rounded-full border border-amber-500/20">
+              <img
+                src="/images/tabletap-logo.png"
+                alt="TableTap"
+                className="h-8 w-auto object-contain mb-1.5"
+              />
+              <span className="text-[10px] uppercase font-semibold tracking-widest text-amber-400 px-2 py-0.5 bg-amber-500/10 rounded-full border border-amber-500/20">
                 {role === 'WAITER' ? 'Captain POS' : 'Cashier POS'}
               </span>
             </div>
@@ -182,7 +181,7 @@ export function Phase5Layout({
               <h2 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
                 <span>{title}</span>
                 <span className="text-[11px] font-medium text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-                  Silver Sapoon POS
+                  TableTap POS
                 </span>
               </h2>
               {subtitle && <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>}

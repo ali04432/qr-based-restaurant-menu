@@ -175,7 +175,7 @@ router.post(
         case 'SMS': {
           testResult = await SMSService.send(parsedConfig as any, {
             to: recipient || '+923001234567',
-            message: 'Silver Sapoon: Your order #1042 is being prepared by our chefs! Expected in 15 mins.',
+            message: 'TableTap: Your order #1042 is being prepared by our chefs! Expected in 15 mins.',
           });
           break;
         }
@@ -199,7 +199,7 @@ router.post(
 
           testResult = await EmailService.send(parsedConfig as any, {
             to: recipient || 'guest@example.com',
-            subject: 'Silver Sapoon Dining Receipt - Order #1042',
+            subject: 'TableTap Dining Receipt - Order #1042',
             htmlContent: sampleHtml,
           });
           break;
@@ -320,7 +320,7 @@ router.post(
       const receiptText = ThermalPrinterService.renderReceiptText({
         paperWidth: paperWidth as any,
         printType: printType as any,
-        restaurantName: order.restaurant?.name || 'SILVER SAPOON',
+        restaurantName: order.restaurant?.name || 'TABLETAP',
         orderNumber: Number(order.orderNumber),
         tableNumber: order.table?.tableNumber || order.tableId.replace(/^t-/, '') || '01',
         items: order.items.map((i) => ({

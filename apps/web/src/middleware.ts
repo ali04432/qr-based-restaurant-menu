@@ -14,6 +14,7 @@ const ROUTE_PERMISSIONS: { pattern: RegExp; allowedRoles: string[] }[] = [
   { pattern: /^\/admin\/kitchen/, allowedRoles: ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'CHEF'] },
 
   // Waiter & Cashier POS
+  { pattern: /^\/waiter/, allowedRoles: ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAITER'] },
   { pattern: /^\/admin\/waiter/, allowedRoles: ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAITER', 'CASHIER'] },
   { pattern: /^\/cashier/, allowedRoles: ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'CASHIER'] },
 
@@ -38,11 +39,10 @@ function getDefaultRoleRoute(role: string): string {
     case 'CHEF':
       return '/kds';
     case 'WAITER':
-      return '/admin/waiter';
+      return '/waiter';
     case 'CASHIER':
       return '/cashier';
     case 'SUPER_ADMIN':
-      return '/admin/super-admin';
     case 'ADMIN':
     case 'MANAGER':
     default:
@@ -53,8 +53,8 @@ function getDefaultRoleRoute(role: string): string {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Never intercept login page
-  if (pathname === '/admin/login') {
+  // Never intercept login pages
+  if (pathname === '/login' || pathname === '/admin/login' || pathname === '/waiter/login') {
     return NextResponse.next();
   }
 
@@ -62,6 +62,7 @@ export function middleware(request: NextRequest) {
   const isProtected =
     pathname.startsWith('/admin') ||
     pathname.startsWith('/kds') ||
+    pathname.startsWith('/waiter') ||
     pathname.startsWith('/cashier');
 
   if (!isProtected) {
@@ -71,9 +72,9 @@ export function middleware(request: NextRequest) {
   const token = request.cookies.get('qr_staff_token')?.value;
   const role = request.cookies.get('qr_staff_role')?.value;
 
-  // Unauthenticated requests are redirected to /admin/login
+  // Unauthenticated requests are redirected to login
   if (!token) {
-    const loginUrl = new URL('/admin/login', request.url);
+    const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('redirect', pathname);
     return NextResponse.redirect(loginUrl);
   }
@@ -99,6 +100,7 @@ export const config = {
   matcher: [
     '/admin/:path*',
     '/kds/:path*',
+    '/waiter/:path*',
     '/cashier/:path*',
   ],
 };

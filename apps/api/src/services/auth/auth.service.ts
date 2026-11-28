@@ -74,13 +74,23 @@ export async function loginUser(input: LoginInput): Promise<AuthResponse> {
     throw errors.unauthorized('Invalid email or password');
   }
 
-  // Security: Enforce that selected role matches the verified role in the database
-  if (input.selectedRole && input.selectedRole !== user.role) {
-    throw new AppError(
-      `Role selection does not match your assigned role. Your account is assigned as ${user.role}.`,
-      403,
-      'ROLE_MISMATCH'
-    );
+  // Security: Enforce that selected role matches the verified role in the database.
+  // When SUPER_ADMIN is selected, allow legacy ADMIN and MANAGER accounts for smooth backward compatibility.
+  if (input.selectedRole) {
+    const isSuperAdminSelection = input.selectedRole === 'SUPER_ADMIN';
+    const isAllowedForSuperAdminCard =
+      (user.role as string) === 'SUPER_ADMIN' ||
+      (user.role as string) === 'ADMIN' ||
+      (user.role as string) === 'MANAGER';
+    const roleMatches = isSuperAdminSelection ? isAllowedForSuperAdminCard : input.selectedRole === user.role;
+
+    if (!roleMatches) {
+      throw new AppError(
+        `Role selection does not match your assigned role. Your account is assigned as ${user.role}.`,
+        403,
+        'ROLE_MISMATCH'
+      );
+    }
   }
 
   const safeUser: SafeUser = {

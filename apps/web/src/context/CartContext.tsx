@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { MenuItem as SharedMenuItem } from "@qr-menu/shared";
+import { MenuItem as SharedMenuItem, SelectedModifier } from "@qr-menu/shared";
 
 export interface MenuItem {
   id: string;
@@ -23,22 +23,42 @@ export interface MenuItem {
   prepTimeMax?: number;
   hasAr?: boolean;
   modelUrl?: string | null;
+  modifierGroups?: any[];
+  hasRequiredModifiers?: boolean;
 }
 
 export interface CartItem {
-  id?: string;
+  id: string; // Unique UUID per cart line (cartItemId)
   menuItem: MenuItem;
   quantity: number;
   specialInstructions?: string;
+  selectedModifiers: SelectedModifier[];
+  basePrice: number;
+  modifiersPrice: number;
+  unitPrice: number;
+  itemTotal: number;
 }
 
 interface CartContextType {
   cart: CartItem[];
   tableNumber: string | null;
-  addToCart: (item: MenuItem, quantity?: number, specialInstructions?: string) => void;
-  removeFromCart: (itemId: string) => void;
-  updateQuantity: (itemId: string, delta: number) => void;
-  updateSpecialInstructions: (itemId: string, instructions: string) => void;
+  addToCart: (
+    item: MenuItem,
+    quantity?: number,
+    specialInstructions?: string,
+    selectedModifiers?: SelectedModifier[]
+  ) => void;
+  removeFromCart: (cartItemId: string) => void;
+  updateQuantity: (cartItemId: string, delta: number) => void;
+  updateSpecialInstructions: (cartItemId: string, instructions: string) => void;
+  updateCartItem: (
+    cartItemId: string,
+    updates: {
+      quantity?: number;
+      specialInstructions?: string;
+      selectedModifiers?: SelectedModifier[];
+    }
+  ) => void;
   clearCart: () => void;
   subtotal: number;
   tax: number;
@@ -53,8 +73,13 @@ interface CartContextType {
 
   // Aliases for backward compatibility
   items: CartItem[];
-  addItem: (item: MenuItem, quantity?: number, specialInstructions?: string) => void;
-  removeItem: (itemId: string) => void;
+  addItem: (
+    item: MenuItem,
+    quantity?: number,
+    specialInstructions?: string,
+    selectedModifiers?: SelectedModifier[]
+  ) => void;
+  removeItem: (cartItemId: string) => void;
   isDrawerOpen: boolean;
   total: number;
 }
@@ -63,6 +88,69 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 const CART_STORAGE_KEY = "silver_sapoon_cart";
 const FAVORITES_STORAGE_KEY = "silver_sapoon_favorites";
+
+function generateUUID(): string {
+  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return `cart-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+}
+
+function getModifierFingerprint(modifiers: SelectedModifier[] = []): string {
+  const sorted = [...modifiers].sort((a, b) => a.optionId.localeCompare(b.optionId));
+  return sorted.map((m) => `${m.optionId}:${m.action}:${m.quantity}`).join("|");
+}
+
+function calculateModifiersPrice(modifiers: SelectedModifier[] = []): number {
+  return modifiers.reduce((acc, m) => {
+    // Only ADD and SELECT actions can carry price
+    if (m.action !== "REMOVE" && m.priceAdjustment) {
+      return acc + Number(m.priceAdjustment) * (m.quantity || 1);
+    }
+    return acc;
+  }, 0);
+}
+
+function normalizeStoredCartItem(raw: any): CartItem {
+  const basePrice = Number(raw.menuItem?.price) || Number(raw.basePrice) || 0;
+  const selectedModifiers: SelectedModifier[] = Array.isArray(raw.selectedModifiers)
+    ? raw.selectedModifiers
+    : [];
+  const modifiersPrice =
+    typeof raw.modifiersPrice === "number"
+      ? raw.modifiersPrice
+      : calculateModifiersPrice(selectedModifiers);
+  const unitPrice =
+    typeof raw.unitPrice === "number"
+      ? raw.unitPrice
+      : Math.round((basePrice + modifiersPrice) * 100) / 100;
+  const quantity = Math.max(1, Number(raw.quantity) || 1);
+  const itemTotal =
+    typeof raw.itemTotal === "number"
+      ? raw.itemTotal
+      : Math.round(unitPrice * quantity * 100) / 100;
+
+  return {
+    id: raw.id || generateUUID(),
+    menuItem: {
+      ...raw.menuItem,
+      image:
+        raw.menuItem?.image ||
+        raw.menuItem?.imageUrl ||
+        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&auto=format&fit=crop&q=85",
+      category: raw.menuItem?.category || "Main",
+      rating: raw.menuItem?.rating ?? 4.8,
+      price: basePrice,
+    },
+    quantity,
+    specialInstructions: raw.specialInstructions || "",
+    selectedModifiers,
+    basePrice,
+    modifiersPrice,
+    unitPrice,
+    itemTotal,
+  };
+}
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [tableNumber, setTableNumber] = useState<string | null>(null);
@@ -77,7 +165,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         const storedCart = localStorage.getItem(CART_STORAGE_KEY);
         if (storedCart) {
-          setCart(JSON.parse(storedCart));
+          const parsed = JSON.parse(storedCart);
+          if (Array.isArray(parsed)) {
+            setCart(parsed.map(normalizeStoredCartItem));
+          }
         }
 
         const storedFavorites = localStorage.getItem(FAVORITES_STORAGE_KEY);
@@ -119,52 +210,87 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [favorites, isLoaded]);
 
-  const addToCart = useCallback((item: MenuItem, quantity = 1, specialInstructions = "") => {
-    // Normalize image property
-    const normalizedItem: MenuItem = {
-      ...item,
-      image: item.image || item.imageUrl || "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&auto=format&fit=crop&q=85",
-      category: item.category || "Main",
-      rating: item.rating ?? 4.8,
-      price: Number(item.price) || 0,
-    };
+  const addToCart = useCallback(
+    (
+      item: MenuItem,
+      quantity = 1,
+      specialInstructions = "",
+      selectedModifiers: SelectedModifier[] = []
+    ) => {
+      const normalizedItem: MenuItem = {
+        ...item,
+        image:
+          item.image ||
+          item.imageUrl ||
+          "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&auto=format&fit=crop&q=85",
+        category: item.category || "Main",
+        rating: item.rating ?? 4.8,
+        price: Number(item.price) || 0,
+      };
 
-    setCart((prev) => {
-      const existing = prev.find((i) => i.menuItem.id === item.id);
-      if (existing) {
-        return prev.map((i) =>
-          i.menuItem.id === item.id
-            ? {
-                ...i,
-                quantity: i.quantity + quantity,
-                specialInstructions: specialInstructions || i.specialInstructions,
-              }
-            : i
+      const basePrice = Number(normalizedItem.price) || 0;
+      const modifiersPrice = calculateModifiersPrice(selectedModifiers);
+      const unitPrice = Math.round((basePrice + modifiersPrice) * 100) / 100;
+      const incomingFingerprint = getModifierFingerprint(selectedModifiers);
+
+      setCart((prev) => {
+        // If an item with the same menuItem.id and identical modifier configuration exists, increment quantity
+        const existingIndex = prev.findIndex(
+          (line) =>
+            line.menuItem.id === item.id &&
+            getModifierFingerprint(line.selectedModifiers) === incomingFingerprint &&
+            (line.specialInstructions || "") === (specialInstructions || "")
         );
-      }
-      return [
-        ...prev,
-        {
-          id: `cart-${item.id}-${Date.now()}`,
+
+        if (existingIndex > -1) {
+          const updated = [...prev];
+          const existing = updated[existingIndex];
+          const newQty = existing.quantity + quantity;
+          updated[existingIndex] = {
+            ...existing,
+            quantity: newQty,
+            itemTotal: Math.round(existing.unitPrice * newQty * 100) / 100,
+          };
+          return updated;
+        }
+
+        // Otherwise create a new independent cart line with unique UUID
+        const newCartItem: CartItem = {
+          id: generateUUID(),
           menuItem: normalizedItem,
           quantity,
-          specialInstructions,
-        },
-      ];
-    });
+          specialInstructions: specialInstructions || "",
+          selectedModifiers,
+          basePrice,
+          modifiersPrice,
+          unitPrice,
+          itemTotal: Math.round(unitPrice * quantity * 100) / 100,
+        };
+
+        return [...prev, newCartItem];
+      });
+    },
+    []
+  );
+
+  const removeFromCart = useCallback((cartItemId: string) => {
+    setCart((prev) =>
+      prev.filter((i) => i.id !== cartItemId && i.menuItem.id !== cartItemId)
+    );
   }, []);
 
-  const removeFromCart = useCallback((itemId: string) => {
-    setCart((prev) => prev.filter((i) => i.menuItem.id !== itemId));
-  }, []);
-
-  const updateQuantity = useCallback((itemId: string, delta: number) => {
+  const updateQuantity = useCallback((cartItemId: string, delta: number) => {
     setCart((prev) =>
       prev
         .map((i) => {
-          if (i.menuItem.id === itemId) {
+          if (i.id === cartItemId || i.menuItem.id === cartItemId) {
             const newQ = i.quantity + delta;
-            return newQ > 0 ? { ...i, quantity: newQ } : null;
+            if (newQ <= 0) return null;
+            return {
+              ...i,
+              quantity: newQ,
+              itemTotal: Math.round(i.unitPrice * newQ * 100) / 100,
+            };
           }
           return i;
         })
@@ -172,13 +298,62 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
   }, []);
 
-  const updateSpecialInstructions = useCallback((itemId: string, instructions: string) => {
-    setCart((prev) =>
-      prev.map((i) =>
-        i.menuItem.id === itemId ? { ...i, specialInstructions: instructions } : i
-      )
-    );
-  }, []);
+  const updateSpecialInstructions = useCallback(
+    (cartItemId: string, instructions: string) => {
+      setCart((prev) =>
+        prev.map((i) =>
+          i.id === cartItemId || i.menuItem.id === cartItemId
+            ? { ...i, specialInstructions: instructions }
+            : i
+        )
+      );
+    },
+    []
+  );
+
+  const updateCartItem = useCallback(
+    (
+      cartItemId: string,
+      updates: {
+        quantity?: number;
+        specialInstructions?: string;
+        selectedModifiers?: SelectedModifier[];
+      }
+    ) => {
+      setCart((prev) =>
+        prev.map((i) => {
+          if (i.id === cartItemId) {
+            const newQty = updates.quantity !== undefined ? updates.quantity : i.quantity;
+            const newModifiers =
+              updates.selectedModifiers !== undefined
+                ? updates.selectedModifiers
+                : i.selectedModifiers;
+            const newInstructions =
+              updates.specialInstructions !== undefined
+                ? updates.specialInstructions
+                : i.specialInstructions;
+
+            const basePrice = i.basePrice;
+            const modifiersPrice = calculateModifiersPrice(newModifiers);
+            const unitPrice = Math.round((basePrice + modifiersPrice) * 100) / 100;
+            const itemTotal = Math.round(unitPrice * newQty * 100) / 100;
+
+            return {
+              ...i,
+              quantity: newQty,
+              specialInstructions: newInstructions,
+              selectedModifiers: newModifiers,
+              modifiersPrice,
+              unitPrice,
+              itemTotal,
+            };
+          }
+          return i;
+        })
+      );
+    },
+    []
+  );
 
   const clearCart = useCallback(() => {
     setCart([]);
@@ -193,10 +368,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
   }, []);
 
-  const subtotal = cart.reduce((acc, item) => acc + (Number(item.menuItem.price) || 0) * item.quantity, 0);
-  const tax = Math.round(subtotal * 0.16);
-  const serviceCharge = subtotal > 0 ? 150 : 0;
-  const grandTotal = subtotal + tax + serviceCharge;
+  const subtotal = cart.reduce((acc, item) => acc + (item.itemTotal || 0), 0);
+  const tax = Math.round(subtotal * 0.08 * 100) / 100; // 8% tax aligned with backend
+  const serviceCharge = subtotal > 0 ? 5.0 : 0; // flat 5.00 aligned with backend
+  const grandTotal = Math.round((subtotal + tax + serviceCharge) * 100) / 100;
 
   return (
     <CartContext.Provider
@@ -207,6 +382,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         removeFromCart,
         updateQuantity,
         updateSpecialInstructions,
+        updateCartItem,
         clearCart,
         subtotal,
         tax,

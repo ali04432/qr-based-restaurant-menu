@@ -59,7 +59,7 @@ export function CashierHeader({
             <h1 className="m-0 text-[22px] sm:text-[26px] font-bold tracking-[-0.01em] text-[#F8FAFC] truncate">
               {title}
             </h1>
-            <BrandPill>Silver Sapoon POS</BrandPill>
+            <BrandPill>TableTap POS</BrandPill>
           </div>
           <p className="m-0 text-[13px] sm:text-[14px] text-[#A1A1AA]">
             {subtitle}

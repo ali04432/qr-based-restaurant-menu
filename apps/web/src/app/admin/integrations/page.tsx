@@ -72,9 +72,9 @@ const PROVIDERS: ProviderCardProps[] = [
     fields: [
       { key: 'smtpHost', label: 'SMTP Host', type: 'text', placeholder: 'smtp.sendgrid.net or smtp.gmail.com' },
       { key: 'smtpPort', label: 'SMTP Port', type: 'number', placeholder: '587' },
-      { key: 'smtpUser', label: 'SMTP Username', type: 'text', placeholder: 'apikey or receipts@silversapoon.com' },
+      { key: 'smtpUser', label: 'SMTP Username', type: 'text', placeholder: 'apikey or receipts@tabletap.com' },
       { key: 'smtpPass', label: 'SMTP Password / API Key', type: 'password', placeholder: '••••••••' },
-      { key: 'fromEmail', label: 'Sender From Address', type: 'text', placeholder: 'receipts@silversapoon.com' },
+      { key: 'fromEmail', label: 'Sender From Address', type: 'text', placeholder: 'receipts@tabletap.com' },
     ],
   },
   {

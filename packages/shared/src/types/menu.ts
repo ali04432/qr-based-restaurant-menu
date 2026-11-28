@@ -27,6 +27,10 @@ export interface MenuItem {
   hasAr?: boolean;
   modelUrl?: string | null;
   arAsset?: any;
+  /** Modifier groups attached to this dish; empty array if none configured */
+  modifierGroups?: import('./order').ModifierGroup[];
+  /** True when at least one attached modifier group is required */
+  hasRequiredModifiers?: boolean;
 }
 
 export interface MenuCategory {

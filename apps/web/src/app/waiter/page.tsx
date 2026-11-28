@@ -46,7 +46,7 @@ import {
 } from '@qr-menu/shared';
 
 // ============================================================
-// Silver Sapoon — Waiter Dashboard (Redesigned)
+// TableTap — Waiter Dashboard (Redesigned)
 // 5 Sections: Tables · Orders · Ready · Bills · Profile
 // ============================================================
 
@@ -514,10 +514,10 @@ export default function WaiterDashboardPage() {
                 tableFilter === f.id
                   ? { background: C.gold, color: '#0B0B0D', fontWeight: 700 }
                   : {
-                      background: C.card,
-                      color: C.textMuted,
-                      border: `1px solid ${C.border}`,
-                    }
+                    background: C.card,
+                    color: C.textMuted,
+                    border: `1px solid ${C.border}`,
+                  }
               }
             >
               {f.label}
@@ -1059,10 +1059,10 @@ export default function WaiterDashboardPage() {
                           method === m
                             ? { background: `${C.gold}25`, color: C.gold, border: `1px solid ${C.gold}60` }
                             : {
-                                background: C.raised,
-                                color: C.textMuted,
-                                border: `1px solid ${C.border}`,
-                              }
+                              background: C.raised,
+                              color: C.textMuted,
+                              border: `1px solid ${C.border}`,
+                            }
                         }
                       >
                         {m}
@@ -1131,7 +1131,7 @@ export default function WaiterDashboardPage() {
               {name}
             </h3>
             <p className="text-sm mt-0.5" style={{ color: C.textMuted }}>
-              {role.charAt(0) + role.slice(1).toLowerCase()} · Silver Sapoon
+              {role.charAt(0) + role.slice(1).toLowerCase()} · TableTap
             </p>
           </div>
         </div>

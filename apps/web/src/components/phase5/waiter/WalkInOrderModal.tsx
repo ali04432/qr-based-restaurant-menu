@@ -12,9 +12,12 @@ import {
   Utensils,
   User,
   Users,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { waiterService } from '../../../services/waiter.service';
 import { apiClient } from '../../../lib/api-client';
+import FoodCustomizationModal from '../../customer/FoodCustomizationModal';
+import type { SelectedModifier } from '@qr-menu/shared';
 
 interface WalkInOrderModalProps {
   isOpen: boolean;
@@ -47,11 +50,15 @@ export function WalkInOrderModal({
   const [menuItems, setMenuItems] = useState<any[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
-  const [cart, setCart] = useState<Array<{ item: any; quantity: number; instructions?: string }>>([]);
+  const [cart, setCart] = useState<Array<{ item: any; quantity: number; instructions?: string; modifiers?: SelectedModifier[] }>>([]);
 
   const [loadingMenu, setLoadingMenu] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Customization modal state
+  const [customizationItem, setCustomizationItem] = useState<any | null>(null);
+  const [customizationOpen, setCustomizationOpen] = useState(false);
 
   useEffect(() => {
     if (initialTableId) setSelectedTableId(initialTableId);
@@ -81,23 +88,59 @@ export function WalkInOrderModal({
 
   if (!isOpen) return null;
 
-  const addToCart = (item: any) => {
+  // Open customization modal if item has modifier groups; otherwise add directly
+  const handleItemClick = (item: any) => {
+    if (item.modifierGroups && item.modifierGroups.length > 0) {
+      setCustomizationItem(item);
+      setCustomizationOpen(true);
+    } else {
+      addToCart(item, [], 1, undefined);
+    }
+  };
+
+  // Called when waiter confirms customization
+  const handleCustomizationConfirm = (data: {
+    cartItemId?: string;
+    selectedModifiers: SelectedModifier[];
+    quantity: number;
+    specialInstructions: string;
+  }) => {
+    if (!customizationItem) return;
+    setCustomizationOpen(false);
+    addToCart(customizationItem, data.selectedModifiers, data.quantity, data.specialInstructions || undefined);
+    setCustomizationItem(null);
+  };
+
+  const addToCart = (item: any, modifiers: SelectedModifier[] = [], quantity: number = 1, instructions?: string) => {
     setCart((prev) => {
-      const existing = prev.find((i) => i.item.id === item.id);
-      if (existing) {
-        return prev.map((i) => (i.item.id === item.id ? { ...i, quantity: i.quantity + 1 } : i));
+      // If no modifiers, merge with existing entry for same item
+      if (!modifiers || modifiers.length === 0) {
+        const existing = prev.find((i) => i.item.id === item.id && (!i.modifiers || i.modifiers.length === 0));
+        if (existing) {
+          return prev.map((i) =>
+            i.item.id === item.id && (!i.modifiers || i.modifiers.length === 0)
+              ? { ...i, quantity: i.quantity + quantity }
+              : i
+          );
+        }
       }
-      return [...prev, { item, quantity: 1 }];
+      // With modifiers: always add as new line (each customization is unique)
+      return [...prev, { item, quantity, instructions, modifiers: modifiers.length > 0 ? modifiers : undefined }];
     });
   };
 
-  const updateQuantity = (itemId: string, delta: number) => {
+  const updateQuantity = (itemId: string, delta: number, lineIndex: number) => {
     setCart((prev) => {
+      let count = 0;
       return prev
         .map((i) => {
           if (i.item.id === itemId) {
-            const newQ = i.quantity + delta;
-            return newQ > 0 ? { ...i, quantity: newQ } : null;
+            if (count === lineIndex) {
+              count++;
+              const newQ = i.quantity + delta;
+              return newQ > 0 ? { ...i, quantity: newQ } : null;
+            }
+            count++;
           }
           return i;
         })
@@ -105,7 +148,12 @@ export function WalkInOrderModal({
     });
   };
 
-  const subtotal = cart.reduce((sum, i) => sum + i.item.price * i.quantity, 0);
+  const subtotal = cart.reduce((sum, i) => {
+    const modExtra = (i.modifiers || [])
+      .filter(m => m.action !== 'REMOVE')
+      .reduce((s, m) => s + (m.priceAdjustment || 0) * (m.quantity || 1), 0);
+    return sum + (i.item.price + modExtra) * i.quantity;
+  }, 0);
   const TAX_RATE = 0.08;
   const SERVICE_CHARGE = 5.0;
   const tax = parseFloat((subtotal * TAX_RATE).toFixed(2));
@@ -150,6 +198,14 @@ export function WalkInOrderModal({
           menuItemId: c.item.id,
           quantity: c.quantity,
           specialInstructions: c.instructions,
+          // Only send modifier payload when there are selections
+          ...(c.modifiers && c.modifiers.length > 0 && {
+            modifiers: c.modifiers.map(m => ({
+              optionId: m.optionId,
+              action: m.action,
+              quantity: m.quantity ?? 1,
+            })),
+          }),
         })),
       };
 
@@ -164,7 +220,8 @@ export function WalkInOrderModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+    <>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
       <div className="relative w-full max-w-5xl h-[90vh] bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-slate-100">
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 bg-slate-950/80 border-b border-slate-800">
@@ -247,7 +304,8 @@ export function WalkInOrderModal({
               ) : (
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   {filteredItems.map((item) => {
-                    const inCart = cart.find((c) => c.item.id === item.id);
+                    const inCart = cart.find((c) => c.item.id === item.id && (!c.modifiers || c.modifiers.length === 0));
+                    const hasModifiers = item.modifierGroups && item.modifierGroups.length > 0;
                     return (
                       <div
                         key={item.id}
@@ -258,11 +316,16 @@ export function WalkInOrderModal({
                             <h4 className="text-xs font-semibold text-white group-hover:text-amber-300 transition-colors line-clamp-1">
                               {item.name}
                             </h4>
-                            {item.stockCount !== null && item.stockCount <= 5 && (
-                              <span className="text-[9px] px-1.5 py-0.2 bg-rose-500/20 text-rose-300 rounded font-semibold border border-rose-500/30 whitespace-nowrap">
-                                {item.stockCount} left
-                              </span>
-                            )}
+                            <div className="flex items-center gap-1 flex-shrink-0">
+                              {hasModifiers && (
+                                <SlidersHorizontal className="w-3 h-3 text-amber-400/60" />
+                              )}
+                              {item.stockCount !== null && item.stockCount <= 5 && (
+                                <span className="text-[9px] px-1.5 py-0.2 bg-rose-500/20 text-rose-300 rounded font-semibold border border-rose-500/30 whitespace-nowrap">
+                                  {item.stockCount} left
+                                </span>
+                              )}
+                            </div>
                           </div>
                           <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
                             {item.description || 'Delicious freshly prepared specialty.'}
@@ -274,10 +337,10 @@ export function WalkInOrderModal({
                             Rs. {item.price.toLocaleString()}
                           </span>
 
-                          {inCart ? (
+                          {inCart && !hasModifiers ? (
                             <div className="flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/30 rounded-lg p-0.5">
                               <button
-                                onClick={() => updateQuantity(item.id, -1)}
+                                onClick={() => updateQuantity(item.id, -1, 0)}
                                 className="w-5 h-5 rounded flex items-center justify-center bg-slate-800 hover:bg-slate-700 text-white"
                               >
                                 <Minus className="w-3 h-3" />
@@ -286,7 +349,7 @@ export function WalkInOrderModal({
                                 {inCart.quantity}
                               </span>
                               <button
-                                onClick={() => addToCart(item)}
+                                onClick={() => handleItemClick(item)}
                                 className="w-5 h-5 rounded flex items-center justify-center bg-amber-500 hover:bg-amber-400 text-slate-950"
                               >
                                 <Plus className="w-3 h-3" />
@@ -294,12 +357,12 @@ export function WalkInOrderModal({
                             </div>
                           ) : (
                             <button
-                              onClick={() => addToCart(item)}
+                              onClick={() => handleItemClick(item)}
                               disabled={!item.isAvailable || item.stockCount === 0}
                               className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:hover:bg-amber-500 text-slate-950 transition-colors flex items-center gap-1 active:scale-95"
                             >
-                              <Plus className="w-3 h-3" />
-                              Add
+                              {hasModifiers ? <SlidersHorizontal className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+                              {hasModifiers ? 'Customize' : 'Add'}
                             </button>
                           )}
                         </div>
@@ -422,13 +485,18 @@ export function WalkInOrderModal({
                     >
                       <div className="truncate pr-2">
                         <p className="font-semibold text-white truncate">{item.item.name}</p>
+                        {item.modifiers && item.modifiers.length > 0 && (
+                          <p className="text-[9px] text-amber-400/70 truncate">
+                            {item.modifiers.filter(m => m.action !== 'REMOVE').map(m => m.optionName).join(', ')}
+                          </p>
+                        )}
                         <p className="text-[10px] text-slate-400 font-mono">
                           Rs. {item.item.price} x {item.quantity}
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5 flex-shrink-0">
                         <button
-                          onClick={() => updateQuantity(item.item.id, -1)}
+                          onClick={() => updateQuantity(item.item.id, -1, idx)}
                           className="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center"
                         >
                           <Minus className="w-3 h-3" />
@@ -437,7 +505,7 @@ export function WalkInOrderModal({
                           {item.quantity}
                         </span>
                         <button
-                          onClick={() => addToCart(item.item)}
+                          onClick={() => updateQuantity(item.item.id, 1, idx)}
                           className="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center"
                         >
                           <Plus className="w-3 h-3" />
@@ -498,5 +566,16 @@ export function WalkInOrderModal({
         </div>
       </div>
     </div>
+
+      {/* Food Customization Modal for items with modifier groups */}
+      {customizationItem && (
+        <FoodCustomizationModal
+          isOpen={customizationOpen}
+          item={customizationItem}
+          onClose={() => { setCustomizationOpen(false); setCustomizationItem(null); }}
+          onConfirm={handleCustomizationConfirm}
+        />
+      )}
+    </>
   );
 }

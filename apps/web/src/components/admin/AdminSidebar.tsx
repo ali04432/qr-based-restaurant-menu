@@ -241,18 +241,12 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
       >
         {/* Brand Header */}
         <div className="h-20 flex items-center justify-between px-5 border-b border-[#292B2F] bg-[#08090B]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#E6A52E] to-[#D6A84F] flex items-center justify-center text-[#08090B] font-black shadow-md shadow-[#E6A52E]/20">
-              <Crown className="w-5 h-5 text-[#08090B]" />
-            </div>
-            <div>
-              <span className="font-bold text-sm tracking-tight text-[#F5F5F5] block">
-                Silver Sapoon
-              </span>
-              <span className="text-[10px] font-semibold text-[#E6A52E] block tracking-wide">
-                Good Food &middot; Good Mood
-              </span>
-            </div>
+          <div className="flex items-center">
+            <img
+              src="/images/tabletap-logo.png"
+              alt="TableTap"
+              className="h-10 w-auto object-contain max-w-[170px]"
+            />
           </div>
 
           {onClose && (

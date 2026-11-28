@@ -13,8 +13,9 @@ interface BackendMenuItem {
   hasAr?: boolean;
   category: string | { id?: string; name: string };
   isAvailable?: boolean;
+  modifierGroups?: any[];
+  hasRequiredModifiers?: boolean;
 }
-
 
 interface BackendMenuResponse {
   restaurant: {
@@ -93,6 +94,8 @@ function mapBackendItemToMenuItem(
     hasAr: item.hasAr ?? !!item.modelUrl,
     modelUrl: item.modelUrl ?? null,
     arAsset: (item as any).arAsset ?? null,
+    modifierGroups: (item as any).modifierGroups ?? [],
+    hasRequiredModifiers: (item as any).hasRequiredModifiers ?? false,
   };
 }
 
@@ -144,7 +147,7 @@ export const menuService = {
 
         if (allItems.length > 0) {
           return {
-            restaurantName: data.restaurant?.name || 'Silver Sapoon',
+            restaurantName: data.restaurant?.name || 'TableTap',
             categories,
             items: allItems,
           };
@@ -156,7 +159,7 @@ export const menuService = {
 
     // Fallback
     return {
-      restaurantName: 'Silver Sapoon',
+      restaurantName: 'TableTap',
       categories: mockCategories,
       items: mockMenuItems,
     };
@@ -197,7 +200,6 @@ export const menuService = {
 
     return items;
   },
-
 
   async getMenuItem(itemId: string): Promise<MenuItem | null> {
     if (!itemId) return null;

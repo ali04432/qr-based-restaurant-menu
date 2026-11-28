@@ -229,7 +229,7 @@ export default function AdminCustomersPage() {
             </div>
             <p className="text-sm font-semibold text-zinc-300">No customer records found</p>
             <p className="text-xs text-zinc-500 mt-1 max-w-sm mx-auto">
-              Guests are automatically registered when they order with their phone or join the Silver Sapoon loyalty program.
+              Guests are automatically registered when they order with their phone or join the TableTap loyalty program.
             </p>
           </div>
         ) : (

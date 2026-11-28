@@ -750,5 +750,54 @@ export const adminService = {
   async deleteEvent(id: string, token: string): Promise<void> {
     return apiClient.delete(`/api/admin/events/${id}`, { token });
   },
+
+  // ── Food Customization & Modifiers
+  async getModifierGroups(restaurantId: string, token: string): Promise<any[]> {
+    return apiClient.get(`/api/admin/modifiers/groups?restaurantId=${restaurantId}`, { token });
+  },
+
+  async createModifierGroup(input: any, token: string): Promise<any> {
+    return apiClient.post('/api/admin/modifiers/groups', input, { token });
+  },
+
+  async updateModifierGroup(id: string, input: any, token: string): Promise<any> {
+    return apiClient.put(`/api/admin/modifiers/groups/${id}`, input, { token });
+  },
+
+  async toggleModifierGroup(id: string, token: string): Promise<any> {
+    return apiClient.patch(`/api/admin/modifiers/groups/${id}/toggle`, {}, { token });
+  },
+
+  async deleteModifierGroup(id: string, token: string): Promise<void> {
+    return apiClient.delete(`/api/admin/modifiers/groups/${id}`, { token });
+  },
+
+  async createModifierOption(groupId: string, input: any, token: string): Promise<any> {
+    return apiClient.post(`/api/admin/modifiers/groups/${groupId}/options`, input, { token });
+  },
+
+  async updateModifierOption(groupId: string, optionId: string, input: any, token: string): Promise<any> {
+    return apiClient.put(`/api/admin/modifiers/groups/${groupId}/options/${optionId}`, input, { token });
+  },
+
+  async deleteModifierOption(groupId: string, optionId: string, token: string): Promise<void> {
+    return apiClient.delete(`/api/admin/modifiers/groups/${groupId}/options/${optionId}`, { token });
+  },
+
+  async getItemModifierGroups(menuItemId: string, token: string): Promise<any[]> {
+    return apiClient.get(`/api/admin/modifiers/items/${menuItemId}/groups`, { token });
+  },
+
+  async attachModifierGroupToItem(menuItemId: string, input: any, token: string): Promise<any> {
+    return apiClient.post(`/api/admin/modifiers/items/${menuItemId}/groups`, input, { token });
+  },
+
+  async updateItemModifierGroup(menuItemId: string, groupId: string, input: any, token: string): Promise<any> {
+    return apiClient.put(`/api/admin/modifiers/items/${menuItemId}/groups/${groupId}`, input, { token });
+  },
+
+  async detachModifierGroupFromItem(menuItemId: string, groupId: string, token: string): Promise<void> {
+    return apiClient.delete(`/api/admin/modifiers/items/${menuItemId}/groups/${groupId}`, { token });
+  },
 };
 

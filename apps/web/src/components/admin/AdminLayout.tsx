@@ -39,8 +39,13 @@ export function AdminLayout({
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[#08090B] flex flex-col items-center justify-center text-[#A1A1AA] gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-[#E6A52E]" />
-        <span className="text-xs font-semibold uppercase tracking-wider">Loading Silver Sapoon OS...</span>
+        <img
+          src="/images/tabletap-logo.png"
+          alt="TableTap"
+          className="h-10 w-auto object-contain mb-1"
+        />
+        <Loader2 className="w-6 h-6 animate-spin text-[#E6A52E]" />
+        <span className="text-xs font-semibold uppercase tracking-wider">Loading TableTap OS...</span>
       </div>
     );
   }

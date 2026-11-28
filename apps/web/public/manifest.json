@@ -1,0 +1,17 @@
+{
+  "name": "TableTap Restaurant OS",
+  "short_name": "TableTap",
+  "description": "Scan, order, and track — a seamless QR-based restaurant dining experience.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08090B",
+  "theme_color": "#08090B",
+  "icons": [
+    {
+      "src": "/images/tabletap-logo.png",
+      "sizes": "1024x492",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

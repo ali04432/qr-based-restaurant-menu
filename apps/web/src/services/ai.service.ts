@@ -253,7 +253,7 @@ function buildAssistantReply(
     text === 'hey' ||
     text.includes('assalam')
   ) {
-    return 'Hello! I am your Silver Sapoon dining assistant. Tell me your craving, budget, or food preference.';
+    return 'Hello! I am your TableTap dining assistant. Tell me your craving, budget, or food preference.';
   }
 
   if (

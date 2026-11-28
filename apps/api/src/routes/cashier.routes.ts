@@ -315,7 +315,7 @@ router.post('/payments/confirm', async (req: AuthenticatedRequest, res: Response
 
     // Prepare thermal receipt payload
     const receipt: any = {
-      restaurantName: order.restaurant.name || 'Silver Sapoon Restaurant',
+      restaurantName: order.restaurant.name || 'TableTap Restaurant',
       address: order.restaurant.address || 'Main Boulevard, Gulberg III, Lahore',
       phone: order.restaurant.phone || '+92 42 111 727 666',
       orderNumber: order.orderNumber,
@@ -381,7 +381,7 @@ router.get('/payments/:id/receipt', async (req: AuthenticatedRequest, res: Respo
     if (!payment) return next(new AppError('Payment not found', 404, 'NOT_FOUND'));
 
     const receipt = {
-      restaurantName: payment.order.restaurant.name || 'Silver Sapoon Restaurant',
+      restaurantName: payment.order.restaurant.name || 'TableTap Restaurant',
       address: payment.order.restaurant.address || 'Main Boulevard, Gulberg III, Lahore',
       phone: payment.order.restaurant.phone || '+92 42 111 727 666',
       orderNumber: payment.order.orderNumber,
