@@ -124,7 +124,10 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
       }
 
       // Validation 3: Check stock count (if finite)
-      const currentStock = dbItem.stockCount ?? dbItem.inventory?.stockCount ?? null;
+      const inventoryRecord = Array.isArray(dbItem.inventory) && dbItem.inventory.length > 0
+        ? dbItem.inventory[0]
+        : null;
+      const currentStock = dbItem.stockCount ?? inventoryRecord?.stockCount ?? null;
       if (currentStock !== null && currentStock < reqItem.quantity) {
         return next(
           new AppError(
@@ -146,6 +149,7 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
       subtotal += itemSubtotal;
 
       return {
+        id: randomUUID(),
         menuItemId: dbItem.id,
         name: dbItem.name,
         unitPrice,
@@ -169,13 +173,17 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
             phone: cleanPhone,
           },
         },
-        update: {},
+        update: {
+          updatedAt: new Date(),
+        },
         create: {
+          id: randomUUID(),
           restaurantId,
           phone: cleanPhone,
           pointsBalance: 0,
           lifetimePoints: 0,
           tier: 'BRONZE',
+          updatedAt: new Date(),
         },
       });
       resolvedLoyaltyAccountId = account.id;
@@ -266,8 +274,9 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
       });
 
       // Record Order Creation Event
-      await (tx as any).orderEvent.create({
+      await tx.orderEvent.create({
         data: {
+          id: randomUUID(),
           restaurantId,
           orderId: order.id,
           userId: req.user?.id || null,
@@ -293,13 +302,19 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
       // Deduct stock for each finite inventory item
       for (const reqItem of items) {
         const dbItem = dbItemMap.get(reqItem.menuItemId)!;
-        if (dbItem.stockCount !== null) {
-          await tx.menuItem.update({
-            where: { id: dbItem.id },
-            data: {
-              stockCount: { decrement: reqItem.quantity },
-            },
-          });
+        const hasFiniteStock =
+          dbItem.stockCount !== null ||
+          (Array.isArray(dbItem.inventory) && dbItem.inventory.length > 0 && dbItem.inventory[0]?.stockCount !== null);
+
+        if (hasFiniteStock) {
+          if (dbItem.stockCount !== null) {
+            await tx.menuItem.update({
+              where: { id: dbItem.id },
+              data: {
+                stockCount: { decrement: reqItem.quantity },
+              },
+            });
+          }
 
           await tx.inventory.updateMany({
             where: { menuItemId: dbItem.id },
@@ -321,9 +336,11 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
       return order;
     }, { maxWait: 10000, timeout: 30000 });
 
-    // Attach tableNumber for KDS display
+    // Attach tableNumber for KDS display and ensure full frontend items compatibility
     const enrichedOrder: any = {
       ...finalOrder,
+      items: finalOrder.items || (finalOrder as any).orderItems || [],
+      orderItems: (finalOrder as any).orderItems || finalOrder.items || [],
       tableNumber: table.tableNumber || finalOrder.table?.tableNumber || '01',
     };
 
@@ -468,8 +485,9 @@ router.patch(
 
         // Record status change event
         if (existingOrder.status !== status) {
-          await (tx as any).orderEvent.create({
+          await tx.orderEvent.create({
             data: {
+              id: randomUUID(),
               restaurantId: existingOrder.restaurantId,
               orderId: existingOrder.id,
               userId: req.user?.id || null,
@@ -513,6 +531,7 @@ router.patch(
                 }),
                 prisma.loyaltyTransaction.create({
                   data: {
+                    id: randomUUID(),
                     restaurantId: order.restaurantId,
                     loyaltyAccountId: account.id,
                     orderId: order.id,
