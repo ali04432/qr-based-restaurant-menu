@@ -144,6 +144,11 @@ router.post(
         return next(new AppError('Restaurant ID is required', 400, 'VALIDATION_ERROR'));
       }
 
+      // Security: Only SUPER_ADMIN can create SUPER_ADMIN accounts
+      if (parsed.data.role === UserRole.SUPER_ADMIN && req.user?.role !== UserRole.SUPER_ADMIN) {
+        return next(new AppError('Only Super Admin can assign the Super Admin role.', 403, 'FORBIDDEN'));
+      }
+
       // Check email uniqueness
       const existing = await prisma.user.findUnique({ where: { email: parsed.data.email } });
       if (existing) {
@@ -214,6 +219,16 @@ router.patch(
 
       if (req.user?.role !== UserRole.SUPER_ADMIN && staff.restaurantId !== req.user?.restaurantId) {
         return next(new AppError('Unauthorized', 403, 'FORBIDDEN'));
+      }
+
+      // Security: Prevent any user from modifying their own role
+      if (parsed.data.role && parsed.data.role !== staff.role && req.user?.id === staff.id) {
+        return next(new AppError('You cannot change your own role.', 403, 'SELF_ROLE_CHANGE_BLOCKED'));
+      }
+
+      // Security: Only SUPER_ADMIN can assign the SUPER_ADMIN role
+      if (parsed.data.role === UserRole.SUPER_ADMIN && req.user?.role !== UserRole.SUPER_ADMIN) {
+        return next(new AppError('Only Super Admin can promote a user to Super Admin.', 403, 'FORBIDDEN'));
       }
 
       let passwordHash: string | undefined = undefined;

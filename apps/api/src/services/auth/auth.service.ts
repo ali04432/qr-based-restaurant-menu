@@ -74,6 +74,15 @@ export async function loginUser(input: LoginInput): Promise<AuthResponse> {
     throw errors.unauthorized('Invalid email or password');
   }
 
+  // Security: Enforce that selected role matches the verified role in the database
+  if (input.selectedRole && input.selectedRole !== user.role) {
+    throw new AppError(
+      `Role selection does not match your assigned role. Your account is assigned as ${user.role}.`,
+      403,
+      'ROLE_MISMATCH'
+    );
+  }
+
   const safeUser: SafeUser = {
     id: user.id,
     restaurantId: user.restaurantId,

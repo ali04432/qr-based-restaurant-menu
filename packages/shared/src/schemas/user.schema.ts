@@ -8,6 +8,7 @@ import { UserRole } from '../types/user';
 export const loginSchema = z.object({
   email: z.string().email('Invalid email address').toLowerCase(),
   password: z.string().min(1, 'Password is required'),
+  selectedRole: z.string().optional(),
 });
 
 export const createUserSchema = z.object({

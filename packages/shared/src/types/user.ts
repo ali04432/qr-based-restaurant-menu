@@ -50,6 +50,7 @@ export interface CreateUserInput {
 export interface LoginInput {
   email: string;
   password: string;
+  selectedRole?: string;
 }
 
 /** Response returned after successful authentication */
