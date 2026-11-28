@@ -56,7 +56,25 @@ function DashboardLayoutContent({ children }: DashboardLayoutProps) {
           </p>
           <button
             type="button"
-            onClick={() => router.push('/admin')}
+            onClick={() => {
+              switch (userRole) {
+                case UserRole.CHEF:
+                  router.push('/kds');
+                  break;
+                case UserRole.WAITER:
+                  router.push('/admin/waiter');
+                  break;
+                case UserRole.CASHIER:
+                  router.push('/admin/payments');
+                  break;
+                case UserRole.SUPER_ADMIN:
+                  router.push('/admin/super-admin');
+                  break;
+                default:
+                  router.push('/admin');
+                  break;
+              }
+            }}
             className="w-full py-2.5 px-4 bg-[#F5B342] hover:bg-[#D6A84F] text-[#08090B] rounded-xl text-xs font-bold transition shadow-md"
           >
             Return to Authorized View

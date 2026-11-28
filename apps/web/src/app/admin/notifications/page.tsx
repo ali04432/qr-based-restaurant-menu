@@ -149,6 +149,14 @@ export default function AdminNotificationsPage() {
     <AdminLayout
       title="Notifications"
       subtitle="Operational Alerts, Order Updates & System Messages"
+      requiredRoles={[
+        UserRole.SUPER_ADMIN,
+        UserRole.ADMIN,
+        UserRole.MANAGER,
+        UserRole.CHEF,
+        UserRole.WAITER,
+        UserRole.CASHIER,
+      ]}
       onRefresh={fetchNotifications}
       isRefreshing={refreshing}
     >

@@ -23,6 +23,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { AdminLayout } from '../../../components/admin/AdminLayout';
+import { UserRole } from '@qr-menu/shared';
 import { adminService } from '../../../services/admin.service';
 import { useAuthContext } from '../../../context/AuthContext';
 import Model3DViewer from '../../../components/customer/Model3DViewer';
@@ -270,7 +271,7 @@ export default function AdminArPage() {
   const draftAssetsCount = assets.filter((a) => a.status === 'DRAFT').length;
 
   return (
-    <AdminLayout>
+    <AdminLayout requiredRoles={[UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER]}>
       <div className="min-h-screen bg-[#08090B] text-[#F5F5F5] p-6 sm:p-8 space-y-8">
         {/* Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#292B2F] pb-6">

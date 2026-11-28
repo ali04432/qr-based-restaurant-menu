@@ -88,11 +88,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     apiClient.get<SafeUser>('/api/auth/me', { token: storedToken })
       .then((userData) => {
         setUser(userData);
+        if (typeof document !== 'undefined') {
+          document.cookie = `qr_staff_token=${storedToken}; path=/; max-age=86400; SameSite=Lax`;
+          document.cookie = `qr_staff_role=${userData.role}; path=/; max-age=86400; SameSite=Lax`;
+        }
       })
       .catch(() => {
         localStorage.removeItem('qr_staff_token');
         setToken(null);
         setUser(null);
+        if (typeof document !== 'undefined') {
+          document.cookie = 'qr_staff_token=; path=/; max-age=0';
+          document.cookie = 'qr_staff_role=; path=/; max-age=0';
+        }
       })
       .finally(() => {
         setIsLoading(false);
@@ -104,12 +112,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(data.accessToken);
     setUser(data.user);
     localStorage.setItem('qr_staff_token', data.accessToken);
+    if (typeof document !== 'undefined') {
+      document.cookie = `qr_staff_token=${data.accessToken}; path=/; max-age=86400; SameSite=Lax`;
+      document.cookie = `qr_staff_role=${data.user.role}; path=/; max-age=86400; SameSite=Lax`;
+    }
   };
 
   const logout = () => {
     setToken(null);
     setUser(null);
     localStorage.removeItem('qr_staff_token');
+    if (typeof document !== 'undefined') {
+      document.cookie = 'qr_staff_token=; path=/; max-age=0';
+      document.cookie = 'qr_staff_role=; path=/; max-age=0';
+    }
   };
 
   // Quick session simulator for KDS dev/testing without a real login

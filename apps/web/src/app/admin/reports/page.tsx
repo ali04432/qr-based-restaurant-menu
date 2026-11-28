@@ -678,7 +678,7 @@ export default function AdminReportsPage() {
   // Render
   // ─────────────────────────────────────────────────────────
   return (
-    <AdminLayout>
+    <AdminLayout requiredRoles={[UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER]}>
       <div className="p-6 space-y-6 max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between">

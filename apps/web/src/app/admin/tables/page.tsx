@@ -444,7 +444,7 @@ export default function AdminTablesPage() {
     <AdminLayout
       title="Table & QR Management"
       subtitle="Configure Dining Tables, Real Scannable QR Codes & Table Standees"
-      requiredRoles={[UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER]}
+      requiredRoles={[UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER, UserRole.WAITER]}
       onRefresh={fetchTables}
       isRefreshing={refreshing}
     >

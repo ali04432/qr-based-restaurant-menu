@@ -1,12 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { CashierSidebar } from './CashierSidebar';
 import { CashierHeader } from './CashierHeader';
 import { OperationalAiAssistant } from '../phase5/OperationalAiAssistant';
 import { RealtimeActivityBar } from '../phase5/RealtimeActivityBar';
 import { useAuthContext } from '../../context/AuthContext';
 import { useSocket } from '../../hooks/useSocket';
+import { UserRole } from '@qr-menu/shared';
+import { ShieldAlert, Loader2 } from 'lucide-react';
 
 interface CashierShellProps {
   title: string;
@@ -25,15 +28,64 @@ export function CashierShell({
   headerAction,
   children,
 }: CashierShellProps) {
-  const { user, token } = useAuthContext();
+  const router = useRouter();
+  const { user, token, isAuthenticated, isLoading } = useAuthContext();
   const restaurantId = user?.restaurantId || '1';
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      router.push('/admin/login?redirect=/cashier');
+    }
+  }, [isLoading, isAuthenticated, router]);
 
   const { isConnected } = useSocket({
     restaurantId,
     token: token || undefined,
   });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#08090B] flex flex-col items-center justify-center text-[#A1A1AA] gap-3">
+        <Loader2 className="w-8 h-8 animate-spin text-[#F5B342]" />
+        <span className="text-xs font-semibold uppercase tracking-wider">Loading Cashier Terminal...</span>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
+  const userRole = (user?.role as UserRole) || UserRole.WAITER;
+  const allowedRoles = [UserRole.CASHIER, UserRole.MANAGER, UserRole.ADMIN, UserRole.SUPER_ADMIN];
+  if (!allowedRoles.includes(userRole)) {
+    return (
+      <div className="min-h-screen bg-[#08090B] text-[#F8FAFC] flex items-center justify-center p-4">
+        <div className="w-full max-w-md bg-[#15171A] border border-[#25282D] rounded-2xl p-6 text-center shadow-2xl">
+          <div className="w-12 h-12 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center mx-auto mb-3">
+            <ShieldAlert className="w-6 h-6" />
+          </div>
+          <h2 className="text-lg font-bold text-white tracking-tight">Access Restricted</h2>
+          <p className="text-xs text-[#A1A1AA] mt-1 mb-4">
+            Your role (<strong className="text-[#F5B342]">{userRole}</strong>) is not authorized to access Cashier POS Billing.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              if (userRole === UserRole.CHEF) router.push('/kds');
+              else if (userRole === UserRole.WAITER) router.push('/admin/waiter');
+              else router.push('/admin');
+            }}
+            className="w-full py-2.5 px-4 bg-[#F5B342] hover:bg-[#D6A84F] text-[#08090B] rounded-xl text-xs font-bold transition shadow-md"
+          >
+            Return to Authorized Dashboard
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

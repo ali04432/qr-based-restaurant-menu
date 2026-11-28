@@ -176,7 +176,7 @@ export default function SuperAdminPage() {
 
   if (!isSuperAdmin) {
     return (
-      <AdminLayout>
+      <AdminLayout requiredRoles={[UserRole.SUPER_ADMIN]}>
         <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6">
           <div className="w-16 h-16 bg-red-900/20 text-red-500 rounded-2xl flex items-center justify-center mb-4 border border-red-800/40">
             <Shield className="w-8 h-8" />
@@ -217,7 +217,7 @@ export default function SuperAdminPage() {
   };
 
   return (
-    <AdminLayout>
+    <AdminLayout requiredRoles={[UserRole.SUPER_ADMIN]}>
       <div className="space-y-6 pb-12">
         {/* Header Banner */}
         <div className="bg-[#151719] border border-[#292B2F] rounded-2xl p-6 shadow-xl relative overflow-hidden">

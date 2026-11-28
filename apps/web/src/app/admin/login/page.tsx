@@ -11,13 +11,30 @@ export default function AdminLoginPage() {
   const searchParams = useSearchParams();
   const { login } = useAuthContext();
 
-  const redirectUrl = searchParams.get('redirect') || searchParams.get('returnUrl') || '/admin';
+  const explicitRedirect = searchParams.get('redirect') || searchParams.get('returnUrl') || '';
 
   const [email, setEmail] = useState('admin@silverspoon.com');
   const [password, setPassword] = useState('admin123');
   const [selectedRole, setSelectedRole] = useState<UserRole>(UserRole.ADMIN);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const getDefaultRoleRoute = (role: UserRole): string => {
+    switch (role) {
+      case UserRole.CHEF:
+        return '/kds';
+      case UserRole.WAITER:
+        return '/admin/waiter';
+      case UserRole.CASHIER:
+        return '/cashier';
+      case UserRole.SUPER_ADMIN:
+        return '/admin/super-admin';
+      case UserRole.ADMIN:
+      case UserRole.MANAGER:
+      default:
+        return '/admin';
+    }
+  };
 
   const handleRoleQuickSelect = (role: UserRole, defaultEmail: string) => {
     setSelectedRole(role);
@@ -31,8 +48,9 @@ export default function AdminLoginPage() {
     setIsSubmitting(true);
 
     try {
-      await login({ email, password });
-      router.push(redirectUrl);
+      await login({ email, password, selectedRole });
+      const targetDestination = explicitRedirect || getDefaultRoleRoute(selectedRole);
+      router.push(targetDestination);
     } catch (err: any) {
       // Show the actual error — do NOT create a fake session bypass
       const message =
@@ -62,7 +80,7 @@ export default function AdminLoginPage() {
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
         <div className="bg-[#151719] border border-[#292B2F] py-8 px-6 sm:px-8 rounded-2xl shadow-2xl">
-          {redirectUrl.startsWith('/kds') && (
+          {explicitRedirect.startsWith('/kds') && (
             <div className="mb-5 p-3 rounded-xl bg-[#E6A52E]/10 border border-[#E6A52E]/30 text-[#F3BA49] text-xs flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-[#E6A52E] shrink-0" />
               <span>Sign in required to access Kitchen Display System (Chef, Admin, Manager).</span>

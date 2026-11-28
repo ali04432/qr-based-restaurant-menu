@@ -156,7 +156,7 @@ export default function AdminAuditPage() {
   };
 
   return (
-    <AdminLayout>
+    <AdminLayout requiredRoles={[UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER]}>
       <div className="space-y-6 pb-12">
         {/* Header Banner */}
         <div className="bg-[#151719] border border-[#292B2F] rounded-2xl p-6 shadow-xl relative overflow-hidden">

@@ -211,6 +211,14 @@ export default function AdminOrdersPage() {
     <AdminLayout
       title="Order Management"
       subtitle="Live Kitchen Dispatch, Guest Checkouts & Real-Time Fulfillment Control"
+      requiredRoles={[
+        UserRole.SUPER_ADMIN,
+        UserRole.ADMIN,
+        UserRole.MANAGER,
+        UserRole.CHEF,
+        UserRole.WAITER,
+        UserRole.CASHIER,
+      ]}
       onRefresh={fetchOrders}
       isRefreshing={refreshing}
     >
