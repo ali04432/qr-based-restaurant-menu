@@ -27,33 +27,33 @@ const TYPE_CONFIG: Record<
 > = {
   ORDER: {
     icon: ShoppingBag,
-    bg: 'bg-blue-50',
-    text: 'text-blue-600',
-    border: 'border-blue-200',
+    bg: 'bg-[#E6A52E]/15',
+    text: 'text-[#E6A52E]',
+    border: 'border-[#E6A52E]/30',
   },
   STOCK: {
     icon: Package,
-    bg: 'bg-amber-50',
-    text: 'text-amber-600',
-    border: 'border-amber-200',
+    bg: 'bg-amber-500/15',
+    text: 'text-amber-400',
+    border: 'border-amber-500/30',
   },
   PAYMENT: {
     icon: CreditCard,
-    bg: 'bg-emerald-50',
-    text: 'text-emerald-600',
-    border: 'border-emerald-200',
+    bg: 'bg-emerald-500/15',
+    text: 'text-emerald-400',
+    border: 'border-emerald-500/30',
   },
   FEEDBACK: {
     icon: MessageSquare,
-    bg: 'bg-violet-50',
-    text: 'text-violet-600',
-    border: 'border-violet-200',
+    bg: 'bg-purple-500/15',
+    text: 'text-purple-400',
+    border: 'border-purple-500/30',
   },
   SYSTEM: {
     icon: AlertCircle,
-    bg: 'bg-slate-100',
-    text: 'text-slate-600',
-    border: 'border-slate-200',
+    bg: 'bg-[#1B1D20]',
+    text: 'text-[#A1A1AA]',
+    border: 'border-[#292B2F]',
   }
 };
 
@@ -154,45 +154,45 @@ export default function AdminNotificationsPage() {
     >
       {loading ? (
         <div className="flex items-center justify-center py-20">
-          <RefreshCw className="w-6 h-6 animate-spin text-slate-400" />
+          <RefreshCw className="w-6 h-6 animate-spin text-[#E6A52E]" />
         </div>
       ) : (
         <div className="space-y-5">
           {/* ── Summary Row ── */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-white border border-slate-200 rounded-lg px-4 py-4">
-              <p className="text-xs text-slate-500 font-medium">Total</p>
-              <p className="text-2xl font-bold text-slate-900 mt-0.5">{notifications.length}</p>
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl px-4 py-4 shadow-xl">
+              <p className="text-xs text-[#A1A1AA] font-medium">Total</p>
+              <p className="text-2xl font-bold text-[#F5F5F5] mt-0.5">{notifications.length}</p>
             </div>
-            <div className="bg-white border border-slate-200 rounded-lg px-4 py-4">
-              <p className="text-xs text-slate-500 font-medium">Unread</p>
-              <p className="text-2xl font-bold text-rose-600 mt-0.5">{unreadCount}</p>
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl px-4 py-4 shadow-xl">
+              <p className="text-xs text-[#A1A1AA] font-medium">Unread</p>
+              <p className="text-2xl font-bold text-rose-400 mt-0.5">{unreadCount}</p>
             </div>
-            <div className="bg-white border border-slate-200 rounded-lg px-4 py-4">
-              <p className="text-xs text-slate-500 font-medium">Read</p>
-              <p className="text-2xl font-bold text-slate-400 mt-0.5">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl px-4 py-4 shadow-xl">
+              <p className="text-xs text-[#A1A1AA] font-medium">Read</p>
+              <p className="text-2xl font-bold text-[#A1A1AA] mt-0.5">
                 {notifications.length - unreadCount}
               </p>
             </div>
-            <div className="bg-white border border-slate-200 rounded-lg px-4 py-4">
-              <p className="text-xs text-slate-500 font-medium">Filtered</p>
-              <p className="text-2xl font-bold text-slate-900 mt-0.5">{filtered.length}</p>
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl px-4 py-4 shadow-xl">
+              <p className="text-xs text-[#A1A1AA] font-medium">Filtered</p>
+              <p className="text-2xl font-bold text-[#E6A52E] mt-0.5">{filtered.length}</p>
             </div>
           </div>
 
           {/* ── Filter Toolbar ── */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             {/* Type Filter Tabs */}
-            <div className="flex items-center gap-1 flex-wrap">
+            <div className="flex items-center gap-1.5 flex-wrap">
               {TYPE_FILTERS.map((f) => (
                 <button
                   key={f.value}
                   type="button"
                   onClick={() => setTypeFilter(f.value)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                     typeFilter === f.value
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                      ? 'bg-[#E6A52E] text-[#08090B] font-bold'
+                      : 'bg-[#151719] border border-[#292B2F] text-[#A1A1AA] hover:text-[#F5F5F5] hover:bg-[#1B1D20]'
                   }`}
                 >
                   {f.label}
@@ -202,12 +202,12 @@ export default function AdminNotificationsPage() {
 
             {/* Right actions */}
             <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 text-xs text-slate-600 font-medium cursor-pointer select-none">
+              <label className="flex items-center gap-2 text-xs text-[#A1A1AA] font-medium cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={showUnreadOnly}
                   onChange={(e) => setShowUnreadOnly(e.target.checked)}
-                  className="w-3.5 h-3.5 rounded border-slate-300 accent-slate-800"
+                  className="w-3.5 h-3.5 rounded border-[#292B2F] accent-[#E6A52E]"
                 />
                 Unread only
               </label>
@@ -217,7 +217,7 @@ export default function AdminNotificationsPage() {
                   type="button"
                   onClick={handleMarkAllRead}
                   disabled={markingAllRead}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-md hover:bg-slate-800 disabled:opacity-50 transition"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-[#E6A52E] text-[#08090B] text-xs font-bold rounded-xl hover:bg-[#F3BA49] disabled:opacity-50 transition"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
                   {markingAllRead ? 'Marking...' : 'Mark All Read'}
@@ -227,11 +227,11 @@ export default function AdminNotificationsPage() {
           </div>
 
           {/* ── Notifications Feed ── */}
-          <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+          <div className="bg-[#151719] border border-[#292B2F] rounded-2xl overflow-hidden shadow-xl">
             {filtered.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-14 text-slate-400">
+              <div className="flex flex-col items-center justify-center py-14 text-[#A1A1AA]">
                 <BellOff className="w-8 h-8 mb-2 opacity-50" />
-                <p className="text-sm font-medium">No notifications</p>
+                <p className="text-sm font-medium text-[#F5F5F5]">No notifications</p>
                 <p className="text-xs mt-1">
                   {showUnreadOnly
                     ? 'All notifications are read.'
@@ -239,7 +239,7 @@ export default function AdminNotificationsPage() {
                 </p>
               </div>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-[#292B2F]/60">
                 {filtered.map((n) => {
                   const cfg = TYPE_CONFIG[n.type as NotificationType] || TYPE_CONFIG.SYSTEM;
                   const Icon = cfg.icon;
@@ -248,12 +248,12 @@ export default function AdminNotificationsPage() {
                     <li
                       key={n.id}
                       className={`flex items-start gap-4 px-5 py-4 transition-colors ${
-                        n.isRead ? 'bg-white hover:bg-slate-50/60' : 'bg-blue-50/30 hover:bg-blue-50/50'
+                        n.isRead ? 'bg-[#151719] hover:bg-[#1B1D20]' : 'bg-[#1B1D20]/80 hover:bg-[#1B1D20]'
                       }`}
                     >
                       {/* Type icon */}
                       <div
-                        className={`mt-0.5 shrink-0 w-9 h-9 rounded-lg border flex items-center justify-center ${cfg.bg} ${cfg.border}`}
+                        className={`mt-0.5 shrink-0 w-9 h-9 rounded-xl border flex items-center justify-center ${cfg.bg} ${cfg.border}`}
                       >
                         <Icon className={`w-4 h-4 ${cfg.text}`} />
                       </div>
@@ -264,17 +264,17 @@ export default function AdminNotificationsPage() {
                           <div className="flex-1 min-w-0">
                             <p
                               className={`text-xs font-semibold leading-snug ${
-                                n.isRead ? 'text-slate-600' : 'text-slate-900'
+                                n.isRead ? 'text-[#A1A1AA]' : 'text-[#F5F5F5]'
                               }`}
                             >
                               {!n.isRead && (
-                                <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-500 mr-1.5 mb-0.5 align-middle" />
+                                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#E6A52E] mr-1.5 mb-0.5 align-middle" />
                               )}
                               {n.title}
                             </p>
                             <p
                               className={`text-xs mt-0.5 leading-relaxed ${
-                                n.isRead ? 'text-slate-400' : 'text-slate-600'
+                                n.isRead ? 'text-[#A1A1AA]/70' : 'text-[#A1A1AA]'
                               }`}
                             >
                               {n.message}
@@ -283,7 +283,7 @@ export default function AdminNotificationsPage() {
 
                           {/* Timestamp + unread dot */}
                           <div className="flex flex-col items-end gap-1.5 shrink-0">
-                            <span className="text-[10px] text-slate-400 whitespace-nowrap">
+                            <span className="text-[10px] text-[#A1A1AA] whitespace-nowrap">
                               {timeAgo(n.createdAt)}
                             </span>
                             <span
@@ -299,7 +299,7 @@ export default function AdminNotificationsPage() {
                           {n.link && (
                             <Link
                               href={n.link}
-                              className="flex items-center gap-1 text-[11px] text-slate-500 hover:text-slate-800 font-medium transition"
+                              className="flex items-center gap-1 text-[11px] text-[#E6A52E] hover:text-[#F3BA49] font-medium transition"
                             >
                               <ExternalLink className="w-3 h-3" />
                               View
@@ -309,14 +309,14 @@ export default function AdminNotificationsPage() {
                             <button
                               type="button"
                               onClick={() => handleMarkRead(n.id)}
-                              className="flex items-center gap-1 text-[11px] text-slate-400 hover:text-emerald-600 font-medium transition"
+                              className="flex items-center gap-1 text-[11px] text-[#A1A1AA] hover:text-emerald-400 font-medium transition"
                             >
                               <CheckCircle2 className="w-3 h-3" />
                               Mark read
                             </button>
                           )}
                           {n.isRead && (
-                            <span className="flex items-center gap-1 text-[11px] text-slate-300">
+                            <span className="flex items-center gap-1 text-[11px] text-[#A1A1AA]/50">
                               <CheckCircle2 className="w-3 h-3" />
                               Read
                             </span>
@@ -331,7 +331,7 @@ export default function AdminNotificationsPage() {
           </div>
 
           {/* ── Footer hint ── */}
-          <p className="text-xs text-slate-400 text-center">
+          <p className="text-xs text-[#A1A1AA] text-center">
             Showing {filtered.length} of {notifications.length} notifications.
             New alerts appear automatically when orders, payments, or inventory events occur.
           </p>

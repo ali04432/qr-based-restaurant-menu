@@ -159,24 +159,24 @@ export default function AdminStaffPage() {
     >
       {/* Payroll & Staff KPI Summary Cards (Section 20 & 38) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl p-4 shadow-xl backdrop-blur-sm">
+        <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-4 shadow-xl backdrop-blur-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
               Total Staff
             </span>
-            <div className="p-2 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
+            <div className="p-2 rounded-lg bg-[#E6A52E]/10 text-[#E6A52E] border border-[#E6A52E]/20">
               <Users className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black text-white mt-2">
             {staffList.length}
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">Total registered accounts</p>
+          <p className="text-[11px] text-zinc-500 mt-1">Total registered accounts</p>
         </div>
 
-        <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl p-4 shadow-xl backdrop-blur-sm">
+        <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-4 shadow-xl backdrop-blur-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
               Active Employees
             </span>
             <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
@@ -186,53 +186,53 @@ export default function AdminStaffPage() {
           <div className="text-2xl font-black text-emerald-400 mt-2">
             {payroll?.totalActiveStaff || staffList.length}
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">Active status staff</p>
+          <p className="text-[11px] text-zinc-500 mt-1">Active status staff</p>
         </div>
 
-        <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl p-4 shadow-xl backdrop-blur-sm">
+        <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-4 shadow-xl backdrop-blur-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
               Monthly Payroll
             </span>
-            <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <div className="p-2 rounded-lg bg-[#E6A52E]/10 text-[#E6A52E] border border-[#E6A52E]/20">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black text-white mt-2">
             Rs. {(payroll?.monthlyPayrollTotal || 0).toLocaleString()}
           </div>
-          <p className="text-[11px] text-amber-400 font-medium mt-1">Total active wage cost</p>
+          <p className="text-[11px] text-[#E6A52E] font-medium mt-1">Total active wage cost</p>
         </div>
 
-        <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl p-4 shadow-xl backdrop-blur-sm">
+        <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-4 shadow-xl backdrop-blur-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
               Average Wage
             </span>
-            <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20">
+            <div className="p-2 rounded-lg bg-[#E6A52E]/10 text-[#E6A52E] border border-[#E6A52E]/20">
               <Briefcase className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-slate-200 mt-2">
+          <div className="text-2xl font-black text-zinc-200 mt-2">
             Rs. {Math.round(payroll?.averageSalary || 0).toLocaleString()}
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">Per staff member</p>
+          <p className="text-[11px] text-zinc-500 mt-1">Per staff member</p>
         </div>
       </div>
 
       {/* View Tabs Bar */}
-      <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl p-4 shadow-xl backdrop-blur-sm mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-4 shadow-xl backdrop-blur-sm mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-2 overflow-x-auto">
           <button
             type="button"
             onClick={() => setActiveTab('STAFF')}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${
               activeTab === 'STAFF'
-                ? 'bg-slate-800 text-white border border-slate-700 shadow-xs'
-                : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800/80'
+                ? 'bg-[#E6A52E] text-black shadow-xs'
+                : 'bg-[#1B1D20] text-zinc-400 hover:text-white border border-[#292B2F]'
             }`}
           >
-            <Users className="w-3.5 h-3.5 text-amber-400" />
+            <Users className="w-3.5 h-3.5" />
             <span>Staff Directory ({staffList.length})</span>
           </button>
 
@@ -241,11 +241,11 @@ export default function AdminStaffPage() {
             onClick={() => setActiveTab('PAYROLL')}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${
               activeTab === 'PAYROLL'
-                ? 'bg-slate-800 text-white border border-slate-700 shadow-xs'
-                : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800/80'
+                ? 'bg-[#E6A52E] text-black shadow-xs'
+                : 'bg-[#1B1D20] text-zinc-400 hover:text-white border border-[#292B2F]'
             }`}
           >
-            <DollarSign className="w-3.5 h-3.5 text-emerald-400" />
+            <DollarSign className="w-3.5 h-3.5" />
             <span>Payroll Breakdown</span>
           </button>
 
@@ -254,11 +254,11 @@ export default function AdminStaffPage() {
             onClick={() => setActiveTab('ACTIVITY')}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${
               activeTab === 'ACTIVITY'
-                ? 'bg-slate-800 text-white border border-slate-700 shadow-xs'
-                : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800/80'
+                ? 'bg-[#E6A52E] text-black shadow-xs'
+                : 'bg-[#1B1D20] text-zinc-400 hover:text-white border border-[#292B2F]'
             }`}
           >
-            <History className="w-3.5 h-3.5 text-blue-400" />
+            <History className="w-3.5 h-3.5" />
             <span>Staff Action Logs ({activityLogs.length})</span>
           </button>
         </div>
@@ -267,7 +267,7 @@ export default function AdminStaffPage() {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition shadow-md shadow-amber-950/40 shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#E6A52E] hover:bg-[#F3BA49] text-black text-xs font-bold transition shadow-md shadow-[#E6A52E]/20 shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Add Staff Account</span>
@@ -277,10 +277,10 @@ export default function AdminStaffPage() {
 
       {/* Tab 1: Staff Directory Table */}
       {activeTab === 'STAFF' && (
-        <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl shadow-xl overflow-hidden backdrop-blur-sm">
+        <div className="bg-[#151719] border border-[#292B2F] rounded-xl shadow-xl overflow-hidden backdrop-blur-sm">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-300 divide-y divide-slate-800/80">
-              <thead className="bg-slate-950/60 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <table className="w-full text-left text-xs text-zinc-300 divide-y divide-[#292B2F]">
+              <thead className="bg-[#0D0F12] text-[11px] font-bold uppercase tracking-wider text-zinc-400">
                 <tr>
                   <th className="py-3.5 px-4">Staff Member</th>
                   <th className="py-3.5 px-4">Assigned Role</th>
@@ -290,15 +290,15 @@ export default function AdminStaffPage() {
                   <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-[#292B2F]">
                 {staffList.map((s) => {
                   const roleBadge = ROLE_BADGES[s.role] || ROLE_BADGES.WAITER;
 
                   return (
-                    <tr key={s.id} className="hover:bg-slate-800/40 transition">
+                    <tr key={s.id} className="hover:bg-[#1B1D20]/50 transition">
                       <td className="py-3.5 px-4">
                         <div className="font-bold text-white text-xs">{s.name}</div>
-                        <span className="text-[10px] text-slate-500 font-mono">
+                        <span className="text-[10px] text-zinc-500 font-mono">
                           ID: {s.id.slice(0, 8)}
                         </span>
                       </td>
@@ -311,7 +311,7 @@ export default function AdminStaffPage() {
                         </span>
                       </td>
 
-                      <td className="py-3.5 px-4 font-mono text-slate-400 text-xs">
+                      <td className="py-3.5 px-4 font-mono text-zinc-400 text-xs">
                         {s.email}
                       </td>
 
@@ -319,7 +319,7 @@ export default function AdminStaffPage() {
                         Rs. {(s.salary || 0).toLocaleString()}
                       </td>
 
-                      <td className="py-3.5 px-4 text-slate-400 font-mono text-[11px]">
+                      <td className="py-3.5 px-4 text-zinc-400 font-mono text-[11px]">
                         {new Date(s.createdAt).toLocaleDateString()}
                       </td>
 
@@ -327,10 +327,10 @@ export default function AdminStaffPage() {
                         <button
                           type="button"
                           onClick={() => handleOpenEdit(s)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                          className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-[#1B1D20] transition"
                           title="Edit staff details"
                         >
-                          <Edit2 className="w-3.5 h-3.5 text-amber-400" />
+                          <Edit2 className="w-3.5 h-3.5 text-[#E6A52E]" />
                         </button>
                       </td>
                     </tr>
@@ -345,15 +345,15 @@ export default function AdminStaffPage() {
       {/* Tab 2: Monthly Payroll Breakdown */}
       {activeTab === 'PAYROLL' && payroll && (
         <div className="space-y-6">
-          <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl p-5 shadow-xl backdrop-blur-sm">
+          <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-5 shadow-xl backdrop-blur-sm">
             <h3 className="text-xs font-bold uppercase tracking-wider text-white mb-4">
               Monthly Departmental Wage Distributions
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {Object.entries(payroll.roleBreakdown || {}).map(([r, data]: [string, any]) => (
-                <div key={r} className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center">
+                <div key={r} className="p-4 rounded-xl bg-[#1B1D20] border border-[#292B2F] flex justify-between items-center">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
+                    <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-wider block">
                       {r} Team
                     </span>
                     <span className="text-sm font-bold text-white mt-1 block">
@@ -364,7 +364,7 @@ export default function AdminStaffPage() {
                     <span className="text-xs font-mono font-bold text-emerald-400 block">
                       Rs. {data.totalCost?.toLocaleString()}
                     </span>
-                    <span className="text-[10px] text-slate-500">Total payroll</span>
+                    <span className="text-[10px] text-zinc-500">Total payroll</span>
                   </div>
                 </div>
               ))}
@@ -375,10 +375,10 @@ export default function AdminStaffPage() {
 
       {/* Tab 3: Staff Action Logs (Section 39) */}
       {activeTab === 'ACTIVITY' && (
-        <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl shadow-xl overflow-hidden backdrop-blur-sm">
+        <div className="bg-[#151719] border border-[#292B2F] rounded-xl shadow-xl overflow-hidden backdrop-blur-sm">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-300 divide-y divide-slate-800/80">
-              <thead className="bg-slate-950/60 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <table className="w-full text-left text-xs text-zinc-300 divide-y divide-[#292B2F]">
+              <thead className="bg-[#0D0F12] text-[11px] font-bold uppercase tracking-wider text-zinc-400">
                 <tr>
                   <th className="py-3 px-4">Timestamp</th>
                   <th className="py-3 px-4">Staff Member</th>
@@ -386,31 +386,31 @@ export default function AdminStaffPage() {
                   <th className="py-3 px-4">Audit Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-[#292B2F]">
                 {activityLogs.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-12 text-center text-slate-500 text-xs">
+                    <td colSpan={4} className="py-12 text-center text-zinc-500 text-xs">
                       No staff actions logged yet.
                     </td>
                   </tr>
                 ) : (
                   activityLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-slate-800/40 transition">
-                      <td className="py-3 px-4 text-slate-400 font-mono text-[11px]">
+                    <tr key={log.id} className="hover:bg-[#1B1D20]/50 transition">
+                      <td className="py-3 px-4 text-zinc-400 font-mono text-[11px]">
                         {new Date(log.createdAt).toLocaleString()}
                       </td>
                       <td className="py-3 px-4 font-bold text-white">
                         <div>{log.staffName}</div>
-                        <span className="text-[10px] text-amber-400 font-mono font-normal">
+                        <span className="text-[10px] text-[#E6A52E] font-mono font-normal">
                           {log.staffRole}
                         </span>
                       </td>
                       <td className="py-3 px-4">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-800 text-slate-200 border border-slate-700">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#1B1D20] text-zinc-200 border border-[#292B2F]">
                           {log.action}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-slate-400 text-xs">
+                      <td className="py-3 px-4 text-zinc-400 text-xs">
                         {log.details || 'Standard operational task'}
                       </td>
                     </tr>
@@ -424,16 +424,16 @@ export default function AdminStaffPage() {
 
       {/* Add / Edit Staff Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+          <div className="w-full max-w-md bg-[#151719] border border-[#292B2F] rounded-2xl p-6 shadow-2xl animate-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between pb-3 border-b border-[#292B2F]">
               <h3 className="text-base font-bold text-white">
                 {editingStaff ? `Edit Staff: ${editingStaff.name}` : 'Create Staff Member Account'}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-[#1B1D20]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -448,33 +448,33 @@ export default function AdminStaffPage() {
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Full Name *</label>
+                <label className="block font-bold text-zinc-300 mb-1">Full Name *</label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Tariq Khan"
-                  className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-amber-500"
+                  className="w-full p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-hidden focus:border-[#E6A52E]"
                 />
               </div>
 
               {!editingStaff && (
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Email Address *</label>
+                  <label className="block font-bold text-zinc-300 mb-1">Email Address *</label>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="staff@silversapoon.com"
-                    className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-amber-500"
+                    className="w-full p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-hidden focus:border-[#E6A52E]"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">
+                <label className="block font-bold text-zinc-300 mb-1">
                   {editingStaff ? 'Reset Password (optional)' : 'Password *'}
                 </label>
                 <input
@@ -483,17 +483,17 @@ export default function AdminStaffPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={editingStaff ? 'Leave blank to keep current' : 'Min 6 characters'}
-                  className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-amber-500"
+                  className="w-full p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-hidden focus:border-[#E6A52E]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Operational Role *</label>
+                  <label className="block font-bold text-zinc-300 mb-1">Operational Role *</label>
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value as UserRole)}
-                    className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-hidden focus:border-amber-500 cursor-pointer"
+                    className="w-full p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white focus:outline-hidden focus:border-[#E6A52E] cursor-pointer"
                   >
                     {ROLES.map((r) => (
                       <option key={r} value={r}>
@@ -504,30 +504,30 @@ export default function AdminStaffPage() {
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Monthly Wage (Rs.) *</label>
+                  <label className="block font-bold text-zinc-300 mb-1">Monthly Wage (Rs.) *</label>
                   <input
                     type="number"
                     min={0}
                     required
                     value={salary}
                     onChange={(e) => setSalary(Number(e.target.value))}
-                    className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white font-mono"
+                    className="w-full p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white font-mono"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-800">
+              <div className="flex justify-end gap-2.5 pt-4 border-t border-[#292B2F]">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-semibold"
+                  className="px-4 py-2 bg-[#1B1D20] hover:bg-[#25282D] text-zinc-300 rounded-lg font-semibold border border-[#292B2F]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg font-bold shadow-md disabled:opacity-50"
+                  className="px-5 py-2 bg-[#E6A52E] hover:bg-[#F3BA49] text-black rounded-lg font-bold shadow-md shadow-[#E6A52E]/20 disabled:opacity-50"
                 >
                   {isSubmitting ? 'Saving...' : editingStaff ? 'Update Staff' : 'Create Account'}
                 </button>

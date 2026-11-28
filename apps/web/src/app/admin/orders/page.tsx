@@ -189,7 +189,7 @@ export default function AdminOrdersPage() {
     switch (status) {
       case 'RECEIVED':
       case 'PENDING':
-        return 'bg-blue-500/15 text-blue-400 border-blue-500/30';
+        return 'bg-[#E6A52E]/15 text-[#E6A52E] border-[#E6A52E]/30';
       case 'PREPARING':
       case 'COOKING':
       case 'IN_KITCHEN':
@@ -203,7 +203,7 @@ export default function AdminOrdersPage() {
       case 'CANCELLED':
         return 'bg-rose-500/15 text-rose-400 border-rose-500/30';
       default:
-        return 'bg-slate-800 text-slate-400 border-slate-700';
+        return 'bg-[#1B1D20] text-zinc-400 border-[#292B2F]';
     }
   };
 
@@ -215,19 +215,19 @@ export default function AdminOrdersPage() {
       isRefreshing={refreshing}
     >
       {/* Filter & Toolbar Area (Section 15) */}
-      <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl p-4 shadow-xl backdrop-blur-sm mb-6 space-y-4">
+      <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-4 shadow-xl backdrop-blur-sm mb-6 space-y-4">
         {/* Row 1: Search & Date Filters */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-3">
           {/* Search Box */}
           <div className="relative w-full md:w-80">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && fetchOrders()}
               placeholder="Search Order # or Table..."
-              className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-amber-500/80 transition"
+              className="w-full pl-9 pr-3 py-2 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-hidden focus:border-[#E6A52E] transition"
             />
           </div>
 
@@ -240,8 +240,8 @@ export default function AdminOrdersPage() {
                 onClick={() => setSelectedDate(dt.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
                   selectedDate === dt.id
-                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-xs'
-                    : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800/80'
+                    ? 'bg-[#E6A52E] text-black font-bold shadow-xs'
+                    : 'bg-[#1B1D20] text-zinc-400 hover:text-white border border-[#292B2F]'
                 }`}
               >
                 {dt.label}
@@ -251,7 +251,7 @@ export default function AdminOrdersPage() {
         </div>
 
         {/* Row 2: Status Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pt-2 border-t border-slate-800/80 scrollbar-thin">
+        <div className="flex items-center gap-1.5 overflow-x-auto pt-2 border-t border-[#292B2F] scrollbar-thin">
           {STATUS_TABS.map((tab) => (
             <button
               key={tab}
@@ -259,8 +259,8 @@ export default function AdminOrdersPage() {
               onClick={() => setSelectedStatus(tab)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${
                 selectedStatus === tab
-                  ? 'bg-slate-800 text-white border border-slate-700 shadow-xs'
-                  : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800/60'
+                  ? 'bg-[#E6A52E] text-black shadow-xs'
+                  : 'bg-[#1B1D20] text-zinc-400 hover:text-white border border-[#292B2F]'
               }`}
             >
               {tab}
@@ -270,20 +270,20 @@ export default function AdminOrdersPage() {
       </div>
 
       {/* Orders Table (Section 15 Columns: Order ID, Table, Items, Total, Payment, Status, Time, Action) */}
-      <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl shadow-xl overflow-hidden backdrop-blur-sm">
-        <div className="px-5 py-4 border-b border-slate-800/80 flex items-center justify-between">
+      <div className="bg-[#151719] border border-[#292B2F] rounded-xl shadow-xl overflow-hidden backdrop-blur-sm">
+        <div className="px-5 py-4 border-b border-[#292B2F] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="w-4 h-4 text-amber-400" />
+            <ShoppingBag className="w-4 h-4 text-[#E6A52E]" />
             <h2 className="text-xs font-bold uppercase tracking-wider text-white">
               Orders Queue ({orders.length})
             </h2>
           </div>
-          <span className="text-[11px] font-mono text-slate-500">Live Socket Sync Active</span>
+          <span className="text-[11px] font-mono text-zinc-500">Live Socket Sync Active</span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-300 divide-y divide-slate-800/80">
-            <thead className="bg-slate-950/60 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <table className="w-full text-left text-xs text-zinc-300 divide-y divide-[#292B2F]">
+            <thead className="bg-[#0D0F12] text-[11px] font-bold uppercase tracking-wider text-zinc-400">
               <tr>
                 <th className="py-3.5 px-4">Order #</th>
                 <th className="py-3.5 px-4">Table</th>
@@ -295,16 +295,16 @@ export default function AdminOrdersPage() {
                 <th className="py-3.5 px-4 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-[#292B2F]">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400 text-xs">
+                  <td colSpan={8} className="py-12 text-center text-zinc-400 text-xs">
                     Loading orders registry...
                   </td>
                 </tr>
               ) : orders.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-500 text-xs">
+                  <td colSpan={8} className="py-12 text-center text-zinc-500 text-xs">
                     No orders matching the selected filter.
                   </td>
                 </tr>
@@ -313,19 +313,19 @@ export default function AdminOrdersPage() {
                   <tr
                     key={ord.id}
                     onClick={() => handleOpenDetails(ord.id)}
-                    className="hover:bg-slate-800/40 cursor-pointer transition group"
+                    className="hover:bg-[#1B1D20]/50 cursor-pointer transition group"
                   >
                     <td className="py-3.5 px-4 font-mono font-bold text-white">
                       {ord.orderNumber}
                     </td>
 
                     <td className="py-3.5 px-4">
-                      <span className="px-2.5 py-1 rounded-md font-bold bg-slate-800 text-amber-400 border border-slate-700 text-[11px]">
+                      <span className="px-2.5 py-1 rounded-md font-bold bg-[#1B1D20] text-[#E6A52E] border border-[#292B2F] text-[11px]">
                         Table {ord.table?.tableNumber || ord.tableNumber || ord.tableId?.replace(/^t-/, '') || '01'}
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4 text-slate-300 max-w-[240px] truncate">
+                    <td className="py-3.5 px-4 text-zinc-300 max-w-[240px] truncate">
                       {ord.items?.map((i: any) => `${i.quantity}x ${i.name}`).join(', ') ||
                         `${ord.items?.length || 1} items`}
                     </td>
@@ -335,7 +335,7 @@ export default function AdminOrdersPage() {
                     </td>
 
                     <td className="py-3.5 px-4">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded uppercase border bg-slate-800/80 text-slate-300 border-slate-700">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded uppercase border bg-[#1B1D20] text-zinc-300 border-[#292B2F]">
                         {ord.paymentMethod || 'ONLINE'}
                       </span>
                     </td>
@@ -350,7 +350,7 @@ export default function AdminOrdersPage() {
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4 text-slate-400 font-mono text-[11px]">
+                    <td className="py-3.5 px-4 text-zinc-400 font-mono text-[11px]">
                       {new Date(ord.createdAt).toLocaleTimeString([], {
                         hour: '2-digit',
                         minute: '2-digit',
@@ -364,10 +364,10 @@ export default function AdminOrdersPage() {
                           e.stopPropagation();
                           handleOpenDetails(ord.id);
                         }}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                        className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-[#1B1D20] transition"
                         title="View Order Details"
                       >
-                        <Eye className="w-4 h-4 text-amber-400" />
+                        <Eye className="w-4 h-4 text-[#E6A52E]" />
                       </button>
                     </td>
                   </tr>
@@ -380,10 +380,10 @@ export default function AdminOrdersPage() {
 
       {/* Order Details Slide-Over Drawer (Section 16) */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/70 backdrop-blur-xs animate-in fade-in-50 duration-200">
-          <div className="w-full max-w-lg bg-slate-900 border-l border-slate-800 h-full flex flex-col shadow-2xl overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs animate-in fade-in-50 duration-200">
+          <div className="w-full max-w-lg bg-[#151719] border-l border-[#292B2F] h-full flex flex-col shadow-2xl overflow-y-auto">
             {/* Header */}
-            <div className="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-950">
+            <div className="p-5 border-b border-[#292B2F] flex items-center justify-between bg-[#0D0F12]">
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-base font-black text-white font-mono">
@@ -397,7 +397,7 @@ export default function AdminOrdersPage() {
                     {selectedOrder.status}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-[11px] text-zinc-400 mt-1">
                   Placed at {new Date(selectedOrder.createdAt).toLocaleString()}
                 </p>
               </div>
@@ -405,7 +405,7 @@ export default function AdminOrdersPage() {
               <button
                 type="button"
                 onClick={() => setSelectedOrder(null)}
-                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-[#1B1D20] transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -414,17 +414,17 @@ export default function AdminOrdersPage() {
             {/* Content Body */}
             <div className="p-6 space-y-6 flex-1 text-xs">
               {/* Table & Customer Summary Card */}
-              <div className="grid grid-cols-2 gap-3 p-4 rounded-xl bg-slate-950 border border-slate-800">
+              <div className="grid grid-cols-2 gap-3 p-4 rounded-xl bg-[#1B1D20] border border-[#292B2F]">
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
+                  <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-wider block">
                     Table Location
                   </span>
-                  <span className="text-sm font-bold text-amber-400 mt-0.5 block">
+                  <span className="text-sm font-bold text-[#E6A52E] mt-0.5 block">
                     Table {selectedOrder.table?.tableNumber || selectedOrder.tableNumber || '01'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
+                  <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-wider block">
                     Payment Method
                   </span>
                   <span className="text-sm font-bold text-white mt-0.5 block">
@@ -449,21 +449,21 @@ export default function AdminOrdersPage() {
                     return (
                       <div
                         key={item.id}
-                        className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-between"
+                        className="p-3 rounded-xl bg-[#1B1D20] border border-[#292B2F] flex items-center justify-between"
                       >
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="w-6 h-6 rounded-md bg-slate-800 text-amber-400 text-xs font-bold flex items-center justify-center shrink-0">
+                            <span className="w-6 h-6 rounded-md bg-[#151719] text-[#E6A52E] text-xs font-bold flex items-center justify-center shrink-0 border border-[#292B2F]">
                               {item.quantity}x
                             </span>
                             <span className="font-semibold text-white">{item.name}</span>
                           </div>
                           {item.specialInstructions && (
-                            <p className="text-[11px] text-amber-400/80 mt-1 italic pl-8">
+                            <p className="text-[11px] text-[#E6A52E]/80 mt-1 italic pl-8">
                               Note: {item.specialInstructions}
                             </p>
                           )}
-                          <div className="text-[10px] text-slate-400 mt-1 pl-8 flex items-center gap-3">
+                          <div className="text-[10px] text-zinc-400 mt-1 pl-8 flex items-center gap-3">
                             <span>Selling: Rs. {item.unitPrice}</span>
                             <span>•</span>
                             <span>Cost: Rs. {unitCost}</span>
@@ -489,8 +489,8 @@ export default function AdminOrdersPage() {
               </div>
 
               {/* Financial Breakdown */}
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                <div className="flex justify-between text-slate-400">
+              <div className="p-4 rounded-xl bg-[#1B1D20] border border-[#292B2F] space-y-2">
+                <div className="flex justify-between text-zinc-400">
                   <span>Subtotal</span>
                   <span className="font-mono text-white">Rs. {selectedOrder.subtotal?.toLocaleString()}</span>
                 </div>
@@ -500,15 +500,15 @@ export default function AdminOrdersPage() {
                     <span className="font-mono">-Rs. {selectedOrder.discount?.toLocaleString()}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-slate-400">
+                <div className="flex justify-between text-zinc-400">
                   <span>Tax ({selectedOrder.restaurant?.taxRate || 8}%)</span>
                   <span className="font-mono text-white">Rs. {selectedOrder.tax?.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between text-slate-400">
+                <div className="flex justify-between text-zinc-400">
                   <span>Service Charge</span>
                   <span className="font-mono text-white">Rs. {selectedOrder.serviceCharge?.toLocaleString()}</span>
                 </div>
-                <div className="pt-2 border-t border-slate-800 flex justify-between font-bold text-sm text-white">
+                <div className="pt-2 border-t border-[#292B2F] flex justify-between font-bold text-sm text-white">
                   <span>Grand Total</span>
                   <span className="font-mono text-emerald-400 text-base">
                     Rs. {selectedOrder.total?.toLocaleString()}
@@ -531,7 +531,7 @@ export default function AdminOrdersPage() {
                     <button
                       type="button"
                       onClick={() => handleUpdateStatus(selectedOrder.id, 'PREPARING')}
-                      className="flex-1 py-2.5 px-4 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold transition shadow-md"
+                      className="flex-1 py-2.5 px-4 rounded-lg bg-[#E6A52E] hover:bg-[#F3BA49] text-black font-bold transition shadow-md"
                     >
                       Start Preparation
                     </button>
@@ -569,9 +569,9 @@ export default function AdminOrdersPage() {
                   <button
                     type="button"
                     onClick={handlePrintReceipt}
-                    className="flex-1 py-2.5 px-4 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition flex items-center justify-center gap-2"
+                    className="flex-1 py-2.5 px-4 rounded-lg bg-[#1B1D20] hover:bg-[#25282D] text-white border border-[#292B2F] font-semibold transition flex items-center justify-center gap-2"
                   >
-                    <Printer className="w-4 h-4 text-amber-400" />
+                    <Printer className="w-4 h-4 text-[#E6A52E]" />
                     <span>Print 80mm Receipt</span>
                   </button>
 
@@ -593,10 +593,10 @@ export default function AdminOrdersPage() {
 
       {/* Cancel Order Modal */}
       {cancelModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+          <div className="w-full max-w-md bg-[#151719] border border-[#292B2F] rounded-xl p-6 shadow-2xl">
             <h3 className="text-base font-bold text-white">Confirm Order Cancellation</h3>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-zinc-400 mt-1">
               Please enter the reason for cancelling order #{selectedOrder?.orderNumber}:
             </p>
             <input
@@ -604,13 +604,13 @@ export default function AdminOrdersPage() {
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
               placeholder="e.g., Guest changed mind, Item out of stock"
-              className="w-full mt-4 p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-rose-500"
+              className="w-full mt-4 p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-hidden focus:border-rose-500"
             />
             <div className="flex justify-end gap-2.5 mt-6">
               <button
                 type="button"
                 onClick={() => setCancelModalOpen(false)}
-                className="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-700"
+                className="px-4 py-2 bg-[#1B1D20] text-zinc-300 rounded-lg text-xs font-semibold hover:bg-[#25282D] border border-[#292B2F]"
               >
                 Go Back
               </button>

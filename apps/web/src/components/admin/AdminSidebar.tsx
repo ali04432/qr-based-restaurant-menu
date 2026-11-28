@@ -228,29 +228,29 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
       {/* Mobile Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 lg:hidden"
+          className="fixed inset-0 bg-black/70 backdrop-blur-xs z-40 lg:hidden"
           onClick={onClose}
         />
       )}
 
       {/* Sidebar Shell */}
       <aside
-        className={`fixed top-0 left-0 bottom-0 w-64 bg-slate-900 border-r border-slate-800 z-50 flex flex-col transition-transform duration-200 ease-in-out ${
+        className={`fixed top-0 left-0 bottom-0 w-64 bg-[#0D0F12] border-r border-[#292B2F] z-50 flex flex-col transition-transform duration-200 ease-in-out ${
           isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
         {/* Brand Header */}
-        <div className="h-16 flex items-center justify-between px-5 border-b border-slate-800 bg-slate-950">
+        <div className="h-20 flex items-center justify-between px-5 border-b border-[#292B2F] bg-[#08090B]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-amber-600 flex items-center justify-center text-white font-bold shadow-xs">
-              <Store className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#E6A52E] to-[#D6A84F] flex items-center justify-center text-[#08090B] font-black shadow-md shadow-[#E6A52E]/20">
+              <Crown className="w-5 h-5 text-[#08090B]" />
             </div>
             <div>
-              <span className="font-bold text-sm tracking-tight text-white block">
+              <span className="font-bold text-sm tracking-tight text-[#F5F5F5] block">
                 Silver Sapoon
               </span>
-              <span className="text-[11px] font-medium text-slate-400 block tracking-wider uppercase">
-                Restaurant OS
+              <span className="text-[10px] font-semibold text-[#E6A52E] block tracking-wide">
+                Good Food &middot; Good Mood
               </span>
             </div>
           </div>
@@ -258,7 +258,7 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
           {onClose && (
             <button
               onClick={onClose}
-              className="lg:hidden p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition"
+              className="lg:hidden p-1.5 rounded-lg text-[#A1A1AA] hover:text-[#F5F5F5] hover:bg-[#1B1D20] transition"
               aria-label="Close sidebar"
             >
               <X className="w-5 h-5" />
@@ -267,20 +267,20 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
         </div>
 
         {/* User Role Indicator */}
-        <div className="px-5 py-3 bg-slate-950/60 border-b border-slate-800/80 flex items-center justify-between">
+        <div className="px-5 py-3 bg-[#151719]/60 border-b border-[#292B2F] flex items-center justify-between">
           <div className="truncate pr-2">
-            <p className="text-xs font-semibold text-slate-200 truncate">{user?.name || 'Staff User'}</p>
-            <p className="text-[10px] font-mono text-slate-400 truncate">{user?.email || 'staff@restaurant.com'}</p>
+            <p className="text-xs font-semibold text-[#F5F5F5] truncate">{user?.name || 'Staff User'}</p>
+            <p className="text-[10px] font-mono text-[#A1A1AA] truncate">{user?.email || 'staff@restaurant.com'}</p>
           </div>
-          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wider shrink-0">
+          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#E6A52E]/15 text-[#E6A52E] border border-[#E6A52E]/30 uppercase tracking-wider shrink-0">
             {userRole}
           </span>
         </div>
 
         {/* Navigation List */}
-        <nav className="flex-1 overflow-y-auto py-3 px-3 space-y-0.5 scrollbar-thin scrollbar-thumb-slate-800">
-          <div className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Operational Modules
+        <nav className="flex-1 overflow-y-auto py-3 px-3 space-y-0.5 scrollbar-thin scrollbar-thumb-[#292B2F]">
+          <div className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-wider text-[#A1A1AA]">
+            Management Navigation
           </div>
 
           {filteredNav.map((item) => {
@@ -295,25 +295,25 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                 key={item.href}
                 href={item.href}
                 onClick={onClose}
-                className={`flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium transition group ${
+                className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition group ${
                   isActive
-                    ? 'bg-slate-800 text-white font-semibold border-l-2 border-amber-500 pl-2.5'
-                    : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                    ? 'bg-[#151719] text-[#F5F5F5] font-bold border-l-2 border-[#E6A52E] pl-2.5 shadow-sm'
+                    : 'text-[#A1A1AA] hover:bg-[#151719]/70 hover:text-[#F5F5F5]'
                 }`}
               >
                 <div className="flex items-center gap-3 truncate">
                   <Icon
                     className={`w-4 h-4 shrink-0 transition ${
-                      isActive ? 'text-amber-400' : 'text-slate-400 group-hover:text-slate-200'
+                      isActive ? 'text-[#E6A52E]' : 'text-[#A1A1AA] group-hover:text-[#F5F5F5]'
                     }`}
                   />
                   <span className="truncate">{item.name}</span>
                 </div>
 
                 {isActive ? (
-                  <ChevronRight className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#E6A52E] shrink-0" />
                 ) : item.badge ? (
-                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 text-slate-300">
+                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#E6A52E]/15 text-[#E6A52E] border border-[#E6A52E]/30">
                     {item.badge}
                   </span>
                 ) : null}
@@ -323,22 +323,22 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
         </nav>
 
         {/* Bottom Actions */}
-        <div className="p-3 border-t border-slate-800 bg-slate-950 space-y-1">
+        <div className="p-3 border-t border-[#292B2F] bg-[#08090B] space-y-1">
           <Link
             href="/"
             target="_blank"
-            className="flex items-center gap-2.5 px-3 py-2 rounded-md text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition"
+            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-[#A1A1AA] hover:bg-[#151719] hover:text-[#F5F5F5] transition"
           >
-            <UtensilsCrossed className="w-4 h-4 text-slate-400" />
+            <UtensilsCrossed className="w-4 h-4 text-[#E6A52E]" />
             <span>Open Customer QR Menu</span>
           </Link>
 
           <button
             type="button"
             onClick={logout}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-rose-400 hover:bg-rose-950/40 hover:text-rose-300 transition text-left"
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10 transition text-left"
           >
-            <LogOut className="w-4 h-4 text-rose-400" />
+            <LogOut className="w-4 h-4 text-rose-500" />
             <span>Sign Out Session</span>
           </button>
         </div>

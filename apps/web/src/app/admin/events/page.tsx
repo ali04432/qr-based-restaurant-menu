@@ -185,42 +185,42 @@ export default function AdminEventsPage() {
     >
       {loading ? (
         <div className="flex items-center justify-center py-20">
-          <RefreshCw className="w-6 h-6 animate-spin text-slate-400" />
+          <RefreshCw className="w-6 h-6 animate-spin text-[#E6A52E]" />
         </div>
       ) : (
         <div className="space-y-6">
           {/* ── Summary Cards ── */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-white border border-slate-200 rounded-lg p-5">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl p-5 shadow-xl">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center">
-                  <Activity className="w-5 h-5 text-emerald-500" />
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+                  <Activity className="w-5 h-5 text-emerald-400" />
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 font-medium">Active Now</p>
-                  <p className="text-2xl font-bold text-slate-900">{activeCount}</p>
+                  <p className="text-xs text-[#A1A1AA] font-medium">Active Now</p>
+                  <p className="text-2xl font-bold text-[#F5F5F5]">{activeCount}</p>
                 </div>
               </div>
             </div>
-            <div className="bg-white border border-slate-200 rounded-lg p-5">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl p-5 shadow-xl">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center">
-                  <Calendar className="w-5 h-5 text-blue-500" />
+                <div className="w-10 h-10 rounded-xl bg-[#E6A52E]/15 border border-[#E6A52E]/30 flex items-center justify-center">
+                  <Calendar className="w-5 h-5 text-[#E6A52E]" />
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 font-medium">Upcoming</p>
-                  <p className="text-2xl font-bold text-slate-900">{upcomingCount}</p>
+                  <p className="text-xs text-[#A1A1AA] font-medium">Upcoming</p>
+                  <p className="text-2xl font-bold text-[#F5F5F5]">{upcomingCount}</p>
                 </div>
               </div>
             </div>
-            <div className="bg-white border border-slate-200 rounded-lg p-5">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl p-5 shadow-xl">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center">
-                  <AlertCircle className="w-5 h-5 text-slate-400" />
+                <div className="w-10 h-10 rounded-xl bg-[#1B1D20] border border-[#292B2F] flex items-center justify-center">
+                  <AlertCircle className="w-5 h-5 text-[#A1A1AA]" />
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 font-medium">Past Events</p>
-                  <p className="text-2xl font-bold text-slate-900">{pastCount}</p>
+                  <p className="text-xs text-[#A1A1AA] font-medium">Past Events</p>
+                  <p className="text-2xl font-bold text-[#F5F5F5]">{pastCount}</p>
                 </div>
               </div>
             </div>
@@ -229,19 +229,19 @@ export default function AdminEventsPage() {
           {/* ── Toolbar ── */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="relative w-full sm:w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A1A1AA]" />
               <input
                 type="text"
                 placeholder="Search events..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-md text-xs bg-white focus:ring-2 focus:ring-amber-200 focus:border-amber-400 outline-none"
+                className="w-full pl-9 pr-3 py-2 border border-[#292B2F] rounded-xl text-xs bg-[#151719] text-[#F5F5F5] placeholder-[#A1A1AA]/60 focus:border-[#E6A52E] outline-none"
               />
             </div>
             <button
               type="button"
               onClick={openCreateModal}
-              className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-md hover:bg-slate-800 transition"
+              className="flex items-center gap-2 px-4 py-2 bg-[#E6A52E] text-[#08090B] text-xs font-bold rounded-xl hover:bg-[#F3BA49] transition shadow-md"
             >
               <Plus className="w-4 h-4" />
               Create Event
@@ -249,25 +249,25 @@ export default function AdminEventsPage() {
           </div>
 
           {/* ── Events Table ── */}
-          <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+          <div className="bg-[#151719] border border-[#292B2F] rounded-2xl overflow-hidden shadow-xl">
             {filteredEvents.length === 0 ? (
-              <div className="text-center py-12 text-slate-400">
+              <div className="text-center py-12 text-[#A1A1AA]">
                 <Calendar className="w-8 h-8 mx-auto mb-2 opacity-50" />
                 <p className="text-sm">No events found.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-xs">
+                <table className="w-full text-xs text-[#F5F5F5]">
                   <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200">
-                      <th className="text-left px-4 py-3 font-semibold text-slate-600">Event Name</th>
-                      <th className="text-left px-4 py-3 font-semibold text-slate-600">Type</th>
-                      <th className="text-left px-4 py-3 font-semibold text-slate-600">Timeline</th>
-                      <th className="text-left px-4 py-3 font-semibold text-slate-600">Status</th>
-                      <th className="text-right px-4 py-3 font-semibold text-slate-600">Actions</th>
+                    <tr className="bg-[#0D0F12] border-b border-[#292B2F]">
+                      <th className="text-left px-4 py-3 font-semibold text-[#A1A1AA]">Event Name</th>
+                      <th className="text-left px-4 py-3 font-semibold text-[#A1A1AA]">Type</th>
+                      <th className="text-left px-4 py-3 font-semibold text-[#A1A1AA]">Timeline</th>
+                      <th className="text-left px-4 py-3 font-semibold text-[#A1A1AA]">Status</th>
+                      <th className="text-right px-4 py-3 font-semibold text-[#A1A1AA]">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#292B2F]/60">
                     {filteredEvents.map((event) => {
                       const now = new Date();
                       const start = new Date(event.startDate);
@@ -275,33 +275,33 @@ export default function AdminEventsPage() {
                       let statusBadge = null;
 
                       if (!event.isActive) {
-                        statusBadge = <span className="text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">Inactive</span>;
+                        statusBadge = <span className="text-[#A1A1AA] bg-[#1B1D20] border border-[#292B2F] px-2 py-0.5 rounded-full">Inactive</span>;
                       } else if (end < now) {
-                        statusBadge = <span className="text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">Ended</span>;
+                        statusBadge = <span className="text-[#A1A1AA] bg-[#1B1D20] border border-[#292B2F] px-2 py-0.5 rounded-full">Ended</span>;
                       } else if (start > now) {
-                        statusBadge = <span className="text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">Upcoming</span>;
+                        statusBadge = <span className="text-[#E6A52E] bg-[#E6A52E]/15 border border-[#E6A52E]/30 px-2 py-0.5 rounded-full">Upcoming</span>;
                       } else {
-                        statusBadge = <span className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Live</span>;
+                        statusBadge = <span className="text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Live</span>;
                       }
 
                       return (
-                        <tr key={event.id} className="hover:bg-slate-50 transition-colors">
+                        <tr key={event.id} className="hover:bg-[#1B1D20] transition-colors">
                           <td className="px-4 py-3">
-                            <p className="font-semibold text-slate-900">{event.name}</p>
-                            {event.description && <p className="text-slate-500 text-[10px] mt-0.5 line-clamp-1">{event.description}</p>}
+                            <p className="font-semibold text-[#F5F5F5]">{event.name}</p>
+                            {event.description && <p className="text-[#A1A1AA] text-[10px] mt-0.5 line-clamp-1">{event.description}</p>}
                           </td>
                           <td className="px-4 py-3">
-                            <span className="font-medium text-slate-700 bg-slate-100 px-2 py-1 rounded border border-slate-200">
+                            <span className="font-medium text-[#E6A52E] bg-[#1B1D20] px-2 py-1 rounded-lg border border-[#292B2F]">
                               {event.eventType}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-slate-500">
+                          <td className="px-4 py-3 text-[#A1A1AA]">
                             <div className="flex flex-col gap-1">
                               <span className="flex items-center gap-1">
-                                <Calendar className="w-3 h-3" />
+                                <Calendar className="w-3 h-3 text-[#E6A52E]" />
                                 {start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                               </span>
-                              <span className="text-slate-400 pl-4">to {end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                              <span className="text-[#A1A1AA]/70 pl-4">to {end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
                             </div>
                           </td>
                           <td className="px-4 py-3">
@@ -313,14 +313,14 @@ export default function AdminEventsPage() {
                                 type="button"
                                 onClick={() => handleToggleActive(event)}
                                 title={event.isActive ? 'Deactivate' : 'Activate'}
-                                className="p-1.5 text-slate-400 hover:text-slate-600 rounded transition"
+                                className="p-1.5 text-[#A1A1AA] hover:text-[#F5F5F5] rounded-lg transition"
                               >
-                                {event.isActive ? <ToggleRight className="w-4 h-4 text-emerald-500" /> : <ToggleLeft className="w-4 h-4" />}
+                                {event.isActive ? <ToggleRight className="w-4 h-4 text-emerald-400" /> : <ToggleLeft className="w-4 h-4" />}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => openEditModal(event)}
-                                className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded transition"
+                                className="p-1.5 text-[#A1A1AA] hover:text-[#E6A52E] hover:bg-[#1B1D20] rounded-lg transition"
                                 title="Edit"
                               >
                                 <Edit2 className="w-3.5 h-3.5" />
@@ -328,7 +328,7 @@ export default function AdminEventsPage() {
                               <button
                                 type="button"
                                 onClick={() => setDeleteId(event.id)}
-                                className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded transition"
+                                className="p-1.5 text-[#A1A1AA] hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition"
                                 title="Delete"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -348,53 +348,53 @@ export default function AdminEventsPage() {
 
       {/* ── Create/Edit Modal ── */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
-              <h3 className="text-sm font-bold text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+          <div className="bg-[#151719] border border-[#292B2F] rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#292B2F]">
+              <h3 className="text-sm font-bold text-[#F5F5F5]">
                 {editing ? 'Edit Event' : 'Create Event'}
               </h3>
-              <button type="button" onClick={() => setModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button type="button" onClick={() => setModalOpen(false)} className="text-[#A1A1AA] hover:text-[#F5F5F5]">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="p-5 space-y-4">
               {formError && (
-                <div className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-md px-3 py-2">
+                <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2">
                   {formError}
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Event Name *</label>
+                <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">Event Name *</label>
                 <input
                   type="text"
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   placeholder="e.g., Happy Hour, Jazz Night"
-                  className="w-full px-3 py-2 border border-slate-200 rounded-md text-xs focus:ring-2 focus:ring-amber-200 focus:border-amber-400 outline-none"
+                  className="w-full px-3 py-2 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-xs text-[#F5F5F5] focus:border-[#E6A52E] outline-none"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+                <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">Description</label>
                 <textarea
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
                   placeholder="Provide some details..."
                   rows={2}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-md text-xs focus:ring-2 focus:ring-amber-200 focus:border-amber-400 outline-none resize-none"
+                  className="w-full px-3 py-2 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-xs text-[#F5F5F5] focus:border-[#E6A52E] outline-none resize-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Event Type *</label>
+                <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">Event Type *</label>
                 <select
                   value={formEventType}
                   onChange={(e) => setFormEventType(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-md text-xs focus:ring-2 focus:ring-amber-200 focus:border-amber-400 outline-none"
+                  className="w-full px-3 py-2 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-xs text-[#F5F5F5] focus:border-[#E6A52E] outline-none"
                 >
                   <option value="PROMOTION">Promotion</option>
                   <option value="THEMED_NIGHT">Themed Night</option>
@@ -407,34 +407,34 @@ export default function AdminEventsPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Start Date & Time *</label>
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">Start Date & Time *</label>
                   <input
                     type="datetime-local"
                     value={formStartDate}
                     onChange={(e) => setFormStartDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-md text-xs focus:ring-2 focus:ring-amber-200 focus:border-amber-400 outline-none"
+                    className="w-full px-3 py-2 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-xs text-[#F5F5F5] focus:border-[#E6A52E] outline-none"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">End Date & Time *</label>
+                  <label className="block text-xs font-semibold text-[#A1A1AA] mb-1">End Date & Time *</label>
                   <input
                     type="datetime-local"
                     value={formEndDate}
                     onChange={(e) => setFormEndDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-md text-xs focus:ring-2 focus:ring-amber-200 focus:border-amber-400 outline-none"
+                    className="w-full px-3 py-2 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-xs text-[#F5F5F5] focus:border-[#E6A52E] outline-none"
                     required
                   />
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
-                <label className="text-xs font-semibold text-slate-700">Active</label>
+                <label className="text-xs font-semibold text-[#A1A1AA]">Active</label>
                 <button
                   type="button"
                   onClick={() => setFormIsActive(!formIsActive)}
                   className={`w-10 h-5 rounded-full transition-colors ${
-                    formIsActive ? 'bg-emerald-500' : 'bg-slate-300'
+                    formIsActive ? 'bg-emerald-500' : 'bg-[#292B2F]'
                   } relative`}
                 >
                   <span
@@ -445,18 +445,18 @@ export default function AdminEventsPage() {
                 </button>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#292B2F]">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 border border-slate-200 rounded-md hover:bg-slate-50 transition"
+                  className="px-4 py-2 text-xs font-semibold text-[#A1A1AA] hover:text-[#F5F5F5] border border-[#292B2F] rounded-xl hover:bg-[#1B1D20] transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-md hover:bg-slate-800 disabled:opacity-50 transition"
+                  className="px-4 py-2 bg-[#E6A52E] text-[#08090B] text-xs font-bold rounded-xl hover:bg-[#F3BA49] disabled:opacity-50 transition"
                 >
                   {isSubmitting ? 'Saving...' : editing ? 'Update Event' : 'Create Event'}
                 </button>
@@ -468,17 +468,17 @@ export default function AdminEventsPage() {
 
       {/* ── Delete Confirmation ── */}
       {deleteId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-sm p-6">
-            <h3 className="text-sm font-bold text-slate-900 mb-2">Delete Event</h3>
-            <p className="text-xs text-slate-600 mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+          <div className="bg-[#151719] border border-[#292B2F] rounded-2xl shadow-2xl w-full max-w-sm p-6">
+            <h3 className="text-sm font-bold text-[#F5F5F5] mb-2">Delete Event</h3>
+            <p className="text-xs text-[#A1A1AA] mb-4">
               Are you sure you want to delete this event? This action cannot be undone.
             </p>
             <div className="flex items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setDeleteId(null)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 border border-slate-200 rounded-md hover:bg-slate-50 transition"
+                className="px-4 py-2 text-xs font-semibold text-[#A1A1AA] hover:text-[#F5F5F5] border border-[#292B2F] rounded-xl hover:bg-[#1B1D20] transition"
               >
                 Cancel
               </button>
@@ -486,7 +486,7 @@ export default function AdminEventsPage() {
                 type="button"
                 onClick={handleDelete}
                 disabled={isDeleting}
-                className="px-4 py-2 bg-rose-600 text-white text-xs font-semibold rounded-md hover:bg-rose-700 disabled:opacity-50 transition"
+                className="px-4 py-2 bg-rose-600 text-white text-xs font-semibold rounded-xl hover:bg-rose-500 disabled:opacity-50 transition"
               >
                 {isDeleting ? 'Deleting...' : 'Delete'}
               </button>

@@ -192,18 +192,18 @@ export default function AdminMenuPage() {
       isRefreshing={refreshing}
     >
       {/* Top Filter & Search Toolbar (Section 17) */}
-      <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl p-4 shadow-xl backdrop-blur-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-4 shadow-xl backdrop-blur-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Category Pills & Search */}
         <div className="flex flex-col sm:flex-row items-center gap-3 flex-1">
           {/* Search Box */}
           <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search dishes..."
-              className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-amber-500/80 transition"
+              className="w-full pl-9 pr-3 py-2 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-hidden focus:border-[#E6A52E] transition"
             />
           </div>
 
@@ -212,7 +212,7 @@ export default function AdminMenuPage() {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full sm:w-auto px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 font-semibold focus:outline-hidden focus:border-amber-500 cursor-pointer"
+              className="w-full sm:w-auto px-3 py-2 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-zinc-200 font-semibold focus:outline-hidden focus:border-[#E6A52E] cursor-pointer"
             >
               <option value="ALL">All Categories ({categories.length})</option>
               {categories.map((c) => (
@@ -228,7 +228,7 @@ export default function AdminMenuPage() {
         <button
           type="button"
           onClick={handleOpenCreate}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-bold transition shadow-md shadow-amber-950/40 shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#E6A52E] hover:bg-[#F3BA49] text-black rounded-lg text-xs font-bold transition shadow-md shadow-[#E6A52E]/20 shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Add New Dish</span>
@@ -236,20 +236,20 @@ export default function AdminMenuPage() {
       </div>
 
       {/* Menu Items Table (Visual Hierarchy: Name -> Category -> Price -> Stock -> Availability -> Actions) */}
-      <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl shadow-xl overflow-hidden backdrop-blur-sm">
-        <div className="px-5 py-4 border-b border-slate-800/80 flex items-center justify-between">
+      <div className="bg-[#151719] border border-[#292B2F] rounded-xl shadow-xl overflow-hidden backdrop-blur-sm">
+        <div className="px-5 py-4 border-b border-[#292B2F] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <UtensilsCrossed className="w-4 h-4 text-amber-400" />
+            <UtensilsCrossed className="w-4 h-4 text-[#E6A52E]" />
             <h2 className="text-xs font-bold uppercase tracking-wider text-white">
               Catalog Items ({menuItems.length})
             </h2>
           </div>
-          <span className="text-[11px] font-mono text-slate-500">Live PostgreSQL Catalog</span>
+          <span className="text-[11px] font-mono text-zinc-500">Live PostgreSQL Catalog</span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-300 divide-y divide-slate-800/80">
-            <thead className="bg-slate-950/60 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <table className="w-full text-left text-xs text-zinc-300 divide-y divide-[#292B2F]">
+            <thead className="bg-[#0D0F12] text-[11px] font-bold uppercase tracking-wider text-zinc-400">
               <tr>
                 <th className="py-3.5 px-4">Dish Name</th>
                 <th className="py-3.5 px-4">Category</th>
@@ -260,16 +260,16 @@ export default function AdminMenuPage() {
                 <th className="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-[#292B2F]">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-400 text-xs">
+                  <td colSpan={7} className="py-12 text-center text-zinc-400 text-xs">
                     Loading menu catalog...
                   </td>
                 </tr>
               ) : menuItems.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-500 text-xs">
+                  <td colSpan={7} className="py-12 text-center text-zinc-500 text-xs">
                     No dishes found matching your criteria.
                   </td>
                 </tr>
@@ -281,19 +281,19 @@ export default function AdminMenuPage() {
                   const isOut = item.stockCount !== null && item.stockCount <= 0;
 
                   return (
-                    <tr key={item.id} className="hover:bg-slate-800/40 transition">
+                    <tr key={item.id} className="hover:bg-[#1B1D20]/50 transition">
                       {/* Name & Badge */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-white text-xs">{item.name}</span>
                           {item.badge && (
-                            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 uppercase tracking-wider">
+                            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#E6A52E]/20 text-[#E6A52E] border border-[#E6A52E]/30 uppercase tracking-wider">
                               {item.badge}
                             </span>
                           )}
                         </div>
                         {item.description && (
-                          <p className="text-[11px] text-slate-400 max-w-xs truncate mt-0.5">
+                          <p className="text-[11px] text-zinc-400 max-w-xs truncate mt-0.5">
                             {item.description}
                           </p>
                         )}
@@ -301,7 +301,7 @@ export default function AdminMenuPage() {
 
                       {/* Category */}
                       <td className="py-3.5 px-4">
-                        <span className="px-2.5 py-1 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+                        <span className="px-2.5 py-1 rounded-md text-[10px] font-semibold bg-[#1B1D20] text-zinc-300 border border-[#292B2F]">
                           {item.category?.name || 'General'}
                         </span>
                       </td>
@@ -312,7 +312,7 @@ export default function AdminMenuPage() {
                       </td>
 
                       {/* Cost / Margin */}
-                      <td className="py-3.5 px-4 text-right font-mono text-slate-300">
+                      <td className="py-3.5 px-4 text-right font-mono text-zinc-300">
                         <div>Rs. {cost.toLocaleString()}</div>
                         <span className="text-[10px] text-emerald-400 font-bold">
                           {margin}% margin
@@ -334,7 +334,7 @@ export default function AdminMenuPage() {
                             {isOut ? 'Out of Stock' : `${item.stockCount} left`}
                           </span>
                         ) : (
-                          <span className="text-slate-500 italic text-[11px]">Unlimited</span>
+                          <span className="text-zinc-500 italic text-[11px]">Unlimited</span>
                         )}
                       </td>
 
@@ -346,7 +346,7 @@ export default function AdminMenuPage() {
                           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase transition ${
                             item.isAvailable
                               ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25'
-                              : 'bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700'
+                              : 'bg-[#1B1D20] text-zinc-400 border border-[#292B2F] hover:bg-[#25282D]'
                           }`}
                         >
                           {item.isAvailable ? (
@@ -369,15 +369,15 @@ export default function AdminMenuPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenEdit(item)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-[#1B1D20] transition"
                             title="Edit dish"
                           >
-                            <Edit2 className="w-3.5 h-3.5 text-amber-400" />
+                            <Edit2 className="w-3.5 h-3.5 text-[#E6A52E]" />
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteItem(item.id, item.name)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 transition"
+                            className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-950/40 transition"
                             title="Delete dish"
                           >
                             <Trash2 className="w-3.5 h-3.5 text-rose-400" />
@@ -395,16 +395,16 @@ export default function AdminMenuPage() {
 
       {/* Add / Edit Dish Modal (Section 17 & 30) */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
-          <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl animate-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+          <div className="w-full max-w-lg bg-[#151719] border border-[#292B2F] rounded-2xl p-6 shadow-2xl animate-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-[#292B2F]">
               <h3 className="text-base font-bold text-white tracking-tight">
                 {editingItem ? `Edit Dish: ${editingItem.name}` : 'Add New Catalog Dish'}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-[#1B1D20] transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -421,24 +421,24 @@ export default function AdminMenuPage() {
               {/* Name & Category */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Dish Name *</label>
+                  <label className="block font-bold text-zinc-300 mb-1">Dish Name *</label>
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Royal Chicken Biryani"
-                    className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-amber-500"
+                    className="w-full p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-hidden focus:border-[#E6A52E]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Category *</label>
+                  <label className="block font-bold text-zinc-300 mb-1">Category *</label>
                   <select
                     required
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
-                    className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-hidden focus:border-amber-500 cursor-pointer"
+                    className="w-full p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white focus:outline-hidden focus:border-[#E6A52E] cursor-pointer"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -451,20 +451,20 @@ export default function AdminMenuPage() {
 
               {/* Description */}
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Description</label>
+                <label className="block font-bold text-zinc-300 mb-1">Description</label>
                 <textarea
                   rows={2}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Ingredients, culinary notes, allergen warnings..."
-                  className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-amber-500"
+                  className="w-full p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-hidden focus:border-[#E6A52E]"
                 />
               </div>
 
               {/* Price, Cost & Margin Preview */}
-              <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div className="p-3.5 rounded-xl bg-[#1B1D20] border border-[#292B2F] space-y-3">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-slate-300">Unit Economics & Margin</span>
+                  <span className="font-bold text-zinc-300">Unit Economics & Margin</span>
                   <span className="font-bold text-emerald-400">
                     Gross Margin: {currentMargin}%
                   </span>
@@ -472,26 +472,26 @@ export default function AdminMenuPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-medium text-slate-400 mb-1">Selling Price (Rs.) *</label>
+                    <label className="block font-medium text-zinc-400 mb-1">Selling Price (Rs.) *</label>
                     <input
                       type="number"
                       required
                       min={0}
                       value={price}
                       onChange={(e) => setPrice(Number(e.target.value))}
-                      className="w-full p-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white font-mono"
+                      className="w-full p-2 bg-[#151719] border border-[#292B2F] rounded-lg text-xs text-white font-mono"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-medium text-slate-400 mb-1">Cost Price (COGS) *</label>
+                    <label className="block font-medium text-zinc-400 mb-1">Cost Price (COGS) *</label>
                     <input
                       type="number"
                       required
                       min={0}
                       value={costPrice}
                       onChange={(e) => setCostPrice(Number(e.target.value))}
-                      className="w-full p-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white font-mono"
+                      className="w-full p-2 bg-[#151719] border border-[#292B2F] rounded-lg text-xs text-white font-mono"
                     />
                   </div>
                 </div>
@@ -500,58 +500,58 @@ export default function AdminMenuPage() {
               {/* Stock Count & Low Threshold */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Available Stock Count</label>
+                  <label className="block font-bold text-zinc-300 mb-1">Available Stock Count</label>
                   <input
                     type="number"
                     min={0}
                     value={stockCount}
                     onChange={(e) => setStockCount(Number(e.target.value))}
-                    className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white font-mono"
+                    className="w-full p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white font-mono"
                   />
-                  <span className="text-[10px] text-slate-500 mt-1 block">Deducted on every order</span>
+                  <span className="text-[10px] text-zinc-500 mt-1 block">Deducted on every order</span>
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Low-Stock Alert Threshold</label>
+                  <label className="block font-bold text-zinc-300 mb-1">Low-Stock Alert Threshold</label>
                   <input
                     type="number"
                     min={1}
                     value={lowStockThreshold}
                     onChange={(e) => setLowStockThreshold(Number(e.target.value))}
-                    className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white font-mono"
+                    className="w-full p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white font-mono"
                   />
-                  <span className="text-[10px] text-slate-500 mt-1 block">Triggers dashboard warning</span>
+                  <span className="text-[10px] text-zinc-500 mt-1 block">Triggers dashboard warning</span>
                 </div>
               </div>
 
               {/* Badge & Kitchen Prep Time */}
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Badge</label>
+                  <label className="block font-bold text-zinc-300 mb-1">Badge</label>
                   <input
                     type="text"
                     value={badge}
                     onChange={(e) => setBadge(e.target.value)}
                     placeholder="e.g. Popular"
-                    className="w-full p-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white"
+                    className="w-full p-2 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Prep Min</label>
+                  <label className="block font-bold text-zinc-300 mb-1">Prep Min</label>
                   <input
                     type="number"
                     value={prepTimeMin}
                     onChange={(e) => setPrepTimeMin(Number(e.target.value))}
-                    className="w-full p-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white font-mono"
+                    className="w-full p-2 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Prep Max</label>
+                  <label className="block font-bold text-zinc-300 mb-1">Prep Max</label>
                   <input
                     type="number"
                     value={prepTimeMax}
                     onChange={(e) => setPrepTimeMax(Number(e.target.value))}
-                    className="w-full p-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white font-mono"
+                    className="w-full p-2 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white font-mono"
                   />
                 </div>
               </div>
@@ -563,7 +563,7 @@ export default function AdminMenuPage() {
                     type="checkbox"
                     checked={isAvailable}
                     onChange={(e) => setIsAvailable(e.target.checked)}
-                    className="rounded border-slate-700 bg-slate-950 text-amber-600 focus:ring-0"
+                    className="rounded border-[#292B2F] bg-[#1B1D20] text-[#E6A52E] focus:ring-0"
                   />
                   <span className="font-semibold text-white">Visible on Customer QR Menu</span>
                 </label>
@@ -573,25 +573,25 @@ export default function AdminMenuPage() {
                     type="checkbox"
                     checked={isFeatured}
                     onChange={(e) => setIsFeatured(e.target.checked)}
-                    className="rounded border-slate-700 bg-slate-950 text-amber-600 focus:ring-0"
+                    className="rounded border-[#292B2F] bg-[#1B1D20] text-[#E6A52E] focus:ring-0"
                   />
                   <span className="font-semibold text-white">Feature in Recommendations</span>
                 </label>
               </div>
 
               {/* Form Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#292B2F]">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-semibold transition"
+                  className="px-4 py-2 bg-[#1B1D20] hover:bg-[#25282D] text-zinc-300 rounded-lg font-semibold transition border border-[#292B2F]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg font-bold transition shadow-md shadow-amber-950/40 disabled:opacity-50"
+                  className="px-5 py-2 bg-[#E6A52E] hover:bg-[#F3BA49] text-black rounded-lg font-bold transition shadow-md shadow-[#E6A52E]/20 disabled:opacity-50"
                 >
                   {isSubmitting ? 'Saving...' : editingItem ? 'Update Dish' : 'Create Dish'}
                 </button>

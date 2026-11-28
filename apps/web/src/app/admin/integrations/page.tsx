@@ -250,21 +250,21 @@ export default function AdminIntegrationsPage() {
     >
       {loading ? (
         <div className="flex items-center justify-center py-20">
-          <RefreshCw className="w-6 h-6 animate-spin text-slate-400" />
+          <RefreshCw className="w-6 h-6 animate-spin text-[#E6A52E]" />
         </div>
       ) : (
         <div className="space-y-6">
           {/* Top Operational Status Banner */}
-          <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-[#151719] p-4 rounded-2xl border border-[#292B2F] shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-md bg-slate-900 text-white shrink-0">
+              <div className="p-2.5 rounded-xl bg-[#E6A52E]/15 border border-[#E6A52E]/30 text-[#E6A52E] shrink-0">
                 <Plug className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                <h2 className="text-xs font-bold text-[#F5F5F5] uppercase tracking-wider">
                   Enterprise Integration Hub
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#A1A1AA]">
                   Every provider operates with real external APIs, ESC/POS raw TCP network sockets, or live sandbox emulation.
                 </p>
               </div>
@@ -274,9 +274,9 @@ export default function AdminIntegrationsPage() {
               <button
                 type="button"
                 onClick={handleDownloadLedger}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1B1D20] hover:bg-[#292B2F] text-[#F5F5F5] text-xs font-bold border border-[#292B2F] transition"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-3.5 h-3.5 text-[#E6A52E]" />
                 Export General Ledger CSV
               </button>
             </div>
@@ -294,22 +294,22 @@ export default function AdminIntegrationsPage() {
               return (
                 <div
                   key={provider.id}
-                  className="bg-white rounded-lg border border-slate-200 shadow-xs overflow-hidden flex flex-col justify-between"
+                  className="bg-[#151719] rounded-2xl border border-[#292B2F] shadow-xl overflow-hidden flex flex-col justify-between hover:border-[#E6A52E]/40 transition"
                 >
                   {/* Card Header */}
-                  <div className="p-5 border-b border-slate-100 space-y-3">
+                  <div className="p-5 border-b border-[#292B2F] space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-md bg-slate-100 text-slate-800 shrink-0">
+                        <div className="p-2.5 rounded-xl bg-[#1B1D20] border border-[#292B2F] text-[#E6A52E] shrink-0">
                           <Icon className="w-5 h-5" />
                         </div>
                         <div>
-                          <h3 className="text-sm font-bold text-slate-900">{provider.title}</h3>
+                          <h3 className="text-sm font-bold text-[#F5F5F5]">{provider.title}</h3>
                           <span
                             className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded border uppercase mt-0.5 ${
                               isEnabled
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                : 'bg-slate-100 text-slate-500 border-slate-200'
+                                ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                                : 'bg-[#1B1D20] text-[#A1A1AA] border-[#292B2F]'
                             }`}
                           >
                             {isEnabled ? 'ENABLED' : 'DISABLED'}
@@ -320,26 +320,26 @@ export default function AdminIntegrationsPage() {
                       <button
                         type="button"
                         onClick={() => handleToggleEnabled(provider.id, provider.defaultName)}
-                        className={`px-3 py-1 text-xs font-bold rounded-md transition ${
+                        className={`px-3 py-1 text-xs font-bold rounded-xl transition ${
                           isEnabled
-                            ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                            : 'bg-slate-900 text-white hover:bg-slate-800'
+                            ? 'bg-[#1B1D20] text-[#A1A1AA] hover:text-[#F5F5F5] border border-[#292B2F]'
+                            : 'bg-[#E6A52E] text-[#08090B] hover:bg-[#F3BA49]'
                         }`}
                       >
                         {isEnabled ? 'Disable' : 'Enable'}
                       </button>
                     </div>
 
-                    <p className="text-xs text-slate-500 leading-relaxed">
+                    <p className="text-xs text-[#A1A1AA] leading-relaxed">
                       {provider.description}
                     </p>
 
                     {configRecord?.lastTestedAt && (
-                      <div className="text-[10px] text-slate-400 font-mono flex items-center gap-1.5 pt-1">
+                      <div className="text-[10px] text-[#A1A1AA] font-mono flex items-center gap-1.5 pt-1">
                         <span>Last Tested: {new Date(configRecord.lastTestedAt).toLocaleString()}</span>
                         <span
                           className={`font-bold ${
-                            lastStatus === 'SUCCESS' ? 'text-emerald-600' : 'text-rose-600'
+                            lastStatus === 'SUCCESS' ? 'text-emerald-400' : 'text-rose-400'
                           }`}
                         >
                           ({lastStatus || 'UNTESTED'})
@@ -349,17 +349,17 @@ export default function AdminIntegrationsPage() {
                   </div>
 
                   {/* Form Body */}
-                  <div className="p-5 space-y-3 bg-slate-50/50">
+                  <div className="p-5 space-y-3 bg-[#0D0F12]/50">
                     {provider.fields.map((field) => (
                       <div key={field.key}>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1 uppercase tracking-wider">
+                        <label className="block text-[11px] font-bold text-[#A1A1AA] mb-1 uppercase tracking-wider">
                           {field.label}
                         </label>
                         {field.type === 'select' ? (
                           <select
                             value={values[field.key] || field.options?.[0] || ''}
                             onChange={(e) => handleFieldChange(provider.id, field.key, e.target.value)}
-                            className="w-full p-2 bg-white border border-slate-200 rounded-md text-xs text-slate-900 focus:outline-hidden focus:border-slate-900"
+                            className="w-full p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-xs text-[#F5F5F5] focus:outline-hidden focus:border-[#E6A52E]"
                           >
                             {field.options?.map((opt) => (
                               <option key={opt} value={opt}>
@@ -373,7 +373,7 @@ export default function AdminIntegrationsPage() {
                             value={values[field.key] || ''}
                             onChange={(e) => handleFieldChange(provider.id, field.key, e.target.value)}
                             placeholder={field.placeholder}
-                            className="w-full p-2 bg-white border border-slate-200 rounded-md text-xs font-mono text-slate-900 focus:outline-hidden focus:border-slate-900"
+                            className="w-full p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-xs font-mono text-[#F5F5F5] placeholder-[#A1A1AA]/60 focus:outline-hidden focus:border-[#E6A52E]"
                           />
                         )}
                       </div>
@@ -381,14 +381,14 @@ export default function AdminIntegrationsPage() {
                   </div>
 
                   {/* Card Footer Actions */}
-                  <div className="p-4 bg-white border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div className="p-4 bg-[#151719] border-t border-[#292B2F] flex items-center justify-between gap-2">
                     <button
                       type="button"
                       disabled={testingProvider === provider.id}
                       onClick={() => handleTestProvider(provider.id)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition disabled:opacity-50"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1B1D20] hover:bg-[#292B2F] text-[#F5F5F5] text-xs font-bold border border-[#292B2F] transition disabled:opacity-50"
                     >
-                      <Send className="w-3.5 h-3.5 text-slate-500" />
+                      <Send className="w-3.5 h-3.5 text-[#E6A52E]" />
                       {testingProvider === provider.id ? 'Testing...' : 'Test Provider'}
                     </button>
 
@@ -396,7 +396,7 @@ export default function AdminIntegrationsPage() {
                       type="button"
                       disabled={savingProvider === provider.id}
                       onClick={() => handleSaveConfig(provider.id, provider.defaultName)}
-                      className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition disabled:opacity-50"
+                      className="px-4 py-1.5 rounded-xl bg-[#E6A52E] hover:bg-[#F3BA49] text-[#08090B] text-xs font-bold transition disabled:opacity-50"
                     >
                       {savingProvider === provider.id ? 'Saving...' : 'Save Settings'}
                     </button>
@@ -408,38 +408,38 @@ export default function AdminIntegrationsPage() {
 
           {/* ── Modal / Inspector for Test Dispatch Result ── */}
           {testResult && (
-            <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-              <div className="bg-white rounded-lg border border-slate-200 shadow-xl max-w-lg w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="bg-[#151719] rounded-2xl border border-[#292B2F] shadow-2xl max-w-lg w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+                <div className="flex items-center justify-between pb-2 border-b border-[#292B2F]">
                   <div className="flex items-center gap-2">
                     {testResult.success ? (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
                     ) : (
-                      <AlertCircle className="w-5 h-5 text-rose-600" />
+                      <AlertCircle className="w-5 h-5 text-rose-400" />
                     )}
-                    <h3 className="text-sm font-bold text-slate-900">
+                    <h3 className="text-sm font-bold text-[#F5F5F5]">
                       {testResult.provider} Test Result ({testResult.success ? 'SUCCESS' : 'FAILED'})
                     </h3>
                   </div>
                   <button
                     type="button"
                     onClick={() => setTestResult(null)}
-                    className="text-slate-400 hover:text-slate-600"
+                    className="text-[#A1A1AA] hover:text-[#F5F5F5]"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
-                <div className="p-3 rounded bg-slate-50 border border-slate-200 text-xs text-slate-800 font-medium">
+                <div className="p-3 rounded-xl bg-[#1B1D20] border border-[#292B2F] text-xs text-[#F5F5F5] font-medium">
                   {testResult.message}
                 </div>
 
                 {testResult.payloadPreview && (
                   <div>
-                    <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+                    <label className="block text-[11px] font-bold uppercase text-[#A1A1AA] mb-1">
                       Rendered Payload / Receipt Preview
                     </label>
-                    <pre className="p-3 rounded bg-slate-900 text-slate-100 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap max-h-56">
+                    <pre className="p-3 rounded-xl bg-[#0D0F12] border border-[#292B2F] text-[#F5F5F5] text-[11px] font-mono overflow-x-auto whitespace-pre-wrap max-h-56">
                       {typeof testResult.payloadPreview === 'string' ? testResult.payloadPreview : JSON.stringify(testResult.payloadPreview, null, 2)}
                     </pre>
                   </div>
@@ -447,10 +447,10 @@ export default function AdminIntegrationsPage() {
 
                 {testResult.details && (
                   <div>
-                    <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+                    <label className="block text-[11px] font-bold uppercase text-[#A1A1AA] mb-1">
                       Raw Provider Response Metadata
                     </label>
-                    <pre className="p-2 rounded bg-slate-100 text-slate-800 text-[10px] font-mono overflow-x-auto">
+                    <pre className="p-2.5 rounded-xl bg-[#0D0F12] border border-[#292B2F] text-[#A1A1AA] text-[10px] font-mono overflow-x-auto">
                       {typeof testResult.details === 'string' ? testResult.details : JSON.stringify(testResult.details, null, 2)}
                     </pre>
                   </div>
@@ -460,7 +460,7 @@ export default function AdminIntegrationsPage() {
                   <button
                     type="button"
                     onClick={() => setTestResult(null)}
-                    className="px-4 py-1.5 bg-slate-900 text-white rounded text-xs font-bold"
+                    className="px-4 py-1.5 bg-[#E6A52E] hover:bg-[#F3BA49] text-[#08090B] rounded-xl text-xs font-bold"
                   >
                     Close Inspector
                   </button>

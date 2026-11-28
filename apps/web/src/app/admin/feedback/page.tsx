@@ -62,7 +62,7 @@ export default function AdminFeedbackPage() {
           <Star
             key={s}
             className={`${size} ${
-              s <= rating ? 'text-amber-400 fill-amber-400' : 'text-slate-300'
+              s <= rating ? 'text-[#E6A52E] fill-[#E6A52E]' : 'text-[#292B2F]'
             }`}
           />
         ))}
@@ -71,9 +71,9 @@ export default function AdminFeedbackPage() {
   };
 
   const getRatingColor = (rating: number) => {
-    if (rating >= 4) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-    if (rating >= 3) return 'bg-amber-50 text-amber-700 border-amber-200';
-    return 'bg-rose-50 text-rose-700 border-rose-200';
+    if (rating >= 4) return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+    if (rating >= 3) return 'bg-[#E6A52E]/15 text-[#E6A52E] border-[#E6A52E]/30';
+    return 'bg-rose-500/15 text-rose-400 border-rose-500/30';
   };
 
   const getBarWidth = (count: number) => {
@@ -91,21 +91,21 @@ export default function AdminFeedbackPage() {
     >
       {loading ? (
         <div className="flex items-center justify-center py-20">
-          <RefreshCw className="w-6 h-6 animate-spin text-slate-400" />
+          <RefreshCw className="w-6 h-6 animate-spin text-[#E6A52E]" />
         </div>
       ) : (
         <div className="space-y-6">
           {/* ── Summary Cards ── */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Average Rating */}
-            <div className="bg-white border border-slate-200 rounded-lg p-5">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl p-5 shadow-xl">
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center">
-                  <Star className="w-5 h-5 text-amber-500" />
+                <div className="w-10 h-10 rounded-xl bg-[#E6A52E]/15 border border-[#E6A52E]/30 flex items-center justify-center">
+                  <Star className="w-5 h-5 text-[#E6A52E]" />
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 font-medium">Average Rating</p>
-                  <p className="text-2xl font-bold text-slate-900">
+                  <p className="text-xs text-[#A1A1AA] font-medium">Average Rating</p>
+                  <p className="text-2xl font-bold text-[#F5F5F5]">
                     {summary?.averageRating?.toFixed(1) || '—'}
                   </p>
                 </div>
@@ -114,14 +114,14 @@ export default function AdminFeedbackPage() {
             </div>
 
             {/* Total Reviews */}
-            <div className="bg-white border border-slate-200 rounded-lg p-5">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl p-5 shadow-xl">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center">
-                  <MessageSquare className="w-5 h-5 text-blue-500" />
+                <div className="w-10 h-10 rounded-xl bg-[#E6A52E]/15 border border-[#E6A52E]/30 flex items-center justify-center">
+                  <MessageSquare className="w-5 h-5 text-[#E6A52E]" />
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 font-medium">Total Reviews</p>
-                  <p className="text-2xl font-bold text-slate-900">
+                  <p className="text-xs text-[#A1A1AA] font-medium">Total Reviews</p>
+                  <p className="text-2xl font-bold text-[#F5F5F5]">
                     {summary?.totalReviews || 0}
                   </p>
                 </div>
@@ -129,14 +129,14 @@ export default function AdminFeedbackPage() {
             </div>
 
             {/* Positive (4-5 stars) */}
-            <div className="bg-white border border-slate-200 rounded-lg p-5">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl p-5 shadow-xl">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center">
-                  <ThumbsUp className="w-5 h-5 text-emerald-500" />
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+                  <ThumbsUp className="w-5 h-5 text-emerald-400" />
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 font-medium">Positive (4-5★)</p>
-                  <p className="text-2xl font-bold text-slate-900">
+                  <p className="text-xs text-[#A1A1AA] font-medium">Positive (4-5★)</p>
+                  <p className="text-2xl font-bold text-[#F5F5F5]">
                     {summary && summary.ratingBreakdown
                       ? (summary.ratingBreakdown[4] || 0) + (summary.ratingBreakdown[5] || 0)
                       : 0}
@@ -146,14 +146,14 @@ export default function AdminFeedbackPage() {
             </div>
 
             {/* Negative (1-2 stars) */}
-            <div className="bg-white border border-slate-200 rounded-lg p-5">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl p-5 shadow-xl">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-center">
-                  <ThumbsDown className="w-5 h-5 text-rose-500" />
+                <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center">
+                  <ThumbsDown className="w-5 h-5 text-rose-400" />
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 font-medium">Negative (1-2★)</p>
-                  <p className="text-2xl font-bold text-slate-900">
+                  <p className="text-xs text-[#A1A1AA] font-medium">Negative (1-2★)</p>
+                  <p className="text-2xl font-bold text-[#F5F5F5]">
                     {summary && summary.ratingBreakdown
                       ? (summary.ratingBreakdown[1] || 0) + (summary.ratingBreakdown[2] || 0)
                       : 0}
@@ -164,10 +164,10 @@ export default function AdminFeedbackPage() {
           </div>
 
           {/* ── Rating Breakdown Bar Chart ── */}
-          <div className="bg-white border border-slate-200 rounded-lg p-5">
+          <div className="bg-[#151719] border border-[#292B2F] rounded-2xl p-5 shadow-xl">
             <div className="flex items-center gap-2 mb-4">
-              <BarChart3 className="w-4 h-4 text-slate-500" />
-              <h3 className="text-sm font-bold text-slate-900">Rating Distribution</h3>
+              <BarChart3 className="w-4 h-4 text-[#E6A52E]" />
+              <h3 className="text-sm font-bold text-[#F5F5F5]">Rating Distribution</h3>
             </div>
             <div className="space-y-3">
               {[5, 4, 3, 2, 1].map((star) => {
@@ -178,26 +178,26 @@ export default function AdminFeedbackPage() {
                     key={star}
                     type="button"
                     onClick={() => setFilterRating(isActive ? null : star)}
-                    className={`w-full flex items-center gap-3 group rounded-md px-2 py-1.5 transition-colors ${
-                      isActive ? 'bg-amber-50' : 'hover:bg-slate-50'
+                    className={`w-full flex items-center gap-3 group rounded-xl px-2 py-1.5 transition-colors ${
+                      isActive ? 'bg-[#E6A52E]/10' : 'hover:bg-[#1B1D20]'
                     }`}
                   >
-                    <span className="text-xs font-semibold text-slate-600 w-8 text-right">
+                    <span className="text-xs font-semibold text-[#A1A1AA] w-8 text-right">
                       {star}★
                     </span>
-                    <div className="flex-1 h-5 bg-slate-100 rounded-full overflow-hidden">
+                    <div className="flex-1 h-5 bg-[#0D0F12] border border-[#292B2F] rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${
                           star >= 4
-                            ? 'bg-emerald-400'
+                            ? 'bg-emerald-500'
                             : star === 3
-                            ? 'bg-amber-400'
-                            : 'bg-rose-400'
+                            ? 'bg-[#E6A52E]'
+                            : 'bg-rose-500'
                         }`}
                         style={{ width: getBarWidth(count) }}
                       />
                     </div>
-                    <span className="text-xs font-semibold text-slate-700 w-10 text-right">
+                    <span className="text-xs font-semibold text-[#F5F5F5] w-10 text-right">
                       {count}
                     </span>
                   </button>
@@ -205,11 +205,11 @@ export default function AdminFeedbackPage() {
               })}
             </div>
             {filterRating && (
-              <div className="mt-3 pt-3 border-t border-slate-100">
+              <div className="mt-3 pt-3 border-t border-[#292B2F]">
                 <button
                   type="button"
                   onClick={() => setFilterRating(null)}
-                  className="text-xs text-amber-600 hover:text-amber-700 font-semibold"
+                  className="text-xs text-[#E6A52E] hover:text-[#F3BA49] font-semibold"
                 >
                   ✕ Clear filter — showing {filterRating}★ reviews
                 </button>
@@ -218,25 +218,25 @@ export default function AdminFeedbackPage() {
           </div>
 
           {/* ── Feedback List ── */}
-          <div className="bg-white border border-slate-200 rounded-lg">
-            <div className="px-5 py-4 border-b border-slate-200">
-              <h3 className="text-sm font-bold text-slate-900">
+          <div className="bg-[#151719] border border-[#292B2F] rounded-2xl shadow-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#292B2F]">
+              <h3 className="text-sm font-bold text-[#F5F5F5]">
                 Customer Reviews
-                <span className="ml-2 text-xs font-normal text-slate-500">
+                <span className="ml-2 text-xs font-normal text-[#A1A1AA]">
                   ({filteredFeedback.length} reviews)
                 </span>
               </h3>
             </div>
 
             {filteredFeedback.length === 0 ? (
-              <div className="text-center py-12 text-slate-400">
+              <div className="text-center py-12 text-[#A1A1AA]">
                 <MessageSquare className="w-8 h-8 mx-auto mb-2 opacity-50" />
                 <p className="text-sm">No feedback found.</p>
               </div>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[#292B2F]/60">
                 {filteredFeedback.map((fb) => (
-                  <div key={fb.id} className="px-5 py-4 hover:bg-slate-50 transition-colors">
+                  <div key={fb.id} className="px-5 py-4 hover:bg-[#1B1D20] transition-colors">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-3 mb-1">
@@ -251,12 +251,12 @@ export default function AdminFeedbackPage() {
                         </div>
 
                         {fb.comment && (
-                          <p className="text-sm text-slate-700 mt-2 leading-relaxed">
+                          <p className="text-sm text-[#F5F5F5] mt-2 leading-relaxed">
                             "{fb.comment}"
                           </p>
                         )}
 
-                        <div className="flex items-center gap-4 mt-3 text-xs text-slate-400">
+                        <div className="flex items-center gap-4 mt-3 text-xs text-[#A1A1AA]">
                           {fb.customerName && (
                             <span className="flex items-center gap-1">
                               <User className="w-3 h-3" />

@@ -204,15 +204,15 @@ export default function SuperAdminPage() {
   const getTierBadge = (tier: string) => {
     switch (tier) {
       case 'STARTER':
-        return 'bg-zinc-800 text-zinc-300 border-zinc-700';
+        return 'bg-[#1B1D20] text-zinc-300 border-[#292B2F]';
       case 'PRO':
-        return 'bg-blue-900/40 text-blue-400 border-blue-800/50';
+        return 'bg-[#E6A52E]/15 text-[#E6A52E] border-[#E6A52E]/30';
       case 'BUSINESS':
         return 'bg-purple-900/40 text-purple-400 border-purple-800/50';
       case 'ENTERPRISE':
         return 'bg-amber-900/40 text-amber-400 border-amber-800/50';
       default:
-        return 'bg-zinc-800 text-zinc-300 border-zinc-700';
+        return 'bg-[#1B1D20] text-zinc-300 border-[#292B2F]';
     }
   };
 
@@ -220,18 +220,18 @@ export default function SuperAdminPage() {
     <AdminLayout>
       <div className="space-y-6 pb-12">
         {/* Header Banner */}
-        <div className="bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-900 border border-zinc-800/80 rounded-2xl p-6 shadow-xl relative overflow-hidden">
-          <div className="absolute right-0 top-0 w-96 h-full bg-gradient-to-l from-indigo-500/10 via-purple-500/5 to-transparent pointer-events-none" />
+        <div className="bg-[#151719] border border-[#292B2F] rounded-2xl p-6 shadow-xl relative overflow-hidden">
+          <div className="absolute right-0 top-0 w-96 h-full bg-gradient-to-l from-[#E6A52E]/10 via-amber-500/5 to-transparent pointer-events-none" />
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
             <div>
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-indigo-500/10 border border-indigo-500/20 rounded-xl text-indigo-400">
+                <div className="p-2.5 bg-[#E6A52E]/10 border border-[#E6A52E]/20 rounded-xl text-[#E6A52E]">
                   <Shield className="w-6 h-6" />
                 </div>
                 <div>
                   <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
                     Platform Super Admin
-                    <span className="text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                    <span className="text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full bg-[#E6A52E]/20 text-[#E6A52E] border border-[#E6A52E]/30">
                       Multi-Tenant Fleet
                     </span>
                   </h1>
@@ -246,14 +246,14 @@ export default function SuperAdminPage() {
               <button
                 onClick={fetchData}
                 disabled={isLoading}
-                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 text-sm font-medium border border-zinc-700 transition"
+                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1B1D20] hover:bg-[#25282D] text-zinc-300 text-sm font-medium border border-[#292B2F] transition"
               >
                 <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
                 Refresh
               </button>
               <button
                 onClick={() => setIsProvisionOpen(true)}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/20 transition"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#E6A52E] hover:bg-[#F3BA49] text-black text-sm font-bold shadow-lg shadow-[#E6A52E]/20 transition"
               >
                 <Plus className="w-4 h-4" />
                 Provision Tenant
@@ -286,7 +286,7 @@ export default function SuperAdminPage() {
         {/* SaaS Overview Metrics */}
         {overview && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-zinc-900/90 border border-zinc-800 rounded-xl p-5 relative overflow-hidden">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-5 relative overflow-hidden">
               <div className="flex items-center justify-between text-zinc-400 mb-3">
                 <span className="text-sm font-medium">Monthly Recurring Revenue</span>
                 <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-400">
@@ -302,10 +302,10 @@ export default function SuperAdminPage() {
               </div>
             </div>
 
-            <div className="bg-zinc-900/90 border border-zinc-800 rounded-xl p-5 relative overflow-hidden">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-5 relative overflow-hidden">
               <div className="flex items-center justify-between text-zinc-400 mb-3">
                 <span className="text-sm font-medium">Platform GMV</span>
-                <div className="p-2 bg-blue-500/10 rounded-lg text-blue-400">
+                <div className="p-2 bg-[#E6A52E]/10 rounded-lg text-[#E6A52E]">
                   <ShoppingBag className="w-4 h-4" />
                 </div>
               </div>
@@ -317,10 +317,10 @@ export default function SuperAdminPage() {
               </div>
             </div>
 
-            <div className="bg-zinc-900/90 border border-zinc-800 rounded-xl p-5 relative overflow-hidden">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-5 relative overflow-hidden">
               <div className="flex items-center justify-between text-zinc-400 mb-3">
                 <span className="text-sm font-medium">Total Tenant Fleet</span>
-                <div className="p-2 bg-purple-500/10 rounded-lg text-purple-400">
+                <div className="p-2 bg-[#E6A52E]/10 rounded-lg text-[#E6A52E]">
                   <Building2 className="w-4 h-4" />
                 </div>
               </div>
@@ -332,7 +332,7 @@ export default function SuperAdminPage() {
               </div>
             </div>
 
-            <div className="bg-zinc-900/90 border border-zinc-800 rounded-xl p-5 relative overflow-hidden">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-5 relative overflow-hidden">
               <div className="flex items-center justify-between text-zinc-400 mb-3">
                 <span className="text-sm font-medium">Plan Distribution</span>
                 <div className="p-2 bg-amber-500/10 rounded-lg text-amber-400">
@@ -343,7 +343,7 @@ export default function SuperAdminPage() {
                 {Object.entries(overview.planBreakdown).map(([tier, count]) => (
                   <span
                     key={tier}
-                    className="text-xs px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 border border-zinc-700 font-mono"
+                    className="text-xs px-2 py-0.5 rounded-md bg-[#1B1D20] text-zinc-300 border border-[#292B2F] font-mono"
                   >
                     {tier}: <strong className="text-white">{count}</strong>
                   </span>
@@ -354,7 +354,7 @@ export default function SuperAdminPage() {
         )}
 
         {/* Tenant Directory Section */}
-        <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-6 shadow-sm">
+        <div className="bg-[#151719] border border-[#292B2F] rounded-2xl p-6 shadow-sm">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div>
               <h2 className="text-lg font-bold text-white">Registered Restaurant Tenants</h2>
@@ -372,7 +372,7 @@ export default function SuperAdminPage() {
                   placeholder="Search by name, slug, email..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 bg-zinc-800/80 border border-zinc-700/80 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500 transition"
+                  className="w-full pl-9 pr-4 py-2 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#E6A52E] transition"
                 />
               </div>
 
@@ -380,7 +380,7 @@ export default function SuperAdminPage() {
               <select
                 value={selectedPlanFilter}
                 onChange={(e) => setSelectedPlanFilter(e.target.value)}
-                className="px-3 py-2 bg-zinc-800/80 border border-zinc-700/80 rounded-xl text-sm text-zinc-300 focus:outline-none focus:border-indigo-500"
+                className="px-3 py-2 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-sm text-zinc-300 focus:outline-none focus:border-[#E6A52E]"
               >
                 <option value="ALL">All Plans</option>
                 <option value="STARTER">Starter</option>
@@ -394,7 +394,7 @@ export default function SuperAdminPage() {
           {/* Tenants Table */}
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase bg-zinc-800/40 text-zinc-400 border-b border-zinc-800">
+              <thead className="text-xs uppercase bg-[#0D0F12] text-zinc-400 border-b border-[#292B2F]">
                 <tr>
                   <th className="py-3 px-4 font-semibold">Tenant Organization</th>
                   <th className="py-3 px-4 font-semibold">Owner Contact</th>
@@ -405,11 +405,11 @@ export default function SuperAdminPage() {
                   <th className="py-3 px-4 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/60">
+              <tbody className="divide-y divide-[#292B2F]">
                 {isLoading && tenants.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-12 text-center text-zinc-400">
-                      <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-indigo-400" />
+                      <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-[#E6A52E]" />
                       Loading platform tenant directory...
                     </td>
                   </tr>
@@ -421,7 +421,7 @@ export default function SuperAdminPage() {
                   </tr>
                 ) : (
                   filteredTenants.map((t) => (
-                    <tr key={t.id} className="hover:bg-zinc-800/30 transition">
+                    <tr key={t.id} className="hover:bg-[#1B1D20]/50 transition">
                       <td className="py-4 px-4">
                         <div>
                           <div className="font-semibold text-white">{t.name}</div>
@@ -470,9 +470,9 @@ export default function SuperAdminPage() {
                             setEditingTenant(t);
                             setSelectedNewPlan(t.planTier);
                           }}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium border border-zinc-700 transition"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B1D20] hover:bg-[#25282D] text-zinc-200 text-xs font-medium border border-[#292B2F] transition"
                         >
-                          <Edit3 className="w-3.5 h-3.5 text-indigo-400" />
+                          <Edit3 className="w-3.5 h-3.5 text-[#E6A52E]" />
                           Change Plan
                         </button>
                       </td>
@@ -487,10 +487,10 @@ export default function SuperAdminPage() {
         {/* Provision Tenant Modal */}
         {isProvisionOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
-              <div className="p-6 border-b border-zinc-800 flex items-center justify-between">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+              <div className="p-6 border-b border-[#292B2F] flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-indigo-500/10 rounded-lg text-indigo-400">
+                  <div className="p-2 bg-[#E6A52E]/10 rounded-lg text-[#E6A52E]">
                     <Building2 className="w-5 h-5" />
                   </div>
                   <div>
@@ -500,7 +500,7 @@ export default function SuperAdminPage() {
                 </div>
                 <button
                   onClick={() => setIsProvisionOpen(false)}
-                  className="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800"
+                  className="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-[#1B1D20]"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -517,7 +517,7 @@ export default function SuperAdminPage() {
                     placeholder="e.g., Grand Bistro & Lounge"
                     value={provisionForm.name}
                     onChange={handleNameChange}
-                    className="w-full px-3.5 py-2.5 bg-zinc-800 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3.5 py-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-white text-sm focus:outline-none focus:border-[#E6A52E]"
                   />
                 </div>
 
@@ -531,7 +531,7 @@ export default function SuperAdminPage() {
                     placeholder="grand-bistro"
                     value={provisionForm.slug}
                     onChange={(e) => setProvisionForm((prev) => ({ ...prev, slug: e.target.value }))}
-                    className="w-full px-3.5 py-2.5 bg-zinc-800 border border-zinc-700 rounded-xl text-white text-sm font-mono focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3.5 py-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-white text-sm font-mono focus:outline-none focus:border-[#E6A52E]"
                   />
                 </div>
 
@@ -545,7 +545,7 @@ export default function SuperAdminPage() {
                       placeholder="e.g., Sarah Jenkins"
                       value={provisionForm.ownerName}
                       onChange={(e) => setProvisionForm((prev) => ({ ...prev, ownerName: e.target.value }))}
-                      className="w-full px-3.5 py-2.5 bg-zinc-800 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-indigo-500"
+                      className="w-full px-3.5 py-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-white text-sm focus:outline-none focus:border-[#E6A52E]"
                     />
                   </div>
 
@@ -556,7 +556,7 @@ export default function SuperAdminPage() {
                     <select
                       value={provisionForm.planTier}
                       onChange={(e) => setProvisionForm((prev) => ({ ...prev, planTier: e.target.value }))}
-                      className="w-full px-3.5 py-2.5 bg-zinc-800 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-indigo-500"
+                      className="w-full px-3.5 py-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-white text-sm focus:outline-none focus:border-[#E6A52E]"
                     >
                       <option value="STARTER">Starter ($29/mo)</option>
                       <option value="PRO">Pro ($79/mo)</option>
@@ -577,7 +577,7 @@ export default function SuperAdminPage() {
                       placeholder="owner@grandbistro.com"
                       value={provisionForm.ownerEmail}
                       onChange={(e) => setProvisionForm((prev) => ({ ...prev, ownerEmail: e.target.value }))}
-                      className="w-full px-3.5 py-2.5 bg-zinc-800 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-indigo-500"
+                      className="w-full px-3.5 py-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-white text-sm focus:outline-none focus:border-[#E6A52E]"
                     />
                   </div>
 
@@ -591,12 +591,12 @@ export default function SuperAdminPage() {
                       placeholder="••••••••"
                       value={provisionForm.ownerPassword}
                       onChange={(e) => setProvisionForm((prev) => ({ ...prev, ownerPassword: e.target.value }))}
-                      className="w-full px-3.5 py-2.5 bg-zinc-800 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-indigo-500"
+                      className="w-full px-3.5 py-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-white text-sm focus:outline-none focus:border-[#E6A52E]"
                     />
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-zinc-800 flex items-center justify-end gap-3">
+                <div className="pt-4 border-t border-[#292B2F] flex items-center justify-end gap-3">
                   <button
                     type="button"
                     onClick={() => setIsProvisionOpen(false)}
@@ -607,7 +607,7 @@ export default function SuperAdminPage() {
                   <button
                     type="submit"
                     disabled={isSubmittingProvision}
-                    className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl shadow-lg shadow-indigo-600/20 disabled:opacity-50 transition flex items-center gap-2"
+                    className="px-5 py-2.5 bg-[#E6A52E] hover:bg-[#F3BA49] text-black text-sm font-bold rounded-xl shadow-lg shadow-[#E6A52E]/20 disabled:opacity-50 transition flex items-center gap-2"
                   >
                     {isSubmittingProvision ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                     Provision Tenant
@@ -621,7 +621,7 @@ export default function SuperAdminPage() {
         {/* Change Plan Modal */}
         {editingTenant && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md shadow-2xl p-6">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl w-full max-w-md shadow-2xl p-6">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="text-lg font-bold text-white">Override Tenant Plan</h3>
@@ -629,7 +629,7 @@ export default function SuperAdminPage() {
                 </div>
                 <button
                   onClick={() => setEditingTenant(null)}
-                  className="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800"
+                  className="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-[#1B1D20]"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -646,8 +646,8 @@ export default function SuperAdminPage() {
                         key={tier}
                         className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition ${
                           selectedNewPlan === tier
-                            ? 'bg-indigo-600/10 border-indigo-500 text-white'
-                            : 'bg-zinc-800/40 border-zinc-700/60 text-zinc-300 hover:bg-zinc-800'
+                            ? 'bg-[#E6A52E]/10 border-[#E6A52E] text-white'
+                            : 'bg-[#1B1D20] border-[#292B2F] text-zinc-300 hover:bg-[#25282D]'
                         }`}
                       >
                         <div className="flex items-center gap-3">
@@ -657,7 +657,7 @@ export default function SuperAdminPage() {
                             value={tier}
                             checked={selectedNewPlan === tier}
                             onChange={(e) => setSelectedNewPlan(e.target.value)}
-                            className="text-indigo-600 focus:ring-0"
+                            className="text-[#E6A52E] focus:ring-0"
                           />
                           <span className="font-semibold text-sm">{tier}</span>
                         </div>
@@ -673,7 +673,7 @@ export default function SuperAdminPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-800">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#292B2F]">
                 <button
                   type="button"
                   onClick={() => setEditingTenant(null)}
@@ -685,7 +685,7 @@ export default function SuperAdminPage() {
                   type="button"
                   onClick={handleUpdatePlanSubmit}
                   disabled={isUpdatingPlan}
-                  className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl shadow-lg shadow-indigo-600/20 disabled:opacity-50 transition flex items-center gap-2"
+                  className="px-5 py-2.5 bg-[#E6A52E] hover:bg-[#F3BA49] text-black text-sm font-bold rounded-xl shadow-lg shadow-[#E6A52E]/20 disabled:opacity-50 transition flex items-center gap-2"
                 >
                   {isUpdatingPlan ? <RefreshCw className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                   Apply Plan Override

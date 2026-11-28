@@ -134,7 +134,7 @@ export default function AdminAuditPage() {
       return 'bg-emerald-900/40 text-emerald-400 border-emerald-800/50';
     }
     if (act.includes('UPDATE') || act.includes('SYNC') || act.includes('CHANGE')) {
-      return 'bg-blue-900/40 text-blue-400 border-blue-800/50';
+      return 'bg-[#E6A52E]/10 text-[#E6A52E] border-[#E6A52E]/30';
     }
     return 'bg-zinc-800 text-zinc-300 border-zinc-700';
   };
@@ -159,18 +159,18 @@ export default function AdminAuditPage() {
     <AdminLayout>
       <div className="space-y-6 pb-12">
         {/* Header Banner */}
-        <div className="bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-900 border border-zinc-800/80 rounded-2xl p-6 shadow-xl relative overflow-hidden">
-          <div className="absolute right-0 top-0 w-96 h-full bg-gradient-to-l from-red-500/10 via-amber-500/5 to-transparent pointer-events-none" />
+        <div className="bg-[#151719] border border-[#292B2F] rounded-2xl p-6 shadow-xl relative overflow-hidden">
+          <div className="absolute right-0 top-0 w-96 h-full bg-gradient-to-l from-[#E6A52E]/10 via-amber-500/5 to-transparent pointer-events-none" />
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
             <div>
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400">
+                <div className="p-2.5 bg-[#E6A52E]/10 border border-[#E6A52E]/20 rounded-xl text-[#E6A52E]">
                   <ShieldAlert className="w-6 h-6" />
                 </div>
                 <div>
                   <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
                     Enterprise Audit & Security
-                    <span className="text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/30">
+                    <span className="text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full bg-[#E6A52E]/20 text-[#E6A52E] border border-[#E6A52E]/30">
                       Immutable Log
                     </span>
                   </h1>
@@ -184,7 +184,7 @@ export default function AdminAuditPage() {
             <div className="flex flex-wrap items-center gap-3">
               <button
                 onClick={() => setIsHealthOpen(true)}
-                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 text-sm font-medium border border-zinc-700 transition"
+                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1B1D20] hover:bg-[#25282D] text-zinc-200 text-sm font-medium border border-[#292B2F] transition"
               >
                 <Activity className="w-4 h-4 text-emerald-400" />
                 System Health
@@ -203,16 +203,16 @@ export default function AdminAuditPage() {
 
               <button
                 onClick={handleExportCsv}
-                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 text-sm font-medium border border-zinc-700 transition"
+                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1B1D20] hover:bg-[#25282D] text-zinc-200 text-sm font-medium border border-[#292B2F] transition"
               >
-                <FileSpreadsheet className="w-4 h-4 text-indigo-400" />
+                <FileSpreadsheet className="w-4 h-4 text-[#E6A52E]" />
                 Export CSV
               </button>
 
               <button
                 onClick={fetchLogs}
                 disabled={isLoading}
-                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/20 transition"
+                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#E6A52E] hover:bg-[#F3BA49] text-black text-sm font-bold shadow-lg shadow-[#E6A52E]/20 transition"
               >
                 <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
                 Refresh
@@ -232,10 +232,10 @@ export default function AdminAuditPage() {
         {/* Overview KPIs */}
         {stats && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-zinc-900/90 border border-zinc-800 rounded-xl p-5 relative overflow-hidden">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-5 relative overflow-hidden">
               <div className="flex items-center justify-between text-zinc-400 mb-3">
                 <span className="text-sm font-medium">Total Audited Events</span>
-                <div className="p-2 bg-indigo-500/10 rounded-lg text-indigo-400">
+                <div className="p-2 bg-[#E6A52E]/10 rounded-lg text-[#E6A52E]">
                   <Layers className="w-4 h-4" />
                 </div>
               </div>
@@ -247,10 +247,10 @@ export default function AdminAuditPage() {
               </div>
             </div>
 
-            <div className="bg-zinc-900/90 border border-zinc-800 rounded-xl p-5 relative overflow-hidden">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-5 relative overflow-hidden">
               <div className="flex items-center justify-between text-zinc-400 mb-3">
                 <span className="text-sm font-medium">Past 24 Hours Volume</span>
-                <div className="p-2 bg-blue-500/10 rounded-lg text-blue-400">
+                <div className="p-2 bg-[#E6A52E]/10 rounded-lg text-[#E6A52E]">
                   <Clock className="w-4 h-4" />
                 </div>
               </div>
@@ -262,7 +262,7 @@ export default function AdminAuditPage() {
               </div>
             </div>
 
-            <div className="bg-zinc-900/90 border border-zinc-800 rounded-xl p-5 relative overflow-hidden">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-5 relative overflow-hidden">
               <div className="flex items-center justify-between text-zinc-400 mb-3">
                 <span className="text-sm font-medium">Flagged Security Alerts</span>
                 <div className="p-2 bg-red-500/10 rounded-lg text-red-400">
@@ -277,7 +277,7 @@ export default function AdminAuditPage() {
               </div>
             </div>
 
-            <div className="bg-zinc-900/90 border border-zinc-800 rounded-xl p-5 relative overflow-hidden">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-5 relative overflow-hidden">
               <div className="flex items-center justify-between text-zinc-400 mb-3">
                 <span className="text-sm font-medium">Infrastructure State</span>
                 <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-400">
@@ -306,7 +306,7 @@ export default function AdminAuditPage() {
         )}
 
         {/* Filter Controls Bar */}
-        <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-5 shadow-sm space-y-4">
+        <div className="bg-[#151719] border border-[#292B2F] rounded-2xl p-5 shadow-sm space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             {/* Search Input */}
             <div className="relative flex-1 min-w-[220px]">
@@ -319,7 +319,7 @@ export default function AdminAuditPage() {
                   setSearchQuery(e.target.value);
                   setPage(1);
                 }}
-                className="w-full pl-9 pr-4 py-2 bg-zinc-800/80 border border-zinc-700/80 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500 transition"
+                className="w-full pl-9 pr-4 py-2 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#E6A52E] transition"
               />
             </div>
 
@@ -330,7 +330,7 @@ export default function AdminAuditPage() {
                 setEntityFilter(e.target.value);
                 setPage(1);
               }}
-              className="px-3.5 py-2 bg-zinc-800/80 border border-zinc-700/80 rounded-xl text-sm text-zinc-300 focus:outline-none focus:border-indigo-500"
+              className="px-3.5 py-2 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-sm text-zinc-300 focus:outline-none focus:border-[#E6A52E]"
             >
               <option value="ALL">All Entities</option>
               <option value="AUTH">Authentication</option>
@@ -352,7 +352,7 @@ export default function AdminAuditPage() {
                   setStartDate(e.target.value);
                   setPage(1);
                 }}
-                className="px-3 py-2 bg-zinc-800/80 border border-zinc-700/80 rounded-xl text-xs text-zinc-300 focus:outline-none focus:border-indigo-500"
+                className="px-3 py-2 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-xs text-zinc-300 focus:outline-none focus:border-[#E6A52E]"
               />
               <span className="text-zinc-500 text-xs">to</span>
               <input
@@ -362,15 +362,15 @@ export default function AdminAuditPage() {
                   setEndDate(e.target.value);
                   setPage(1);
                 }}
-                className="px-3 py-2 bg-zinc-800/80 border border-zinc-700/80 rounded-xl text-xs text-zinc-300 focus:outline-none focus:border-indigo-500"
+                className="px-3 py-2 bg-[#1B1D20] border border-[#292B2F] rounded-xl text-xs text-zinc-300 focus:outline-none focus:border-[#E6A52E]"
               />
             </div>
           </div>
         </div>
 
         {/* Audit Log Table */}
-        <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-zinc-800 flex items-center justify-between">
+        <div className="bg-[#151719] border border-[#292B2F] rounded-2xl shadow-sm overflow-hidden">
+          <div className="p-4 border-b border-[#292B2F] flex items-center justify-between">
             <div className="text-sm font-semibold text-zinc-300">
               Showing {logs.length} of {totalLogs} events
             </div>
@@ -379,7 +379,7 @@ export default function AdminAuditPage() {
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 text-zinc-300 transition"
+                className="p-1.5 rounded-lg bg-[#1B1D20] hover:bg-[#25282D] border border-[#292B2F] disabled:opacity-40 text-zinc-300 transition"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -389,7 +389,7 @@ export default function AdminAuditPage() {
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 text-zinc-300 transition"
+                className="p-1.5 rounded-lg bg-[#1B1D20] hover:bg-[#25282D] border border-[#292B2F] disabled:opacity-40 text-zinc-300 transition"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -398,7 +398,7 @@ export default function AdminAuditPage() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase bg-zinc-800/40 text-zinc-400 border-b border-zinc-800">
+              <thead className="text-xs uppercase bg-[#0D0F12] text-zinc-400 border-b border-[#292B2F]">
                 <tr>
                   <th className="py-3 px-4 font-semibold">Timestamp</th>
                   <th className="py-3 px-4 font-semibold">Actor / Role</th>
@@ -409,11 +409,11 @@ export default function AdminAuditPage() {
                   <th className="py-3 px-4 font-semibold text-right">Inspect</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/60">
+              <tbody className="divide-y divide-[#292B2F]">
                 {isLoading && logs.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-12 text-center text-zinc-400">
-                      <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-indigo-400" />
+                      <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-[#E6A52E]" />
                       Streaming immutable audit ledger...
                     </td>
                   </tr>
@@ -425,7 +425,7 @@ export default function AdminAuditPage() {
                   </tr>
                 ) : (
                   logs.map((log) => (
-                    <tr key={log.id} className="hover:bg-zinc-800/30 transition">
+                    <tr key={log.id} className="hover:bg-[#1B1D20]/50 transition">
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="text-xs text-zinc-200 font-mono">
                           {new Date(log.createdAt).toLocaleTimeString()}
@@ -447,7 +447,7 @@ export default function AdminAuditPage() {
                       </td>
 
                       <td className="py-3.5 px-4">
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs bg-zinc-800 text-zinc-300 border border-zinc-700">
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs bg-[#1B1D20] text-zinc-300 border border-[#292B2F]">
                           {getEntityIcon(log.entity || '')}
                           {log.entity || '—'}
                         </span>
@@ -474,9 +474,9 @@ export default function AdminAuditPage() {
                       <td className="py-3.5 px-4 text-right">
                         <button
                           onClick={() => setSelectedLog(log)}
-                          className="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition"
+                          className="p-1.5 rounded-lg bg-[#1B1D20] hover:bg-[#25282D] text-zinc-300 hover:text-white border border-[#292B2F] transition"
                         >
-                          <Eye className="w-4 h-4 text-indigo-400" />
+                          <Eye className="w-4 h-4 text-[#E6A52E]" />
                         </button>
                       </td>
                     </tr>
@@ -490,10 +490,10 @@ export default function AdminAuditPage() {
         {/* Audit Log Detail Modal */}
         {selectedLog && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg shadow-2xl p-6">
-              <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl w-full max-w-lg shadow-2xl p-6">
+              <div className="flex items-center justify-between pb-4 border-b border-[#292B2F]">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-indigo-500/10 rounded-lg text-indigo-400">
+                  <div className="p-2 bg-[#E6A52E]/10 rounded-lg text-[#E6A52E]">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
                   <div>
@@ -503,14 +503,14 @@ export default function AdminAuditPage() {
                 </div>
                 <button
                   onClick={() => setSelectedLog(null)}
-                  className="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800"
+                  className="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-[#1B1D20]"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               <div className="space-y-3 py-4 text-xs">
-                <div className="grid grid-cols-2 gap-2 bg-zinc-800/40 p-3 rounded-xl border border-zinc-800">
+                <div className="grid grid-cols-2 gap-2 bg-[#1B1D20] p-3 rounded-xl border border-[#292B2F]">
                   <div>
                     <span className="text-zinc-500 block mb-0.5">Timestamp:</span>
                     <span className="font-mono text-zinc-200">
@@ -523,10 +523,10 @@ export default function AdminAuditPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 bg-zinc-800/40 p-3 rounded-xl border border-zinc-800">
+                <div className="grid grid-cols-2 gap-2 bg-[#1B1D20] p-3 rounded-xl border border-[#292B2F]">
                   <div>
                     <span className="text-zinc-500 block mb-0.5">Entity:</span>
-                    <span className="font-semibold text-indigo-300">{selectedLog.entity}</span>
+                    <span className="font-semibold text-[#E6A52E]">{selectedLog.entity}</span>
                   </div>
                   <div>
                     <span className="text-zinc-500 block mb-0.5">Action:</span>
@@ -534,7 +534,7 @@ export default function AdminAuditPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 bg-zinc-800/40 p-3 rounded-xl border border-zinc-800">
+                <div className="grid grid-cols-2 gap-2 bg-[#1B1D20] p-3 rounded-xl border border-[#292B2F]">
                   <div>
                     <span className="text-zinc-500 block mb-0.5">Actor Email:</span>
                     <span className="text-zinc-200">{selectedLog.userEmail || 'System'}</span>
@@ -546,24 +546,24 @@ export default function AdminAuditPage() {
                 </div>
 
                 {selectedLog.entityId && (
-                  <div className="bg-zinc-800/40 p-3 rounded-xl border border-zinc-800">
+                  <div className="bg-[#1B1D20] p-3 rounded-xl border border-[#292B2F]">
                     <span className="text-zinc-500 block mb-0.5">Entity Target ID:</span>
                     <span className="font-mono text-zinc-300">{selectedLog.entityId}</span>
                   </div>
                 )}
 
-                <div className="bg-zinc-800/40 p-3 rounded-xl border border-zinc-800">
+                <div className="bg-[#1B1D20] p-3 rounded-xl border border-[#292B2F]">
                   <span className="text-zinc-500 block mb-1">Details & Payload:</span>
-                  <div className="bg-zinc-950 p-2.5 rounded-lg border border-zinc-800 font-mono text-zinc-300 whitespace-pre-wrap">
+                  <div className="bg-[#0D0F12] p-2.5 rounded-lg border border-[#292B2F] font-mono text-zinc-300 whitespace-pre-wrap">
                     {selectedLog.details ? String(selectedLog.details) : 'No additional payload provided.'}
                   </div>
                 </div>
               </div>
 
-              <div className="flex justify-end pt-2 border-t border-zinc-800">
+              <div className="flex justify-end pt-2 border-t border-[#292B2F]">
                 <button
                   onClick={() => setSelectedLog(null)}
-                  className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl text-xs font-semibold transition"
+                  className="px-4 py-2 bg-[#1B1D20] hover:bg-[#25282D] text-white rounded-xl text-xs font-semibold border border-[#292B2F] transition"
                 >
                   Close Record
                 </button>
@@ -575,8 +575,8 @@ export default function AdminAuditPage() {
         {/* System Diagnostics Modal */}
         {isHealthOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-2xl shadow-2xl p-6">
-              <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl w-full max-w-2xl shadow-2xl p-6">
+              <div className="flex items-center justify-between pb-4 border-b border-[#292B2F]">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-400">
                     <Activity className="w-5 h-5" />
@@ -588,7 +588,7 @@ export default function AdminAuditPage() {
                 </div>
                 <button
                   onClick={() => setIsHealthOpen(false)}
-                  className="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800"
+                  className="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-[#1B1D20]"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -625,18 +625,18 @@ export default function AdminAuditPage() {
 
                   {/* Telemetry Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                    <div className="bg-zinc-800/50 p-4 rounded-xl border border-zinc-700/60">
+                    <div className="bg-[#1B1D20] p-4 rounded-xl border border-[#292B2F]">
                       <div className="flex items-center gap-2 text-zinc-400 mb-2">
-                        <Database className="w-4 h-4 text-blue-400" />
+                        <Database className="w-4 h-4 text-[#E6A52E]" />
                         <span className="font-semibold">PostgreSQL Engine</span>
                       </div>
                       <div className="text-lg font-bold text-white">{health.database.latencyMs} ms</div>
                       <div className="text-[11px] text-zinc-400 mt-1">Status: {health.database.status}</div>
                     </div>
 
-                    <div className="bg-zinc-800/50 p-4 rounded-xl border border-zinc-700/60">
+                    <div className="bg-[#1B1D20] p-4 rounded-xl border border-[#292B2F]">
                       <div className="flex items-center gap-2 text-zinc-400 mb-2">
-                        <Cpu className="w-4 h-4 text-purple-400" />
+                        <Cpu className="w-4 h-4 text-[#E6A52E]" />
                         <span className="font-semibold">Process Memory</span>
                       </div>
                       <div className="text-lg font-bold text-white">{health.memory.usedMb} MB</div>
@@ -645,9 +645,9 @@ export default function AdminAuditPage() {
                       </div>
                     </div>
 
-                    <div className="bg-zinc-800/50 p-4 rounded-xl border border-zinc-700/60">
+                    <div className="bg-[#1B1D20] p-4 rounded-xl border border-[#292B2F]">
                       <div className="flex items-center gap-2 text-zinc-400 mb-2">
-                        <Server className="w-4 h-4 text-amber-400" />
+                        <Server className="w-4 h-4 text-[#E6A52E]" />
                         <span className="font-semibold">Background Jobs</span>
                       </div>
                       <div className="text-lg font-bold text-white">{health.jobsWorker.pendingJobs} pending</div>
@@ -669,14 +669,14 @@ export default function AdminAuditPage() {
                         {health.integrations.map((item: any, idx: number) => (
                           <div
                             key={idx}
-                            className="bg-zinc-800/30 p-2.5 rounded-lg border border-zinc-800 flex items-center justify-between text-xs"
+                            className="bg-[#1B1D20] p-2.5 rounded-lg border border-[#292B2F] flex items-center justify-between text-xs"
                           >
                             <span className="text-zinc-300 font-medium">{item.providerType}</span>
                             <span
                               className={`text-[10px] px-2 py-0.5 rounded font-mono font-semibold ${
                                 item.isEnabled
                                   ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-                                  : 'bg-zinc-800 text-zinc-500'
+                                  : 'bg-[#151719] text-zinc-500 border border-[#292B2F]'
                               }`}
                             >
                               {item.status}
@@ -689,15 +689,15 @@ export default function AdminAuditPage() {
                 </div>
               ) : (
                 <div className="py-12 text-center text-zinc-400">
-                  <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-indigo-400" />
+                  <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-[#E6A52E]" />
                   Pinging infrastructure endpoints...
                 </div>
               )}
 
-              <div className="flex justify-end pt-3 border-t border-zinc-800">
+              <div className="flex justify-end pt-3 border-t border-[#292B2F]">
                 <button
                   onClick={() => setIsHealthOpen(false)}
-                  className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl text-xs font-semibold transition"
+                  className="px-4 py-2 bg-[#1B1D20] hover:bg-[#25282D] text-white rounded-xl text-xs font-semibold border border-[#292B2F] transition"
                 >
                   Close Diagnostics
                 </button>

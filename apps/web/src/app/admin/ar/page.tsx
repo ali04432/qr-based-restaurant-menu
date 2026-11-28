@@ -271,22 +271,22 @@ export default function AdminArPage() {
 
   return (
     <AdminLayout>
-      <div className="min-h-screen bg-slate-950 text-slate-100 p-6 sm:p-8 space-y-8">
+      <div className="min-h-screen bg-[#08090B] text-[#F5F5F5] p-6 sm:p-8 space-y-8">
         {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#292B2F] pb-6">
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 shadow-inner">
+              <div className="p-2.5 rounded-xl bg-[#E6A52E]/15 border border-[#E6A52E]/30 text-[#E6A52E] shadow-inner">
                 <Box className="w-6 h-6" />
               </div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F5F5] flex items-center gap-2">
                 AR & 3D Visualization Management
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30 font-semibold tracking-wide">
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#E6A52E]/15 text-[#E6A52E] border border-[#E6A52E]/30 font-semibold tracking-wide">
                   PHASE 4
                 </span>
               </h1>
             </div>
-            <p className="text-sm text-slate-400 max-w-2xl">
+            <p className="text-sm text-[#A1A1AA] max-w-2xl">
               Manage 3D GLTF models, Apple AR QuickLook USDZ assets, and monitor real-time WebXR customer telemetry.
             </p>
           </div>
@@ -295,15 +295,15 @@ export default function AdminArPage() {
             <button
               onClick={() => fetchData()}
               disabled={refreshing}
-              className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800/80 transition flex items-center gap-2 text-sm shadow-sm"
+              className="px-3.5 py-2 rounded-xl bg-[#151719] border border-[#292B2F] text-[#A1A1AA] hover:text-[#F5F5F5] hover:bg-[#1B1D20] transition flex items-center gap-2 text-sm shadow-sm"
               title="Refresh Assets"
             >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#E6A52E]' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
             </button>
             <button
               onClick={openCreateModal}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-semibold shadow-lg shadow-amber-500/20 hover:shadow-amber-500/30 transition flex items-center gap-2 text-sm"
+              className="px-4 py-2 rounded-xl bg-[#E6A52E] hover:bg-[#F3BA49] text-[#08090B] font-bold shadow-lg transition flex items-center gap-2 text-sm"
             >
               <Plus className="w-4 h-4" />
               <span>Add 3D / AR Asset</span>
@@ -313,82 +313,82 @@ export default function AdminArPage() {
 
         {/* Operational Telemetry Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur shadow-sm">
+          <div className="p-5 rounded-2xl bg-[#151719] border border-[#292B2F] shadow-xl">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
                 Active 3D Assets
               </span>
-              <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <div className="p-2 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                 <Box className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-bold text-white mb-1">{activeAssetsCount}</div>
-            <div className="text-xs text-slate-400 flex items-center gap-1.5">
-              <span className="text-amber-400 font-medium">{draftAssetsCount} in draft</span>
+            <div className="text-2xl font-bold text-[#F5F5F5] mb-1">{activeAssetsCount}</div>
+            <div className="text-xs text-[#A1A1AA] flex items-center gap-1.5">
+              <span className="text-[#E6A52E] font-medium">{draftAssetsCount} in draft</span>
               <span>• Total {assets.length} items linked</span>
             </div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur shadow-sm">
+          <div className="p-5 rounded-2xl bg-[#151719] border border-[#292B2F] shadow-xl">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
                 Customer Visualizations
               </span>
-              <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              <div className="p-2 rounded-lg bg-[#E6A52E]/15 text-[#E6A52E] border border-[#E6A52E]/30">
                 <Eye className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-bold text-white mb-1">
+            <div className="text-2xl font-bold text-[#F5F5F5] mb-1">
               {analytics?.totalEvents ?? 0}
             </div>
-            <div className="text-xs text-slate-400">Last 7 days guest engagements</div>
+            <div className="text-xs text-[#A1A1AA]">Last 7 days guest engagements</div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur shadow-sm">
+          <div className="p-5 rounded-2xl bg-[#151719] border border-[#292B2F] shadow-xl">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
                 AR Viewer Opens
               </span>
-              <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20">
+              <div className="p-2 rounded-lg bg-purple-500/15 text-purple-400 border border-purple-500/30">
                 <Smartphone className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-bold text-white mb-1">
+            <div className="text-2xl font-bold text-[#F5F5F5] mb-1">
               {analytics?.byEventType?.['ar.viewer.opened'] ?? 0}
             </div>
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-[#A1A1AA]">
               WebXR & QuickLook sessions initiated
             </div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur shadow-sm">
+          <div className="p-5 rounded-2xl bg-[#151719] border border-[#292B2F] shadow-xl">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
                 AR Compatibility Rate
               </span>
-              <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+              <div className="p-2 rounded-lg bg-[#E6A52E]/15 text-[#E6A52E] border border-[#E6A52E]/30">
                 <Zap className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-bold text-white mb-1">
+            <div className="text-2xl font-bold text-[#F5F5F5] mb-1">
               {analytics && analytics.totalEvents > 0
                 ? `${Math.round(
                     (analytics.arSupportedCount / (analytics.totalEvents || 1)) * 100
                   )}%`
                 : '100%'}
             </div>
-            <div className="text-xs text-slate-400">Supported guest device environments</div>
+            <div className="text-xs text-[#A1A1AA]">Supported guest device environments</div>
           </div>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center gap-2 border-b border-slate-800">
+        <div className="flex items-center gap-2 border-b border-[#292B2F]">
           <button
             onClick={() => setActiveTab('ASSETS')}
             className={`px-4 py-3 text-sm font-medium border-b-2 transition flex items-center gap-2 ${
               activeTab === 'ASSETS'
-                ? 'border-amber-500 text-amber-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-[#E6A52E] text-[#E6A52E]'
+                : 'border-transparent text-[#A1A1AA] hover:text-[#F5F5F5]'
             }`}
           >
             <Layers className="w-4 h-4" />
@@ -398,8 +398,8 @@ export default function AdminArPage() {
             onClick={() => setActiveTab('ANALYTICS')}
             className={`px-4 py-3 text-sm font-medium border-b-2 transition flex items-center gap-2 ${
               activeTab === 'ANALYTICS'
-                ? 'border-amber-500 text-amber-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-[#E6A52E] text-[#E6A52E]'
+                : 'border-transparent text-[#A1A1AA] hover:text-[#F5F5F5]'
             }`}
           >
             <Activity className="w-4 h-4" />
@@ -411,20 +411,20 @@ export default function AdminArPage() {
         {activeTab === 'ASSETS' && (
           <div className="space-y-4">
             {loading ? (
-              <div className="p-12 text-center text-slate-500 bg-slate-900/40 rounded-2xl border border-slate-800/80">
-                <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-3 text-amber-500" />
+              <div className="p-12 text-center text-[#A1A1AA] bg-[#151719] rounded-2xl border border-[#292B2F]">
+                <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-3 text-[#E6A52E]" />
                 <p>Loading 3D / AR Assets...</p>
               </div>
             ) : assets.length === 0 ? (
-              <div className="p-12 text-center bg-slate-900/40 rounded-2xl border border-slate-800/80">
-                <Box className="w-12 h-12 text-slate-600 mx-auto mb-3" />
-                <h3 className="text-lg font-semibold text-white mb-1">No 3D Models Configured</h3>
-                <p className="text-sm text-slate-400 max-w-md mx-auto mb-5">
+              <div className="p-12 text-center bg-[#151719] rounded-2xl border border-[#292B2F]">
+                <Box className="w-12 h-12 text-[#A1A1AA]/40 mx-auto mb-3" />
+                <h3 className="text-lg font-semibold text-[#F5F5F5] mb-1">No 3D Models Configured</h3>
+                <p className="text-sm text-[#A1A1AA] max-w-md mx-auto mb-5">
                   Link 3D GLTF (.glb) or USDZ (.usdz) files to your dishes to provide immersive AR dining experiences.
                 </p>
                 <button
                   onClick={openCreateModal}
-                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold inline-flex items-center gap-2 text-sm shadow-md"
+                  className="px-4 py-2 rounded-xl bg-[#E6A52E] hover:bg-[#F3BA49] text-[#08090B] font-bold inline-flex items-center gap-2 text-sm shadow-md"
                 >
                   <Plus className="w-4 h-4" />
                   Add First 3D Asset
@@ -437,10 +437,10 @@ export default function AdminArPage() {
                   return (
                     <div
                       key={asset.id}
-                      className="rounded-2xl bg-slate-900/70 border border-slate-800/80 overflow-hidden flex flex-col hover:border-slate-700/80 transition shadow-lg group"
+                      className="rounded-2xl bg-[#151719] border border-[#292B2F] overflow-hidden flex flex-col hover:border-[#E6A52E]/40 transition shadow-xl group"
                     >
                       {/* Card Thumbnail / Preview */}
-                      <div className="relative h-44 bg-slate-950/80 flex items-center justify-center overflow-hidden border-b border-slate-800/60">
+                      <div className="relative h-44 bg-[#0D0F12] flex items-center justify-center overflow-hidden border-b border-[#292B2F]">
                         {asset.previewImage ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -450,8 +450,8 @@ export default function AdminArPage() {
                           />
                         ) : (
                           <div className="text-center p-4">
-                            <Box className="w-12 h-12 text-amber-500/40 mx-auto mb-2" />
-                            <span className="text-xs text-slate-500">3D GLTF Model</span>
+                            <Box className="w-12 h-12 text-[#E6A52E]/40 mx-auto mb-2" />
+                            <span className="text-xs text-[#A1A1AA]">3D GLTF Model</span>
                           </div>
                         )}
 
@@ -462,13 +462,13 @@ export default function AdminArPage() {
                               asset.status === 'ACTIVE'
                                 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                                 : asset.status === 'DRAFT'
-                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                                : 'bg-slate-700/40 text-slate-400 border border-slate-600/30'
+                                ? 'bg-[#E6A52E]/20 text-[#E6A52E] border border-[#E6A52E]/30'
+                                : 'bg-[#1B1D20] text-[#A1A1AA] border border-[#292B2F]'
                             }`}
                           >
                             {asset.status}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-900/80 text-slate-300 border border-slate-700/60 backdrop-blur">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-[#151719]/90 text-[#F5F5F5] border border-[#292B2F] backdrop-blur">
                             {asset.assetType}
                           </span>
                         </div>
@@ -479,7 +479,7 @@ export default function AdminArPage() {
                             setPreviewAsset(asset);
                             setPreviewModalOpen(true);
                           }}
-                          className="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-slate-900/90 text-amber-400 hover:text-white hover:bg-amber-500/20 border border-amber-500/30 text-xs font-semibold flex items-center gap-1.5 backdrop-blur transition shadow-md"
+                          className="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-[#151719]/90 text-[#E6A52E] hover:text-[#08090B] hover:bg-[#E6A52E] border border-[#E6A52E]/40 text-xs font-semibold flex items-center gap-1.5 backdrop-blur transition shadow-md"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>Interactive 3D</span>
@@ -490,36 +490,36 @@ export default function AdminArPage() {
                       <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                         <div>
                           <div className="flex items-start justify-between gap-2 mb-1">
-                            <h3 className="font-semibold text-white text-base leading-snug">
+                            <h3 className="font-semibold text-[#F5F5F5] text-base leading-snug">
                               {asset.name}
                             </h3>
                           </div>
 
                           {linkedItem ? (
-                            <div className="text-xs text-amber-400/90 flex items-center gap-1 mb-2">
+                            <div className="text-xs text-[#E6A52E] flex items-center gap-1 mb-2">
                               <span>Linked to:</span>
                               <span className="font-semibold">{linkedItem.name}</span>
-                              <span className="text-slate-500">
+                              <span className="text-[#A1A1AA]">
                                 (Rs. {linkedItem.price?.toLocaleString()})
                               </span>
                             </div>
                           ) : (
-                            <div className="text-xs text-slate-500 italic mb-2">
+                            <div className="text-xs text-[#A1A1AA] italic mb-2">
                               Unlinked (General asset)
                             </div>
                           )}
 
-                          <div className="text-xs text-slate-400 space-y-1">
+                          <div className="text-xs text-[#A1A1AA] space-y-1">
                             <div className="flex items-center justify-between">
                               <span>Scale Factor:</span>
-                              <span className="font-mono text-slate-300">{asset.scale}x</span>
+                              <span className="font-mono text-[#F5F5F5]">{asset.scale}x</span>
                             </div>
                             <div className="flex items-center justify-between">
                               <span>MIME Type:</span>
-                              <span className="font-mono text-slate-300">{asset.mimeType}</span>
+                              <span className="font-mono text-[#F5F5F5]">{asset.mimeType}</span>
                             </div>
                             {asset.iosModelUrl && (
-                              <div className="flex items-center justify-between text-cyan-400">
+                              <div className="flex items-center justify-between text-[#E6A52E]">
                                 <span>Apple QuickLook (USDZ):</span>
                                 <span className="font-medium">Configured</span>
                               </div>
@@ -528,10 +528,10 @@ export default function AdminArPage() {
                         </div>
 
                         {/* Footer Actions */}
-                        <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                        <div className="pt-3 border-t border-[#292B2F] flex items-center justify-between gap-2">
                           <button
                             onClick={() => handleCopy(asset.modelUrl || '', asset.id)}
-                            className="px-2.5 py-1.5 rounded-lg bg-slate-800/60 hover:bg-slate-800 text-slate-300 text-xs flex items-center gap-1.5 transition"
+                            className="px-2.5 py-1.5 rounded-lg bg-[#1B1D20] hover:bg-[#292B2F] text-[#F5F5F5] border border-[#292B2F] text-xs flex items-center gap-1.5 transition"
                             title="Copy Model URL"
                           >
                             {copiedId === asset.id ? (
@@ -541,7 +541,7 @@ export default function AdminArPage() {
                               </>
                             ) : (
                               <>
-                                <Copy className="w-3.5 h-3.5" />
+                                <Copy className="w-3.5 h-3.5 text-[#E6A52E]" />
                                 <span>URL</span>
                               </>
                             )}
@@ -550,7 +550,7 @@ export default function AdminArPage() {
                           <div className="flex items-center gap-1.5">
                             <button
                               onClick={() => openEditModal(asset)}
-                              className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 hover:text-white transition"
+                              className="p-1.5 rounded-lg bg-[#1B1D20] hover:bg-[#292B2F] text-[#A1A1AA] hover:text-[#E6A52E] border border-[#292B2F] transition"
                               title="Edit Asset"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
@@ -583,9 +583,9 @@ export default function AdminArPage() {
               <>
                 {/* Event distribution */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 shadow-md">
-                    <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-                      <Activity className="w-4 h-4 text-amber-400" />
+                  <div className="p-5 rounded-2xl bg-[#151719] border border-[#292B2F] shadow-xl">
+                    <h3 className="text-sm font-semibold text-[#F5F5F5] uppercase tracking-wider mb-4 flex items-center gap-2">
+                      <Activity className="w-4 h-4 text-[#E6A52E]" />
                       Interactions by Event Type
                     </h3>
                     <div className="space-y-3">
@@ -596,14 +596,14 @@ export default function AdminArPage() {
                         return (
                           <div key={type} className="space-y-1">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-mono text-slate-300">{type}</span>
-                              <span className="text-slate-400">
+                              <span className="font-mono text-[#F5F5F5]">{type}</span>
+                              <span className="text-[#A1A1AA]">
                                 {count} ({pct}%)
                               </span>
                             </div>
-                            <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                            <div className="w-full h-2 bg-[#0D0F12] rounded-full overflow-hidden">
                               <div
-                                className="h-full bg-gradient-to-r from-amber-500 to-amber-600 rounded-full"
+                                className="h-full bg-gradient-to-r from-[#E6A52E] to-[#F3BA49] rounded-full"
                                 style={{ width: `${pct}%` }}
                               />
                             </div>
@@ -611,16 +611,16 @@ export default function AdminArPage() {
                         );
                       })}
                       {Object.keys(analytics.byEventType || {}).length === 0 && (
-                        <p className="text-xs text-slate-500 italic">
+                        <p className="text-xs text-[#A1A1AA] italic">
                           No visualization events logged yet.
                         </p>
                       )}
                     </div>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 shadow-md">
-                    <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-                      <Monitor className="w-4 h-4 text-cyan-400" />
+                  <div className="p-5 rounded-2xl bg-[#151719] border border-[#292B2F] shadow-xl">
+                    <h3 className="text-sm font-semibold text-[#F5F5F5] uppercase tracking-wider mb-4 flex items-center gap-2">
+                      <Monitor className="w-4 h-4 text-[#E6A52E]" />
                       Guest Devices & Platforms
                     </h3>
                     <div className="space-y-3">
@@ -631,14 +631,14 @@ export default function AdminArPage() {
                         return (
                           <div key={dev} className="space-y-1">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="capitalize text-slate-300">{dev}</span>
-                              <span className="text-slate-400">
+                              <span className="capitalize text-[#F5F5F5]">{dev}</span>
+                              <span className="text-[#A1A1AA]">
                                 {count} ({pct}%)
                               </span>
                             </div>
-                            <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                            <div className="w-full h-2 bg-[#0D0F12] rounded-full overflow-hidden">
                               <div
-                                className="h-full bg-cyan-500 rounded-full"
+                                className="h-full bg-[#E6A52E] rounded-full"
                                 style={{ width: `${pct}%` }}
                               />
                             </div>
@@ -646,21 +646,21 @@ export default function AdminArPage() {
                         );
                       })}
                       {Object.keys(analytics.byDevice || {}).length === 0 && (
-                        <p className="text-xs text-slate-500 italic">No device telemetry logged.</p>
+                        <p className="text-xs text-[#A1A1AA] italic">No device telemetry logged.</p>
                       )}
                     </div>
                   </div>
                 </div>
 
                 {/* Recent Event Stream */}
-                <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 shadow-md">
-                  <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-purple-400" />
+                <div className="p-5 rounded-2xl bg-[#151719] border border-[#292B2F] shadow-xl">
+                  <h3 className="text-sm font-semibold text-[#F5F5F5] uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-[#E6A52E]" />
                     Recent Visualization Telemetry Events (Last 15)
                   </h3>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="border-b border-slate-800 text-slate-400 uppercase tracking-wider">
+                      <thead className="border-b border-[#292B2F] text-[#A1A1AA] uppercase tracking-wider">
                         <tr>
                           <th className="py-2.5 px-3">Event Type</th>
                           <th className="py-2.5 px-3">Device</th>
@@ -669,13 +669,13 @@ export default function AdminArPage() {
                           <th className="py-2.5 px-3">Timestamp</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-800/60">
+                      <tbody className="divide-y divide-[#292B2F]/60">
                         {analytics.recentEvents?.slice(0, 15).map((evt) => (
-                          <tr key={evt.id} className="hover:bg-slate-800/40">
-                            <td className="py-2.5 px-3 font-mono text-amber-400">
+                          <tr key={evt.id} className="hover:bg-[#1B1D20]">
+                            <td className="py-2.5 px-3 font-mono text-[#E6A52E]">
                               {evt.eventType}
                             </td>
-                            <td className="py-2.5 px-3 text-slate-300 capitalize">
+                            <td className="py-2.5 px-3 text-[#F5F5F5] capitalize">
                               {evt.deviceType || 'unknown'}
                             </td>
                             <td className="py-2.5 px-3">
@@ -684,22 +684,22 @@ export default function AdminArPage() {
                                   YES
                                 </span>
                               ) : (
-                                <span className="px-2 py-0.5 rounded-full bg-slate-700/40 text-slate-400 font-semibold">
+                                <span className="px-2 py-0.5 rounded-full bg-[#1B1D20] text-[#A1A1AA] font-semibold">
                                   NO
                                 </span>
                               )}
                             </td>
-                            <td className="py-2.5 px-3 font-mono text-slate-500 truncate max-w-[120px]">
+                            <td className="py-2.5 px-3 font-mono text-[#A1A1AA] truncate max-w-[120px]">
                               {evt.sessionId || 'anonymous'}
                             </td>
-                            <td className="py-2.5 px-3 text-slate-400">
+                            <td className="py-2.5 px-3 text-[#A1A1AA]">
                               {new Date(evt.createdAt || Date.now()).toLocaleString()}
                             </td>
                           </tr>
                         ))}
                         {(!analytics.recentEvents || analytics.recentEvents.length === 0) && (
                           <tr>
-                            <td colSpan={5} className="py-6 text-center text-slate-500 italic">
+                            <td colSpan={5} className="py-6 text-center text-[#A1A1AA] italic">
                               No recent events recorded.
                             </td>
                           </tr>
@@ -710,7 +710,7 @@ export default function AdminArPage() {
                 </div>
               </>
             ) : (
-              <div className="p-8 text-center text-slate-500 bg-slate-900/40 rounded-2xl border border-slate-800">
+              <div className="p-8 text-center text-[#A1A1AA] bg-[#151719] rounded-2xl border border-[#292B2F]">
                 No telemetry data available yet.
               </div>
             )}
@@ -719,16 +719,16 @@ export default function AdminArPage() {
 
         {/* CREATE / EDIT ASSET MODAL */}
         {modalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl">
-              <div className="p-5 border-b border-slate-800 flex items-center justify-between sticky top-0 bg-slate-900 z-10">
-                <div className="flex items-center gap-2 text-white font-bold text-lg">
-                  <Box className="w-5 h-5 text-amber-400" />
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl">
+              <div className="p-5 border-b border-[#292B2F] flex items-center justify-between sticky top-0 bg-[#151719] z-10">
+                <div className="flex items-center gap-2 text-[#F5F5F5] font-bold text-lg">
+                  <Box className="w-5 h-5 text-[#E6A52E]" />
                   <span>{editingAsset ? 'Edit 3D / AR Asset' : 'New 3D / AR Asset'}</span>
                 </div>
                 <button
                   onClick={() => setModalOpen(false)}
-                  className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                  className="p-1 rounded-lg text-[#A1A1AA] hover:text-[#F5F5F5] hover:bg-[#1B1D20] transition"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -743,13 +743,13 @@ export default function AdminArPage() {
                 )}
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase text-slate-300 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase text-[#A1A1AA] mb-1.5">
                     Link to Menu Item (Optional)
                   </label>
                   <select
                     value={menuItemId}
                     onChange={(e) => setMenuItemId(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm focus:outline-none focus:border-amber-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#1B1D20] border border-[#292B2F] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#E6A52E]"
                   >
                     <option value="">-- No specific item linked (General Asset) --</option>
                     {menuItems.map((item) => (
@@ -758,13 +758,13 @@ export default function AdminArPage() {
                       </option>
                     ))}
                   </select>
-                  <p className="text-[11px] text-slate-500 mt-1">
+                  <p className="text-[11px] text-[#A1A1AA] mt-1">
                     When linked, guests opening this dish details page can visualize it in 3D / AR.
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase text-slate-300 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase text-[#A1A1AA] mb-1.5">
                     Asset Title / Name *
                   </label>
                   <input
@@ -773,19 +773,19 @@ export default function AdminArPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Gourmet Truffle Burger 3D"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm focus:outline-none focus:border-amber-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#1B1D20] border border-[#292B2F] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#E6A52E]"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-slate-300 mb-1.5">
+                    <label className="block text-xs font-semibold uppercase text-[#A1A1AA] mb-1.5">
                       Asset Type
                     </label>
                     <select
                       value={assetType}
                       onChange={(e) => setAssetType(e.target.value as any)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm focus:outline-none focus:border-amber-500"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#1B1D20] border border-[#292B2F] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#E6A52E]"
                     >
                       <option value="MODEL_3D">3D Model (Binary GLB)</option>
                       <option value="AR_GLTF">AR GLB (WebXR Android/Chrome)</option>
@@ -794,13 +794,13 @@ export default function AdminArPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-slate-300 mb-1.5">
+                    <label className="block text-xs font-semibold uppercase text-[#A1A1AA] mb-1.5">
                       Status
                     </label>
                     <select
                       value={status}
                       onChange={(e) => setStatus(e.target.value as any)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm focus:outline-none focus:border-amber-500"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#1B1D20] border border-[#292B2F] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#E6A52E]"
                     >
                       <option value="ACTIVE">ACTIVE (Visible to guests)</option>
                       <option value="DRAFT">DRAFT (Testing mode)</option>
@@ -811,10 +811,10 @@ export default function AdminArPage() {
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-semibold uppercase text-slate-300">
+                    <label className="block text-xs font-semibold uppercase text-[#A1A1AA]">
                       3D Model URL (.glb) *
                     </label>
-                    <label className="cursor-pointer px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                    <label className="cursor-pointer px-2.5 py-1 rounded-lg bg-[#E6A52E]/15 hover:bg-[#E6A52E]/25 text-[#E6A52E] border border-[#E6A52E]/30 text-xs font-semibold inline-flex items-center gap-1.5 transition">
                       <Upload className="w-3.5 h-3.5" />
                       <span>{isUploading ? 'Uploading...' : 'Upload GLB (<10MB)'}</span>
                       <input
@@ -832,20 +832,20 @@ export default function AdminArPage() {
                     value={modelUrl}
                     onChange={(e) => setModelUrl(e.target.value)}
                     placeholder="/models/dish.glb or https://..."
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm focus:outline-none focus:border-amber-500 font-mono"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#1B1D20] border border-[#292B2F] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#E6A52E] font-mono"
                   />
-                  <div className="flex items-center justify-between text-[11px] text-slate-500 mt-1">
+                  <div className="flex items-center justify-between text-[11px] text-[#A1A1AA] mt-1">
                     <span>Direct public URL or relative path (e.g. /models/avocado.glb).</span>
-                    {uploadProgress && <span className="text-amber-400 font-medium">{uploadProgress}</span>}
+                    {uploadProgress && <span className="text-[#E6A52E] font-medium">{uploadProgress}</span>}
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-semibold uppercase text-slate-300">
+                    <label className="block text-xs font-semibold uppercase text-[#A1A1AA]">
                       iOS Quick Look URL (.usdz, Optional)
                     </label>
-                    <label className="cursor-pointer px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                    <label className="cursor-pointer px-2.5 py-1 rounded-lg bg-[#1B1D20] hover:bg-[#292B2F] text-[#F5F5F5] border border-[#292B2F] text-xs font-semibold inline-flex items-center gap-1.5 transition">
                       <Upload className="w-3.5 h-3.5" />
                       <span>{isUploading ? 'Uploading...' : 'Upload USDZ (<10MB)'}</span>
                       <input
@@ -862,15 +862,15 @@ export default function AdminArPage() {
                     value={iosModelUrl}
                     onChange={(e) => setIosModelUrl(e.target.value)}
                     placeholder="/models/dish.usdz or https://..."
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm focus:outline-none focus:border-amber-500 font-mono"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#1B1D20] border border-[#292B2F] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#E6A52E] font-mono"
                   />
-                  <p className="text-[11px] text-slate-500 mt-1">
+                  <p className="text-[11px] text-[#A1A1AA] mt-1">
                     Required for native AR Quick Look on Safari iOS devices without WebXR.
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase text-slate-300 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase text-[#A1A1AA] mb-1.5">
                     Preview Thumbnail URL (Optional)
                   </label>
                   <input
@@ -878,22 +878,22 @@ export default function AdminArPage() {
                     value={previewImage}
                     onChange={(e) => setPreviewImage(e.target.value)}
                     placeholder="/images/dish-preview.jpg or https://..."
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm focus:outline-none focus:border-amber-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#1B1D20] border border-[#292B2F] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#E6A52E]"
                   />
                 </div>
 
                 {/* ── Real-World Physical Dimensions ── */}
-                <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-3">
+                <div className="rounded-xl border border-[#E6A52E]/30 bg-[#E6A52E]/5 p-4 space-y-3">
                   <div className="flex items-center gap-2 mb-1">
-                    <Info className="w-4 h-4 text-amber-400" />
-                    <span className="text-xs font-semibold uppercase text-amber-400 tracking-wider">Real-World Dish Dimensions</span>
+                    <Info className="w-4 h-4 text-[#E6A52E]" />
+                    <span className="text-xs font-semibold uppercase text-[#E6A52E] tracking-wider">Real-World Dish Dimensions</span>
                   </div>
-                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                  <p className="text-[11px] text-[#A1A1AA] leading-relaxed">
                     Enter the actual physical size of the dish or container. These values are shown to customers during 3D/AR viewing so they understand the real-world plate/bowl footprint.
                   </p>
                   <div className="grid grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Width (cm)</label>
+                      <label className="block text-[10px] font-semibold uppercase text-[#A1A1AA] mb-1">Width (cm)</label>
                       <input
                         type="number"
                         step="0.5"
@@ -901,11 +901,11 @@ export default function AdminArPage() {
                         value={widthCm}
                         onChange={(e) => setWidthCm(e.target.value)}
                         placeholder="e.g. 28"
-                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm focus:outline-none focus:border-amber-500 font-mono"
+                        className="w-full px-3 py-2 rounded-xl bg-[#1B1D20] border border-[#292B2F] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#E6A52E] font-mono"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Height (cm)</label>
+                      <label className="block text-[10px] font-semibold uppercase text-[#A1A1AA] mb-1">Height (cm)</label>
                       <input
                         type="number"
                         step="0.5"
@@ -913,11 +913,11 @@ export default function AdminArPage() {
                         value={heightCm}
                         onChange={(e) => setHeightCm(e.target.value)}
                         placeholder="e.g. 8"
-                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm focus:outline-none focus:border-amber-500 font-mono"
+                        className="w-full px-3 py-2 rounded-xl bg-[#1B1D20] border border-[#292B2F] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#E6A52E] font-mono"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Depth (cm)</label>
+                      <label className="block text-[10px] font-semibold uppercase text-[#A1A1AA] mb-1">Depth (cm)</label>
                       <input
                         type="number"
                         step="0.5"
@@ -925,25 +925,25 @@ export default function AdminArPage() {
                         value={depthCm}
                         onChange={(e) => setDepthCm(e.target.value)}
                         placeholder="e.g. 28"
-                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm focus:outline-none focus:border-amber-500 font-mono"
+                        className="w-full px-3 py-2 rounded-xl bg-[#1B1D20] border border-[#292B2F] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#E6A52E] font-mono"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Portion Label (Optional)</label>
+                    <label className="block text-[10px] font-semibold uppercase text-[#A1A1AA] mb-1">Portion Label (Optional)</label>
                     <input
                       type="text"
                       value={portionLabel}
                       onChange={(e) => setPortionLabel(e.target.value)}
                       placeholder="e.g. 1 Karahi · Serves 2–3 · Half Portion"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm focus:outline-none focus:border-amber-500"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#1B1D20] border border-[#292B2F] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#E6A52E]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-slate-300 mb-1.5">
+                    <label className="block text-xs font-semibold uppercase text-[#A1A1AA] mb-1.5">
                       Model Scale Factor
                     </label>
                     <input
@@ -953,28 +953,28 @@ export default function AdminArPage() {
                       max="10.0"
                       value={scale}
                       onChange={(e) => setScale(parseFloat(e.target.value) || 1.0)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm focus:outline-none focus:border-amber-500 font-mono"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#1B1D20] border border-[#292B2F] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#E6A52E] font-mono"
                     />
                   </div>
                   <div className="flex items-center pt-5">
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-[#A1A1AA]">
                       Default is 1.0. Adjust for real-world table sizing.
                     </span>
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-slate-800 flex items-center justify-end gap-3">
+                <div className="pt-4 border-t border-[#292B2F] flex items-center justify-end gap-3">
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 text-sm transition"
+                    className="px-4 py-2 rounded-xl bg-[#1B1D20] text-[#A1A1AA] hover:text-[#F5F5F5] hover:bg-[#292B2F] text-sm transition"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-sm transition disabled:opacity-50"
+                    className="px-5 py-2 rounded-xl bg-[#E6A52E] hover:bg-[#F3BA49] text-[#08090B] font-bold text-sm transition disabled:opacity-50"
                   >
                     {isSubmitting ? 'Saving...' : editingAsset ? 'Save Changes' : 'Create Asset'}
                   </button>
@@ -986,22 +986,22 @@ export default function AdminArPage() {
 
         {/* INTERACTIVE 3D PREVIEW MODAL */}
         {previewModalOpen && previewAsset && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col">
-              <div className="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-900">
-                <div className="flex items-center gap-2 text-white font-semibold">
-                  <Box className="w-5 h-5 text-amber-400" />
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col">
+              <div className="p-4 border-b border-[#292B2F] flex items-center justify-between bg-[#151719]">
+                <div className="flex items-center gap-2 text-[#F5F5F5] font-semibold">
+                  <Box className="w-5 h-5 text-[#E6A52E]" />
                   <span>3D Model Preview: {previewAsset.name}</span>
                 </div>
                 <button
                   onClick={() => setPreviewModalOpen(false)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                  className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-[#F5F5F5] hover:bg-[#1B1D20] transition"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="p-6 bg-slate-950 flex items-center justify-center min-h-[420px]">
+              <div className="p-6 bg-[#08090B] flex items-center justify-center min-h-[420px]">
                 <Model3DViewer
                   modelUrl={previewAsset.modelUrl || ''}
                   iosModelUrl={previewAsset.iosModelUrl}
@@ -1016,11 +1016,11 @@ export default function AdminArPage() {
                 />
               </div>
 
-              <div className="p-4 border-t border-slate-800 bg-slate-900 flex items-center justify-between text-xs text-slate-400">
+              <div className="p-4 border-t border-[#292B2F] bg-[#151719] flex items-center justify-between text-xs text-[#A1A1AA]">
                 <span>Drag to orbit • Scroll to zoom • WebXR / QuickLook enabled</span>
                 <button
                   onClick={() => setPreviewModalOpen(false)}
-                  className="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200"
+                  className="px-4 py-1.5 rounded-xl bg-[#1B1D20] hover:bg-[#292B2F] text-[#F5F5F5] border border-[#292B2F]"
                 >
                   Close
                 </button>
@@ -1031,26 +1031,26 @@ export default function AdminArPage() {
 
         {/* DELETE CONFIRMATION MODAL */}
         {deleteModalOpen && assetToDelete && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+            <div className="bg-[#151719] border border-[#292B2F] rounded-2xl w-full max-w-md p-6 shadow-2xl">
               <div className="flex items-center gap-3 text-rose-400 mb-4">
                 <AlertCircle className="w-6 h-6" />
-                <h3 className="text-lg font-bold text-white">Delete AR Asset?</h3>
+                <h3 className="text-lg font-bold text-[#F5F5F5]">Delete AR Asset?</h3>
               </div>
-              <p className="text-sm text-slate-400 mb-6">
-                Are you sure you want to delete <strong className="text-white">{assetToDelete.name}</strong>? Guests will no longer be able to visualize this dish in 3D.
+              <p className="text-sm text-[#A1A1AA] mb-6">
+                Are you sure you want to delete <strong className="text-[#F5F5F5]">{assetToDelete.name}</strong>? Guests will no longer be able to visualize this dish in 3D.
               </p>
               <div className="flex items-center justify-end gap-3">
                 <button
                   onClick={() => setDeleteModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 text-sm transition"
+                  className="px-4 py-2 rounded-xl bg-[#1B1D20] text-[#A1A1AA] hover:text-[#F5F5F5] hover:bg-[#292B2F] text-sm transition"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleDeleteAsset}
                   disabled={isDeleting}
-                  className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm transition disabled:opacity-50"
                 >
                   {isDeleting ? 'Deleting...' : 'Delete Asset'}
                 </button>

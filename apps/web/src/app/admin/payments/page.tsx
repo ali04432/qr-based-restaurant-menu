@@ -109,8 +109,8 @@ export default function AdminPaymentsPage() {
     >
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl p-4 shadow-xl backdrop-blur-sm">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-4 shadow-xl backdrop-blur-sm">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
             Total Revenue Collected
           </span>
           <div className="text-xl sm:text-2xl font-black text-white mt-1 font-mono">
@@ -122,39 +122,39 @@ export default function AdminPaymentsPage() {
           </p>
         </div>
 
-        <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl p-4 shadow-xl backdrop-blur-sm">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+        <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-4 shadow-xl backdrop-blur-sm">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#E6A52E]">
             Pending Table Collections
           </span>
-          <div className="text-xl sm:text-2xl font-black text-amber-400 mt-1 font-mono">
+          <div className="text-xl sm:text-2xl font-black text-[#E6A52E] mt-1 font-mono">
             Rs. {summary?.pendingAmount?.toLocaleString() || '0'}
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">Awaiting cashier checkout</p>
+          <p className="text-[11px] text-zinc-400 mt-1">Awaiting cashier checkout</p>
         </div>
 
-        <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl p-4 shadow-xl backdrop-blur-sm">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-4 shadow-xl backdrop-blur-sm">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
             Cash in Register
           </span>
           <div className="text-xl sm:text-2xl font-black text-white mt-1 font-mono">
             Rs. {summary?.cashTotal?.toLocaleString() || '0'}
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">Physical currency collected</p>
+          <p className="text-[11px] text-zinc-500 mt-1">Physical currency collected</p>
         </div>
 
-        <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl p-4 shadow-xl backdrop-blur-sm">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-4 shadow-xl backdrop-blur-sm">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
             Card & Digital Wallets
           </span>
           <div className="text-xl sm:text-2xl font-black text-white mt-1 font-mono">
             Rs. {((summary?.cardTotal || 0) + (summary?.digitalTotal || 0)).toLocaleString()}
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">POS Card + JazzCash + EasyPaisa</p>
+          <p className="text-[11px] text-zinc-500 mt-1">POS Card + JazzCash + EasyPaisa</p>
         </div>
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl p-4 shadow-xl backdrop-blur-sm mb-6 space-y-4">
+      <div className="bg-[#151719] border border-[#292B2F] rounded-xl p-4 shadow-xl backdrop-blur-sm mb-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2 flex-wrap">
             {/* Status Tabs */}
@@ -166,8 +166,8 @@ export default function AdminPaymentsPage() {
                   onClick={() => setSelectedStatus(s)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                     selectedStatus === s
-                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-xs'
-                      : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800/80'
+                      ? 'bg-[#E6A52E] text-black shadow-xs'
+                      : 'bg-[#1B1D20] text-zinc-400 hover:text-white border border-[#292B2F]'
                   }`}
                 >
                   {s}
@@ -179,7 +179,7 @@ export default function AdminPaymentsPage() {
             <select
               value={selectedMethod}
               onChange={(e) => setSelectedMethod(e.target.value)}
-              className="p-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 font-semibold focus:outline-hidden focus:border-amber-500 cursor-pointer"
+              className="p-1.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-zinc-200 font-semibold focus:outline-hidden focus:border-[#E6A52E] cursor-pointer"
             >
               {METHOD_FILTERS.map((m) => (
                 <option key={m} value={m}>
@@ -191,23 +191,23 @@ export default function AdminPaymentsPage() {
 
           {/* Search Box */}
           <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search Order # or Ref..."
-              className="w-full pl-9 pr-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-amber-500"
+              className="w-full pl-9 pr-3 py-1.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-hidden focus:border-[#E6A52E]"
             />
           </div>
         </div>
       </div>
 
       {/* Payments Table */}
-      <div className="bg-slate-900/90 border border-slate-800/80 rounded-xl shadow-xl overflow-hidden backdrop-blur-sm">
+      <div className="bg-[#151719] border border-[#292B2F] rounded-xl shadow-xl overflow-hidden backdrop-blur-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-300 divide-y divide-slate-800/80">
-            <thead className="bg-slate-950/60 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <table className="w-full text-left text-xs text-zinc-300 divide-y divide-[#292B2F]">
+            <thead className="bg-[#0D0F12] text-[11px] font-bold uppercase tracking-wider text-zinc-400">
               <tr>
                 <th className="py-3.5 px-4">Order #</th>
                 <th className="py-3.5 px-4">Table</th>
@@ -219,34 +219,34 @@ export default function AdminPaymentsPage() {
                 <th className="py-3.5 px-4 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-[#292B2F]">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400 text-xs">
+                  <td colSpan={8} className="py-12 text-center text-zinc-400 text-xs">
                     Loading payment records...
                   </td>
                 </tr>
               ) : payments.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-500 text-xs">
+                  <td colSpan={8} className="py-12 text-center text-zinc-500 text-xs">
                     No transactions recorded for this filter.
                   </td>
                 </tr>
               ) : (
                 payments.map((pay) => (
-                  <tr key={pay.id} className="hover:bg-slate-800/40 transition">
+                  <tr key={pay.id} className="hover:bg-[#1B1D20]/50 transition">
                     <td className="py-3.5 px-4 font-mono font-bold text-white">
                       {pay.orderNumber || pay.orderId.slice(0, 8)}
                     </td>
 
                     <td className="py-3.5 px-4">
-                      <span className="px-2 py-0.5 rounded bg-slate-800 text-amber-400 font-bold border border-slate-700">
+                      <span className="px-2 py-0.5 rounded bg-[#1B1D20] text-[#E6A52E] font-bold border border-[#292B2F]">
                         Table {pay.tableNumber || '01'}
                       </span>
                     </td>
 
                     <td className="py-3.5 px-4">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-800 text-slate-300 border border-slate-700">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#1B1D20] text-zinc-300 border border-[#292B2F]">
                         {pay.method}
                       </span>
                     </td>
@@ -261,7 +261,7 @@ export default function AdminPaymentsPage() {
                           pay.status === 'COMPLETED'
                             ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
                             : pay.status === 'PENDING'
-                            ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                            ? 'bg-[#E6A52E]/15 text-[#E6A52E] border-[#E6A52E]/30'
                             : 'bg-rose-500/15 text-rose-400 border-rose-500/30'
                         }`}
                       >
@@ -269,11 +269,11 @@ export default function AdminPaymentsPage() {
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4 font-mono text-slate-400 text-[11px]">
+                    <td className="py-3.5 px-4 font-mono text-zinc-400 text-[11px]">
                       {pay.transactionRef || '—'}
                     </td>
 
-                    <td className="py-3.5 px-4 text-slate-400 font-mono text-[11px]">
+                    <td className="py-3.5 px-4 text-zinc-400 font-mono text-[11px]">
                       {new Date(pay.createdAt).toLocaleTimeString([], {
                         hour: '2-digit',
                         minute: '2-digit',
@@ -289,12 +289,12 @@ export default function AdminPaymentsPage() {
                             setActionStatus('COMPLETED');
                             setTransactionRef('');
                           }}
-                          className="px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-[11px] font-bold transition shadow-xs"
+                          className="px-2.5 py-1 bg-[#E6A52E] hover:bg-[#F3BA49] text-black rounded-lg text-[11px] font-bold transition shadow-xs"
                         >
                           Collect
                         </button>
                       ) : (
-                        <span className="text-[11px] text-slate-500 font-semibold">Settled</span>
+                        <span className="text-[11px] text-zinc-500 font-semibold">Settled</span>
                       )}
                     </td>
                   </tr>
@@ -307,20 +307,20 @@ export default function AdminPaymentsPage() {
 
       {/* Manual Payment Reconciliation Modal */}
       {actionPayment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
-          <div className="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+          <div className="w-full max-w-sm bg-[#151719] border border-[#292B2F] rounded-2xl p-6 shadow-2xl">
             <h3 className="text-base font-bold text-white">Reconcile & Settle Payment</h3>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-zinc-400 mt-1">
               Order: #{actionPayment.orderNumber || actionPayment.orderId.slice(0, 8)} • Amount: Rs. {actionPayment.amount.toLocaleString()}
             </p>
 
             <form onSubmit={handleUpdatePaymentStatus} className="mt-4 space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Payment Status</label>
+                <label className="block font-bold text-zinc-300 mb-1">Payment Status</label>
                 <select
                   value={actionStatus}
                   onChange={(e) => setActionStatus(e.target.value)}
-                  className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-hidden focus:border-amber-500 cursor-pointer"
+                  className="w-full p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white focus:outline-hidden focus:border-[#E6A52E] cursor-pointer"
                 >
                   <option value="COMPLETED">COMPLETED (Received in Full)</option>
                   <option value="FAILED">FAILED (Declined)</option>
@@ -329,7 +329,7 @@ export default function AdminPaymentsPage() {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">
+                <label className="block font-bold text-zinc-300 mb-1">
                   POS Slip / Transaction Reference (Optional)
                 </label>
                 <input
@@ -337,7 +337,7 @@ export default function AdminPaymentsPage() {
                   value={transactionRef}
                   onChange={(e) => setTransactionRef(e.target.value)}
                   placeholder="e.g. TXN-928318 or Cash Slip"
-                  className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-amber-500"
+                  className="w-full p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-hidden focus:border-[#E6A52E]"
                 />
               </div>
 
@@ -345,14 +345,14 @@ export default function AdminPaymentsPage() {
                 <button
                   type="button"
                   onClick={() => setActionPayment(null)}
-                  className="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg font-semibold"
+                  className="px-4 py-2 bg-[#1B1D20] text-zinc-300 rounded-lg font-semibold hover:bg-[#25282D] border border-[#292B2F]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 bg-amber-600 text-white rounded-lg font-bold shadow-md disabled:opacity-50"
+                  className="px-4 py-2 bg-[#E6A52E] hover:bg-[#F3BA49] text-black rounded-lg font-bold shadow-md disabled:opacity-50"
                 >
                   {isSubmitting ? 'Saving...' : 'Confirm Settlement'}
                 </button>
