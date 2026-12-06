@@ -8,6 +8,7 @@ import { UserRole } from '@qr-menu/shared';
 import { emitToRestaurant } from '../../socket/socket.server';
 import { SOCKET_EVENTS } from '../../socket/events';
 import { logStaffAction } from '../../utils/audit';
+import { isFoodCustomizationEnabled } from '../../config/features';
 
 const router = Router();
 
@@ -35,6 +36,7 @@ router.get(
         return next(new AppError('Restaurant ID is required', 400, 'VALIDATION_ERROR'));
       }
 
+      const customizationEnabled = isFoodCustomizationEnabled();
       const activeOrders = await prisma.order.findMany({
         where: {
           restaurantId,
@@ -43,7 +45,7 @@ router.get(
           },
         },
         include: {
-          items: true,
+          items: customizationEnabled ? { include: { modifiers: true } } : true,
           table: { select: { tableNumber: true } },
         },
         orderBy: { createdAt: 'asc' },
@@ -57,12 +59,14 @@ router.get(
         tableNumber: o.table?.tableNumber || o.tableId.replace(/^t-/, '') || '01',
         status: o.status,
         customerNote: o.customerNote,
-        items: o.items.map((i) => ({
+        items: o.items.map((i: any) => ({
+          id: i.id,
           menuItemId: i.menuItemId,
           name: i.name,
           quantity: i.quantity,
           price: i.unitPrice,
           specialInstructions: i.specialInstructions,
+          ...(i.modifiers && { modifiers: i.modifiers }),
         })),
         createdAt: o.createdAt.toISOString(),
         updatedAt: o.updatedAt.toISOString(),
@@ -111,11 +115,12 @@ router.patch(
         return next(new AppError('Unauthorized', 403, 'FORBIDDEN'));
       }
 
+      const customizationEnabled = isFoodCustomizationEnabled();
       const updated = await prisma.order.update({
         where: { id },
         data: { status: status as any },
         include: {
-          items: true,
+          items: customizationEnabled ? { include: { modifiers: true } } : true,
           table: { select: { tableNumber: true } },
         },
       });

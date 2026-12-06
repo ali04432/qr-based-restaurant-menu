@@ -8,7 +8,14 @@ import { UserRole } from '@qr-menu/shared';
 import { emitToRestaurant } from '../socket/socket.server';
 import { SOCKET_EVENTS } from '../socket/events';
 import { logStaffAction } from '../utils/audit';
+import { randomUUID } from 'crypto';
 import { isFoodCustomizationEnabled } from '../config/features';
+import {
+  assertModifiersAllowedByFlag,
+  buildOrderItemModifierCreateRows,
+  fetchLinkedModifierGroupsMap,
+  validateAndPriceOrderItems,
+} from '../services/modifier/modifier-validation.service';
 import {
   walkInOrderSchema,
   addItemsToOrderSchema,
@@ -109,6 +116,7 @@ router.get('/tables', async (req: AuthenticatedRequest, res: Response, next: Nex
   try {
     const restaurantId = getRestaurantId(req);
 
+    const customizationEnabled = isFoodCustomizationEnabled();
     const [tables, activeOrders] = await Promise.all([
       prisma.table.findMany({
         where: { restaurantId, isActive: true },
@@ -119,7 +127,9 @@ router.get('/tables', async (req: AuthenticatedRequest, res: Response, next: Nex
           restaurantId,
           status: { in: ['PENDING', 'RECEIVED', 'PREPARING', 'COOKING', 'IN_KITCHEN', 'READY', 'SERVED'] },
         },
-        include: { items: true },
+        include: {
+          items: customizationEnabled ? { include: { modifiers: true } } : true,
+        },
         orderBy: { createdAt: 'desc' },
       }),
     ]);
@@ -159,13 +169,14 @@ router.get('/tables', async (req: AuthenticatedRequest, res: Response, next: Nex
           total: o.total,
           itemsCount: o.items.reduce((s, i) => s + i.quantity, 0),
           createdAt: o.createdAt.toISOString(),
-          items: o.items.map((i) => ({
+            items: o.items.map((i: any) => ({
             id: i.id,
             name: i.name,
             quantity: i.quantity,
             unitPrice: i.unitPrice,
             subtotal: i.subtotal,
             specialInstructions: i.specialInstructions,
+            ...(i.modifiers && { modifiers: i.modifiers }),
           })),
         })),
       };
@@ -409,186 +420,89 @@ router.post('/orders/walk-in', async (req: AuthenticatedRequest, res: Response, 
     const customizationEnabled = isFoodCustomizationEnabled();
 
     // Feature-flag guard: reject modifier payloads when feature is disabled
-    if (!customizationEnabled) {
-      for (const item of items) {
-        if ((item as any).modifiers && (item as any).modifiers.length > 0) {
-          return next(new AppError(
-            'Food customization is currently disabled. Please remove modifier selections and retry.',
-            400,
-            'FEATURE_DISABLED'
-          ));
-        }
-      }
-    }
+    assertModifiersAllowedByFlag(items, customizationEnabled);
 
     const table = await prisma.table.findFirst({ where: { id: tableId, restaurantId } });
     if (!table) return next(new AppError('Table not found', 404, 'NOT_FOUND'));
 
-    const menuItemIds = items.map((i) => i.menuItemId);
-    const dbMenuItems = await prisma.menuItem.findMany({
-      where: { id: { in: menuItemIds }, restaurantId },
-    });
-
-    const itemMap = new Map(dbMenuItems.map((m) => [m.id, m]));
-
-    // Fetch modifier groups when customization is enabled
-    type LinkedGroup = {
-      modifierGroupId: string;
-      minSelectOverride: number | null;
-      maxSelectOverride: number | null;
-      isRequiredOverride: boolean | null;
-      sortOrder: number;
-      modifierGroup: {
-        id: string; name: string; groupType: string; selectionType: string;
-        isRequired: boolean; minSelect: number; maxSelect: number;
-        restaurantId: string; isActive: boolean;
-        options: Array<{
-          id: string; name: string; priceAdjustment: number;
-          isIncluded: boolean; isRemovable: boolean; isAvailable: boolean; maxQuantity: number;
-        }>;
-      };
-    };
-    const linkedGroupsMap = new Map<string, LinkedGroup[]>();
-    if (customizationEnabled) {
-      const linkedGroups = await (prisma as any).menuItemModifierGroup.findMany({
-        where: { menuItemId: { in: menuItemIds } },
-        include: {
-          modifierGroup: { include: { options: { where: { isAvailable: true } } } },
-        },
-      });
-      for (const link of linkedGroups) {
-        const arr = linkedGroupsMap.get(link.menuItemId) || [];
-        arr.push(link as LinkedGroup);
-        linkedGroupsMap.set(link.menuItemId, arr);
-      }
+    if (req.user?.role !== UserRole.SUPER_ADMIN && req.user?.branchId && table.branchId && table.branchId !== req.user.branchId) {
+      return next(new AppError('You do not have access to this branch table', 403, 'FORBIDDEN'));
     }
 
-    for (const reqItem of items) {
-      const dbItem = itemMap.get(reqItem.menuItemId);
-      if (!dbItem) {
-        return next(new AppError(`Menu item ${reqItem.menuItemId} not found`, 404, 'NOT_FOUND'));
-      }
-      if (!dbItem.isAvailable) {
-        return next(new AppError(`"${dbItem.name}" is currently unavailable`, 400, 'ITEM_UNAVAILABLE'));
-      }
-      if (dbItem.stockCount !== null && dbItem.stockCount < reqItem.quantity) {
-        return next(
-          new AppError(`Insufficient stock for "${dbItem.name}". Only ${dbItem.stockCount} left`, 400, 'INSUFFICIENT_STOCK')
-        );
-      }
-    }
-
-    // Calculate totals using integer paisa arithmetic to avoid float errors
-    let subtotalPaisa = 0;
-    const orderItemsData: any[] = [];
-    const modifierSnapshotsByItem: Array<{ itemIndex: number; mods: any[] }> = [];
-
-    for (let idx = 0; idx < items.length; idx++) {
-      const reqItem = items[idx];
-      const dbItem = itemMap.get(reqItem.menuItemId)!;
-      const basePaisa = Math.round(dbItem.price * 100);
-      let extraPaisa = 0;
-      const modSnaps: any[] = [];
-
-      if (customizationEnabled && (reqItem as any).modifiers && (reqItem as any).modifiers.length > 0) {
-        const linkedGroups = linkedGroupsMap.get(reqItem.menuItemId) || [];
-        const optionLookup = new Map<string, { option: LinkedGroup['modifierGroup']['options'][0]; group: LinkedGroup }>();
-        for (const link of linkedGroups) {
-          if (!link.modifierGroup.isActive) continue;
-          for (const opt of link.modifierGroup.options) {
-            optionLookup.set(opt.id, { option: opt, group: link });
-          }
-        }
-
-        for (const sel of (reqItem as any).modifiers as Array<{ optionId: string; action: string; quantity: number }>) {
-          const found = optionLookup.get(sel.optionId);
-          if (!found) {
-            return next(new AppError(
-              `Modifier option "${sel.optionId}" is not valid for "${dbItem.name}".`,
-              400, 'INVALID_MODIFIER'
-            ));
-          }
-          const { option, group } = found;
-
-          // REMOVE action on non-removable or non-included ingredients
-          if (sel.action === 'REMOVE') {
-            if (!option.isIncluded || !option.isRemovable) {
-              return next(new AppError(
-                `Option "${option.name}" cannot be removed from "${dbItem.name}".`,
-                400, 'INVALID_MODIFIER'
-              ));
-            }
-            // No price adjustment for removals
-            modSnaps.push({
-              modifierOptionId: option.id,
-              modifierGroupId: group.modifierGroupId,
-              optionName: option.name,
-              groupName: group.modifierGroup.name,
-              groupType: group.modifierGroup.groupType,
-              action: 'REMOVE',
-              priceAdjustment: 0,
-              quantity: 1,
-            });
-          } else {
-            // ADD / SELECT — use authoritative DB price only
-            const optPaisa = Math.round(option.priceAdjustment * 100);
-            const qty = Math.min(sel.quantity ?? 1, option.maxQuantity || 1);
-            extraPaisa += optPaisa * qty;
-            modSnaps.push({
-              modifierOptionId: option.id,
-              modifierGroupId: group.modifierGroupId,
-              optionName: option.name,
-              groupName: group.modifierGroup.name,
-              groupType: group.modifierGroup.groupType,
-              action: sel.action,
-              priceAdjustment: option.priceAdjustment,
-              quantity: qty,
-            });
-          }
-        }
-      }
-
-      const itemTotalPaisa = (basePaisa + extraPaisa) * reqItem.quantity;
-      subtotalPaisa += itemTotalPaisa;
-
-      // Build special instructions string from modifiers
-      const removeStr = modSnaps.filter(m => m.action === 'REMOVE').map(m => `❌ NO ${m.optionName}`).join(', ');
-      const addStr = modSnaps.filter(m => m.action !== 'REMOVE').map(m =>
-        m.priceAdjustment > 0 ? `➕ ${m.optionName} (+Rs.${m.priceAdjustment.toFixed(0)})` : `➕ ${m.optionName}`
-      ).join(', ');
-      const modStr = [removeStr, addStr].filter(Boolean).join(' | ');
-      const baseInstructions = (reqItem as any).specialInstructions ?? null;
-      const specialInstructions = [modStr, baseInstructions].filter(Boolean).join(' | ') || null;
-
-      orderItemsData.push({
-        menuItemId: dbItem.id,
-        name: dbItem.name,
-        quantity: reqItem.quantity,
-        unitPrice: (basePaisa + extraPaisa) / 100,
-        costPriceAtOrder: dbItem.costPrice ?? 0,
-        subtotal: itemTotalPaisa / 100,
-        specialInstructions,
-      });
-
-      if (modSnaps.length > 0) {
-        modifierSnapshotsByItem.push({ itemIndex: idx, mods: modSnaps });
-      }
-    }
-
-    const TAX_RATE = 0.08;
-    const SERVICE_CHARGE = 5.0;
-    const subtotal = subtotalPaisa / 100;
-    const taxPaisa = Math.round(subtotalPaisa * TAX_RATE);
-    const tax = taxPaisa / 100;
-    const total = parseFloat(((subtotalPaisa + taxPaisa) / 100 + SERVICE_CHARGE).toFixed(2));
-
+    const uniqueMenuItemIds = Array.from(new Set(items.map((i) => i.menuItemId)));
     const orderNumber = `ORD-${Math.floor(1000 + Math.random() * 9000)}`;
 
     const newOrder = await prisma.$transaction(async (tx) => {
+      const dbMenuItems = await tx.menuItem.findMany({
+        where: { id: { in: uniqueMenuItemIds }, restaurantId },
+        include: { inventory: true },
+      });
+      const itemMap = new Map(dbMenuItems.map((m) => [m.id, m]));
+
+      const requestedQtyByItem = new Map<string, number>();
+      for (const reqItem of items) {
+        const dbItem = itemMap.get(reqItem.menuItemId);
+        if (!dbItem) {
+          throw new AppError(`Menu item ${reqItem.menuItemId} not found`, 404, 'NOT_FOUND');
+        }
+        if (!dbItem.isAvailable) {
+          throw new AppError(`"${dbItem.name}" is currently unavailable`, 400, 'ITEM_UNAVAILABLE');
+        }
+        requestedQtyByItem.set(
+          reqItem.menuItemId,
+          (requestedQtyByItem.get(reqItem.menuItemId) ?? 0) + reqItem.quantity
+        );
+      }
+
+      for (const [menuItemId, totalQty] of requestedQtyByItem.entries()) {
+        const dbItem = itemMap.get(menuItemId)!;
+        const inventoryRecord = Array.isArray(dbItem.inventory) && dbItem.inventory.length > 0
+          ? dbItem.inventory[0]
+          : null;
+        const currentStock = dbItem.stockCount ?? inventoryRecord?.stockCount ?? null;
+        if (currentStock !== null && currentStock < totalQty) {
+          throw new AppError(`Insufficient stock for "${dbItem.name}". Only ${currentStock} left`, 400, 'INSUFFICIENT_STOCK');
+        }
+      }
+
+      const linkedGroupsMap = customizationEnabled
+        ? await fetchLinkedModifierGroupsMap(tx, uniqueMenuItemIds, restaurantId)
+        : new Map();
+
+      const {
+        items: preparedItems,
+        subtotalPaisas,
+        subtotal,
+      } = validateAndPriceOrderItems({
+        items,
+        dbItemMap: itemMap,
+        linkedGroupsMap,
+        restaurantId,
+        customizationEnabled,
+      });
+
+      const TAX_RATE = 0.08;
+      const SERVICE_CHARGE = 5.0;
+      const taxPaisa = Math.round(subtotalPaisas * TAX_RATE);
+      const tax = taxPaisa / 100;
+      const total = parseFloat(((subtotalPaisas + taxPaisa) / 100 + SERVICE_CHARGE).toFixed(2));
+
+      const prismaItemsData = preparedItems.map((pi) => ({
+        id: pi.id,
+        menuItemId: pi.menuItemId,
+        name: pi.name,
+        quantity: pi.quantity,
+        unitPrice: pi.unitPrice,
+        costPriceAtOrder: pi.costPriceAtOrder,
+        subtotal: pi.subtotal,
+        specialInstructions: pi.specialInstructions,
+      }));
+
       // Create order with items
       const order = await tx.order.create({
         data: {
           restaurantId,
+          branchId: table.branchId || req.user?.branchId || null,
           tableId,
           orderNumber,
           status: 'RECEIVED',
@@ -598,39 +512,52 @@ router.post('/orders/walk-in', async (req: AuthenticatedRequest, res: Response, 
           total,
           customerNote: notes ? `${customerName ? `[${customerName}] ` : ''}${notes}` : customerName || null,
           items: {
-            create: orderItemsData,
+            create: prismaItemsData,
           },
         },
         include: { items: true, table: true },
       });
 
-      // Create OrderItemModifier snapshots when customization is enabled
-      if (customizationEnabled && modifierSnapshotsByItem.length > 0) {
-        for (const { itemIndex, mods } of modifierSnapshotsByItem) {
-          const createdItem = order.items[itemIndex];
-          if (!createdItem) continue;
-          await (tx as any).orderItemModifier.createMany({
-            data: mods.map(m => ({
-              orderItemId: createdItem.id,
-              modifierOptionId: m.modifierOptionId,
-              modifierGroupId: m.modifierGroupId,
-              optionName: m.optionName,
-              groupName: m.groupName,
-              groupType: m.groupType,
-              action: m.action,
-              priceAdjustment: m.priceAdjustment,
-              quantity: m.quantity,
-            })),
-          });
+      // Create OrderItemModifier snapshots using strict Prisma typing (no invalid fields)
+      if (customizationEnabled) {
+        const snapshotRows = buildOrderItemModifierCreateRows(preparedItems);
+        if (snapshotRows.length > 0) {
+          await tx.orderItemModifier.createMany({ data: snapshotRows });
         }
       }
 
-      // Decrement inventory
-      for (const item of items) {
-        await tx.menuItem.update({
-          where: { id: item.menuItemId },
-          data: { stockCount: { decrement: item.quantity } },
-        });
+      await tx.orderEvent.create({
+        data: {
+          id: randomUUID(),
+          restaurantId,
+          orderId: order.id,
+          userId: req.user?.id || null,
+          statusFrom: null,
+          statusTo: 'RECEIVED',
+          eventType: 'ORDER_CREATED',
+          metadata: JSON.stringify({ platform: 'WAITER_WALK_IN', actorRole: req.user?.role || 'WAITER' }),
+        },
+      });
+
+      // Decrement finite inventory atomically
+      for (const [menuItemId, totalQty] of requestedQtyByItem.entries()) {
+        const dbItem = itemMap.get(menuItemId)!;
+        const hasFiniteStock =
+          dbItem.stockCount !== null ||
+          (Array.isArray(dbItem.inventory) && dbItem.inventory.length > 0 && dbItem.inventory[0]?.stockCount !== null);
+
+        if (hasFiniteStock) {
+          if (dbItem.stockCount !== null) {
+            await tx.menuItem.update({
+              where: { id: dbItem.id },
+              data: { stockCount: { decrement: totalQty } },
+            });
+          }
+          await tx.inventory.updateMany({
+            where: { menuItemId: dbItem.id },
+            data: { stockCount: { decrement: totalQty } },
+          });
+        }
       }
 
       // Mark table occupied
@@ -638,6 +565,13 @@ router.post('/orders/walk-in', async (req: AuthenticatedRequest, res: Response, 
         where: { id: tableId },
         data: { status: 'OCCUPIED' },
       });
+
+      if (customizationEnabled) {
+        return tx.order.findUniqueOrThrow({
+          where: { id: order.id },
+          include: { items: { include: { modifiers: true } }, table: true },
+        });
+      }
 
       return order;
     });
@@ -676,17 +610,7 @@ router.post('/orders/:id/add-items', async (req: AuthenticatedRequest, res: Resp
     const customizationEnabled = isFoodCustomizationEnabled();
 
     // Feature-flag guard: reject modifier payloads when feature is disabled
-    if (!customizationEnabled) {
-      for (const item of items) {
-        if ((item as any).modifiers && (item as any).modifiers.length > 0) {
-          return next(new AppError(
-            'Food customization is currently disabled. Please remove modifier selections and retry.',
-            400,
-            'FEATURE_DISABLED'
-          ));
-        }
-      }
-    }
+    assertModifiersAllowedByFlag(items, customizationEnabled);
 
     const order = await prisma.order.findFirst({
       where: { id, restaurantId },
@@ -695,165 +619,131 @@ router.post('/orders/:id/add-items', async (req: AuthenticatedRequest, res: Resp
 
     if (!order) return next(new AppError('Order not found', 404, 'NOT_FOUND'));
 
-    const menuItemIds = items.map((i) => i.menuItemId);
-    const dbMenuItems = await prisma.menuItem.findMany({
-      where: { id: { in: menuItemIds }, restaurantId },
-    });
-
-    const itemMap = new Map(dbMenuItems.map((m) => [m.id, m]));
-
-    // Fetch modifier groups when customization is enabled
-    type LinkedGroup2 = {
-      modifierGroupId: string;
-      minSelectOverride: number | null; maxSelectOverride: number | null;
-      isRequiredOverride: boolean | null; sortOrder: number;
-      modifierGroup: {
-        id: string; name: string; groupType: string; selectionType: string;
-        isRequired: boolean; minSelect: number; maxSelect: number;
-        restaurantId: string; isActive: boolean;
-        options: Array<{
-          id: string; name: string; priceAdjustment: number;
-          isIncluded: boolean; isRemovable: boolean; isAvailable: boolean; maxQuantity: number;
-        }>;
-      };
-    };
-    const linkedGroupsMap2 = new Map<string, LinkedGroup2[]>();
-    if (customizationEnabled) {
-      const linkedGroups = await (prisma as any).menuItemModifierGroup.findMany({
-        where: { menuItemId: { in: menuItemIds } },
-        include: {
-          modifierGroup: { include: { options: { where: { isAvailable: true } } } },
-        },
-      });
-      for (const link of linkedGroups) {
-        const arr = linkedGroupsMap2.get(link.menuItemId) || [];
-        arr.push(link as LinkedGroup2);
-        linkedGroupsMap2.set(link.menuItemId, arr);
-      }
+    if (req.user?.role !== UserRole.SUPER_ADMIN && req.user?.branchId && order.branchId && order.branchId !== req.user.branchId) {
+      return next(new AppError('You do not have access to this branch order', 403, 'FORBIDDEN'));
     }
 
-    // Build items with paisa arithmetic and modifier adjustments
-    let addedSubtotalPaisa = 0;
-    const itemsToCreate: any[] = [];
-    const modifierSnapshotsByItem: Array<{ itemIdx: number; mods: any[] }> = [];
-
-    for (let idx = 0; idx < items.length; idx++) {
-      const reqItem = items[idx];
-      const dbItem = itemMap.get(reqItem.menuItemId);
-      if (!dbItem) {
-        return next(new AppError(`Menu item ${reqItem.menuItemId} not found`, 404, 'NOT_FOUND'));
-      }
-      const basePaisa = Math.round(dbItem.price * 100);
-      let extraPaisa = 0;
-      const modSnaps: any[] = [];
-
-      if (customizationEnabled && (reqItem as any).modifiers && (reqItem as any).modifiers.length > 0) {
-        const linkedGroups = linkedGroupsMap2.get(reqItem.menuItemId) || [];
-        const optionLookup = new Map<string, { option: LinkedGroup2['modifierGroup']['options'][0]; group: LinkedGroup2 }>();
-        for (const link of linkedGroups) {
-          if (!link.modifierGroup.isActive) continue;
-          for (const opt of link.modifierGroup.options) {
-            optionLookup.set(opt.id, { option: opt, group: link });
-          }
-        }
-
-        for (const sel of (reqItem as any).modifiers as Array<{ optionId: string; action: string; quantity: number }>) {
-          const found = optionLookup.get(sel.optionId);
-          if (!found) {
-            return next(new AppError(
-              `Modifier option "${sel.optionId}" is not valid for "${dbItem.name}".`,
-              400, 'INVALID_MODIFIER'
-            ));
-          }
-          const { option, group } = found;
-          if (sel.action === 'REMOVE') {
-            if (!option.isIncluded || !option.isRemovable) {
-              return next(new AppError(`Option "${option.name}" cannot be removed from "${dbItem.name}".`, 400, 'INVALID_MODIFIER'));
-            }
-            modSnaps.push({
-              modifierOptionId: option.id, modifierGroupId: group.modifierGroupId,
-              optionName: option.name, groupName: group.modifierGroup.name,
-              groupType: group.modifierGroup.groupType, action: 'REMOVE',
-              priceAdjustment: 0, quantity: 1,
-            });
-          } else {
-            const optPaisa = Math.round(option.priceAdjustment * 100);
-            const qty = Math.min(sel.quantity ?? 1, option.maxQuantity || 1);
-            extraPaisa += optPaisa * qty;
-            modSnaps.push({
-              modifierOptionId: option.id, modifierGroupId: group.modifierGroupId,
-              optionName: option.name, groupName: group.modifierGroup.name,
-              groupType: group.modifierGroup.groupType, action: sel.action,
-              priceAdjustment: option.priceAdjustment, quantity: qty,
-            });
-          }
-        }
-      }
-
-      const itemTotalPaisa = (basePaisa + extraPaisa) * reqItem.quantity;
-      addedSubtotalPaisa += itemTotalPaisa;
-
-      const removeStr = modSnaps.filter(m => m.action === 'REMOVE').map(m => `❌ NO ${m.optionName}`).join(', ');
-      const addStr = modSnaps.filter(m => m.action !== 'REMOVE').map(m =>
-        m.priceAdjustment > 0 ? `➕ ${m.optionName} (+Rs.${m.priceAdjustment.toFixed(0)})` : `➕ ${m.optionName}`
-      ).join(', ');
-      const modStr = [removeStr, addStr].filter(Boolean).join(' | ');
-      const baseInstructions = (reqItem as any).specialInstructions ?? null;
-      const specialInstructions = [modStr, baseInstructions].filter(Boolean).join(' | ') || null;
-
-      itemsToCreate.push({
-        orderId: id,
-        menuItemId: dbItem.id,
-        name: dbItem.name,
-        quantity: reqItem.quantity,
-        unitPrice: (basePaisa + extraPaisa) / 100,
-        costPriceAtOrder: dbItem.costPrice ?? 0,
-        subtotal: itemTotalPaisa / 100,
-        specialInstructions,
-      });
-
-      if (modSnaps.length > 0) {
-        modifierSnapshotsByItem.push({ itemIdx: idx, mods: modSnaps });
-      }
+    if (['COMPLETED', 'CANCELLED'].includes(order.status)) {
+      return next(
+        new AppError(
+          `Cannot add items to an order with status "${order.status}".`,
+          400,
+          'INVALID_ORDER_STATUS'
+        )
+      );
     }
 
-    const addedSubtotal = addedSubtotalPaisa / 100;
+    const uniqueMenuItemIds = Array.from(new Set(items.map((i) => i.menuItemId)));
 
     const updatedOrder = await prisma.$transaction(async (tx) => {
-      const createdItems = await (tx as any).orderItem.createManyAndReturn({ data: itemsToCreate });
+      const dbMenuItems = await tx.menuItem.findMany({
+        where: { id: { in: uniqueMenuItemIds }, restaurantId },
+        include: { inventory: true },
+      });
+      const itemMap = new Map(dbMenuItems.map((m) => [m.id, m]));
 
-      // Create OrderItemModifier snapshots
-      if (customizationEnabled && modifierSnapshotsByItem.length > 0) {
-        for (const { itemIdx, mods } of modifierSnapshotsByItem) {
-          const createdItem = createdItems[itemIdx];
-          if (!createdItem) continue;
-          await (tx as any).orderItemModifier.createMany({
-            data: mods.map(m => ({
-              orderItemId: createdItem.id,
-              modifierOptionId: m.modifierOptionId,
-              modifierGroupId: m.modifierGroupId,
-              optionName: m.optionName,
-              groupName: m.groupName,
-              groupType: m.groupType,
-              action: m.action,
-              priceAdjustment: m.priceAdjustment,
-              quantity: m.quantity,
-            })),
-          });
+      const requestedQtyByItem = new Map<string, number>();
+      for (const reqItem of items) {
+        const dbItem = itemMap.get(reqItem.menuItemId);
+        if (!dbItem) {
+          throw new AppError(`Menu item ${reqItem.menuItemId} not found`, 404, 'NOT_FOUND');
+        }
+        if (!dbItem.isAvailable) {
+          throw new AppError(`"${dbItem.name}" is currently unavailable`, 400, 'ITEM_UNAVAILABLE');
+        }
+        requestedQtyByItem.set(
+          reqItem.menuItemId,
+          (requestedQtyByItem.get(reqItem.menuItemId) ?? 0) + reqItem.quantity
+        );
+      }
+
+      for (const [menuItemId, totalQty] of requestedQtyByItem.entries()) {
+        const dbItem = itemMap.get(menuItemId)!;
+        const inventoryRecord = Array.isArray(dbItem.inventory) && dbItem.inventory.length > 0
+          ? dbItem.inventory[0]
+          : null;
+        const currentStock = dbItem.stockCount ?? inventoryRecord?.stockCount ?? null;
+        if (currentStock !== null && currentStock < totalQty) {
+          throw new AppError(`Insufficient stock for "${dbItem.name}". Only ${currentStock} left`, 400, 'INSUFFICIENT_STOCK');
+        }
+      }
+
+      const linkedGroupsMap = customizationEnabled
+        ? await fetchLinkedModifierGroupsMap(tx, uniqueMenuItemIds, restaurantId)
+        : new Map();
+
+      const {
+        items: preparedItems,
+        subtotalPaisas: addedSubtotalPaisa,
+      } = validateAndPriceOrderItems({
+        items,
+        dbItemMap: itemMap,
+        linkedGroupsMap,
+        restaurantId,
+        customizationEnabled,
+      });
+
+      const itemsToCreate = preparedItems.map((pi) => ({
+        id: pi.id,
+        orderId: id,
+        menuItemId: pi.menuItemId,
+        name: pi.name,
+        quantity: pi.quantity,
+        unitPrice: pi.unitPrice,
+        costPriceAtOrder: pi.costPriceAtOrder,
+        subtotal: pi.subtotal,
+        specialInstructions: pi.specialInstructions,
+      }));
+
+      await tx.orderItem.createMany({ data: itemsToCreate });
+
+      // Create typed OrderItemModifier snapshots for the newly added items only
+      if (customizationEnabled) {
+        const snapshotRows = buildOrderItemModifierCreateRows(preparedItems);
+        if (snapshotRows.length > 0) {
+          await tx.orderItemModifier.createMany({ data: snapshotRows });
         }
       }
 
       const newSubtotalPaisa = Math.round(order.subtotal * 100) + addedSubtotalPaisa;
-      const newTaxPaisa = Math.round(newSubtotalPaisa * 0.08);
-      const newTotal = parseFloat(((newSubtotalPaisa + newTaxPaisa) / 100 + order.serviceCharge - order.discount).toFixed(2));
+      const discountPaisa = Math.round(order.discount * 100);
+      const taxablePaisa = Math.max(0, newSubtotalPaisa - discountPaisa);
+      const newTaxPaisa = Math.round(taxablePaisa * 0.08);
+      const newTotal = parseFloat(((taxablePaisa + newTaxPaisa) / 100 + order.serviceCharge).toFixed(2));
 
-      // Decrement stock
-      for (const item of items) {
-        await tx.menuItem.update({
-          where: { id: item.menuItemId },
-          data: { stockCount: { decrement: item.quantity } },
-        });
+      // Decrement finite stock for new items
+      for (const [menuItemId, totalQty] of requestedQtyByItem.entries()) {
+        const dbItem = itemMap.get(menuItemId)!;
+        const hasFiniteStock =
+          dbItem.stockCount !== null ||
+          (Array.isArray(dbItem.inventory) && dbItem.inventory.length > 0 && dbItem.inventory[0]?.stockCount !== null);
+
+        if (hasFiniteStock) {
+          if (dbItem.stockCount !== null) {
+            await tx.menuItem.update({
+              where: { id: dbItem.id },
+              data: { stockCount: { decrement: totalQty } },
+            });
+          }
+          await tx.inventory.updateMany({
+            where: { menuItemId: dbItem.id },
+            data: { stockCount: { decrement: totalQty } },
+          });
+        }
       }
+
+      await tx.orderEvent.create({
+        data: {
+          id: randomUUID(),
+          restaurantId,
+          orderId: id,
+          userId: req.user?.id || null,
+          statusFrom: order.status,
+          statusTo: order.status,
+          eventType: 'ITEMS_ADDED',
+          metadata: JSON.stringify({ addedItemsCount: items.length, actorRole: req.user?.role || 'WAITER' }),
+        },
+      });
 
       return tx.order.update({
         where: { id },
@@ -862,7 +752,10 @@ router.post('/orders/:id/add-items', async (req: AuthenticatedRequest, res: Resp
           tax: newTaxPaisa / 100,
           total: newTotal,
         },
-        include: { items: true, table: true },
+        include: {
+          items: customizationEnabled ? { include: { modifiers: true } } : true,
+          table: true,
+        },
       });
     });
 
@@ -906,10 +799,14 @@ router.get('/orders', async (req: AuthenticatedRequest, res: Response, next: Nex
       }),
     };
 
+    const customizationEnabled = isFoodCustomizationEnabled();
     const [orders, totalCount] = await Promise.all([
       prisma.order.findMany({
         where: whereClause,
-        include: { items: true, table: { select: { tableNumber: true } } },
+        include: {
+          items: customizationEnabled ? { include: { modifiers: true } } : true,
+          table: { select: { tableNumber: true } },
+        },
         orderBy: { createdAt: 'desc' },
         skip,
         take: limitNum,
@@ -947,10 +844,11 @@ router.get('/orders/:id', async (req: AuthenticatedRequest, res: Response, next:
     const restaurantId = getRestaurantId(req);
     const { id } = req.params;
 
+    const customizationEnabled = isFoodCustomizationEnabled();
     const order = await prisma.order.findFirst({
       where: { id, restaurantId },
       include: {
-        items: true,
+        items: customizationEnabled ? { include: { modifiers: true } } : true,
         table: true,
         payments: true,
       },

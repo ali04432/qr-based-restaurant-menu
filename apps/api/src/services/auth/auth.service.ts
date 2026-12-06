@@ -16,12 +16,29 @@ import { CreateUserInput, LoginInput, AuthResponse, SafeUser, UserRole } from '@
  * Password is hashed before storage.
  */
 export async function registerUser(input: CreateUserInput): Promise<SafeUser> {
+  const normalizedEmail = input.email.trim().toLowerCase();
+
   const existing = await prisma.user.findUnique({
-    where: { email: input.email },
+    where: { email: normalizedEmail },
   });
 
   if (existing) {
     throw new AppError('A user with this email already exists', 409, 'CONFLICT');
+  }
+
+  // Enforce single Super Admin uniqueness
+  if (input.role === UserRole.SUPER_ADMIN) {
+    const existingSuperAdmin = await prisma.user.findFirst({
+      where: { role: 'SUPER_ADMIN' },
+      select: { id: true },
+    });
+    if (existingSuperAdmin) {
+      throw new AppError(
+        'Only one authorized Super Admin account is permitted on the platform.',
+        409,
+        'SUPER_ADMIN_EXISTS'
+      );
+    }
   }
 
   const passwordHash = await hashPassword(input.password);
@@ -30,7 +47,7 @@ export async function registerUser(input: CreateUserInput): Promise<SafeUser> {
     data: {
       restaurantId: input.restaurantId ?? null,
       name: input.name,
-      email: input.email,
+      email: normalizedEmail,
       passwordHash,
       role: input.role as import('@prisma/client').UserRole,
     },
@@ -56,9 +73,22 @@ export async function registerUser(input: CreateUserInput): Promise<SafeUser> {
  * Returns an AuthResponse containing the safe user and a signed JWT.
  */
 export async function loginUser(input: LoginInput): Promise<AuthResponse> {
-  const user = await prisma.user.findUnique({
-    where: { email: input.email },
+  const normalizedEmail = input.email.trim().toLowerCase();
+
+  let user = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
   });
+
+  if (!user) {
+    user = await prisma.user.findFirst({
+      where: {
+        email: {
+          equals: input.email.trim(),
+          mode: 'insensitive',
+        },
+      },
+    });
+  }
 
   if (!user) {
     // Use a generic message to avoid user enumeration attacks
@@ -75,18 +105,19 @@ export async function loginUser(input: LoginInput): Promise<AuthResponse> {
   }
 
   // Security: Enforce that selected role matches the verified role in the database.
-  // When SUPER_ADMIN is selected, allow legacy ADMIN and MANAGER accounts for smooth backward compatibility.
+  // Staff roles (CHEF, WAITER, CASHIER, MANAGER) cannot gain access under Super Admin.
+  // Legacy ADMIN accounts are accepted on the SUPER_ADMIN selector for backward compatibility.
   if (input.selectedRole) {
     const isSuperAdminSelection = input.selectedRole === 'SUPER_ADMIN';
-    const isAllowedForSuperAdminCard =
-      (user.role as string) === 'SUPER_ADMIN' ||
-      (user.role as string) === 'ADMIN' ||
-      (user.role as string) === 'MANAGER';
-    const roleMatches = isSuperAdminSelection ? isAllowedForSuperAdminCard : input.selectedRole === user.role;
+    const isAuthorizedAdminAccount =
+      (user.role as string) === 'SUPER_ADMIN' || (user.role as string) === 'ADMIN';
+    const roleMatches = isSuperAdminSelection
+      ? isAuthorizedAdminAccount
+      : input.selectedRole === user.role;
 
     if (!roleMatches) {
       throw new AppError(
-        `Role selection does not match your assigned role. Your account is assigned as ${user.role}.`,
+        'Selected role does not match your account. Please select your assigned role and try again.',
         403,
         'ROLE_MISMATCH'
       );

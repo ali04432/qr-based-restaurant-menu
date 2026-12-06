@@ -440,9 +440,23 @@ export default function CashierDashboardPage() {
                       <span className="text-[12px] font-bold text-[#F5B342] bg-[rgba(245,179,66,0.12)] rounded-[6px] px-[8px] py-[4px]">
                         {item.quantity}x
                       </span>
-                      <span className="flex-1 min-w-0 text-[14px] font-semibold text-[#F8FAFC] truncate">
-                        {item.name}
-                      </span>
+                      <div className="flex-1 min-w-0">
+                        <span className="block text-[14px] font-semibold text-[#F8FAFC] truncate">
+                          {item.name}
+                        </span>
+                        {((item as any).modifiers?.length > 0 || (item as any).specialInstructions) && (
+                          <span className="block text-[11px] text-[#A1A1AA] truncate mt-0.5">
+                            {(item as any).specialInstructions ||
+                              (item as any).modifiers
+                                .map((m: any) =>
+                                  m.actionType === 'REMOVE'
+                                    ? `No ${m.optionName}`
+                                    : `${m.quantity > 1 ? `${m.quantity}x ` : ''}${m.optionName}`
+                                )
+                                .join(', ')}
+                          </span>
+                        )}
+                      </div>
                       <div className="text-right shrink-0 flex flex-col gap-0.5">
                         <span className="text-[14px] font-bold text-[#F8FAFC] font-mono">
                           PKR {item.subtotal.toFixed(2)}

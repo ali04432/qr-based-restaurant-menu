@@ -75,10 +75,10 @@ export function AdminLayout({
                   router.push('/kds');
                   break;
                 case UserRole.WAITER:
-                  router.push('/admin/waiter');
+                  router.push('/waiter');
                   break;
                 case UserRole.CASHIER:
-                  router.push('/admin/payments');
+                  router.push('/cashier');
                   break;
                 case UserRole.SUPER_ADMIN:
                   router.push('/admin/super-admin');

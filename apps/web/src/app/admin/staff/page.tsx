@@ -22,12 +22,18 @@ import { adminService } from '../../../services/admin.service';
 import { useAuthContext } from '../../../context/AuthContext';
 import { StaffUser, PayrollSummary, UserRole } from '@qr-menu/shared';
 
-const ROLES = [
-  UserRole.ADMIN,
-  UserRole.MANAGER,
+const STAFF_ROLES = [
   UserRole.CHEF,
   UserRole.WAITER,
   UserRole.CASHIER,
+];
+
+const EDITABLE_LEGACY_ROLES = [
+  UserRole.CHEF,
+  UserRole.WAITER,
+  UserRole.CASHIER,
+  UserRole.MANAGER,
+  UserRole.ADMIN,
 ];
 
 const ROLE_BADGES: Record<string, { bg: string; text: string; border: string }> = {
@@ -57,6 +63,7 @@ export default function AdminStaffPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<UserRole>(UserRole.WAITER);
+  const [status, setStatus] = useState<'ACTIVE' | 'INACTIVE' | 'SUSPENDED'>('ACTIVE');
   const [salary, setSalary] = useState<number>(45000);
   const [formError, setFormError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -89,8 +96,9 @@ export default function AdminStaffPage() {
     setEditingStaff(null);
     setName('');
     setEmail('');
-    setPassword('password123');
+    setPassword('');
     setRole(UserRole.WAITER);
+    setStatus('ACTIVE');
     setSalary(45000);
     setFormError('');
     setModalOpen(true);
@@ -102,6 +110,7 @@ export default function AdminStaffPage() {
     setEmail(s.email);
     setPassword('');
     setRole(s.role);
+    setStatus(((s as any).status as 'ACTIVE' | 'INACTIVE' | 'SUSPENDED') || 'ACTIVE');
     setSalary(s.salary ?? 45000);
     setFormError('');
     setModalOpen(true);
@@ -120,9 +129,10 @@ export default function AdminStaffPage() {
           {
             name: name.trim(),
             role,
+            status,
             salary: Number(salary),
             ...(password ? { password } : {}),
-          },
+          } as any,
           token
         );
         setStaffList((prev) => prev.map((s) => (s.id === editingStaff.id ? updated : s)));
@@ -285,6 +295,7 @@ export default function AdminStaffPage() {
                   <th className="py-3.5 px-4">Staff Member</th>
                   <th className="py-3.5 px-4">Assigned Role</th>
                   <th className="py-3.5 px-4">Email Address</th>
+                  <th className="py-3.5 px-4">Status</th>
                   <th className="py-3.5 px-4 text-right">Monthly Wage</th>
                   <th className="py-3.5 px-4">Joined Date</th>
                   <th className="py-3.5 px-4 text-right">Actions</th>
@@ -313,6 +324,18 @@ export default function AdminStaffPage() {
 
                       <td className="py-3.5 px-4 font-mono text-zinc-400 text-xs">
                         {s.email}
+                      </td>
+
+                      <td className="py-3.5 px-4">
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
+                            ((s as any).status || 'ACTIVE') === 'ACTIVE'
+                              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                              : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                          }`}
+                        >
+                          {(s as any).status || 'ACTIVE'}
+                        </span>
                       </td>
 
                       <td className="py-3.5 px-4 text-right font-mono font-bold text-emerald-400">
@@ -495,7 +518,10 @@ export default function AdminStaffPage() {
                     onChange={(e) => setRole(e.target.value as UserRole)}
                     className="w-full p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white focus:outline-hidden focus:border-[#E6A52E] cursor-pointer"
                   >
-                    {ROLES.map((r) => (
+                    {(editingStaff && (editingStaff.role === UserRole.ADMIN || editingStaff.role === UserRole.MANAGER)
+                      ? EDITABLE_LEGACY_ROLES
+                      : STAFF_ROLES
+                    ).map((r) => (
                       <option key={r} value={r}>
                         {r}
                       </option>
@@ -515,6 +541,21 @@ export default function AdminStaffPage() {
                   />
                 </div>
               </div>
+
+              {editingStaff && (
+                <div>
+                  <label className="block font-bold text-zinc-300 mb-1">Account Status *</label>
+                  <select
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value as 'ACTIVE' | 'INACTIVE' | 'SUSPENDED')}
+                    className="w-full p-2.5 bg-[#1B1D20] border border-[#292B2F] rounded-lg text-xs text-white focus:outline-hidden focus:border-[#E6A52E] cursor-pointer"
+                  >
+                    <option value="ACTIVE">ACTIVE (Can log in)</option>
+                    <option value="INACTIVE">INACTIVE (Login blocked)</option>
+                    <option value="SUSPENDED">SUSPENDED (Login blocked)</option>
+                  </select>
+                </div>
+              )}
 
               <div className="flex justify-end gap-2.5 pt-4 border-t border-[#292B2F]">
                 <button

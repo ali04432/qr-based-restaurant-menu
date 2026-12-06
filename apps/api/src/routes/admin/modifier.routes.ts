@@ -46,9 +46,11 @@ router.use((_req, _res, next) => {
   next();
 });
 
+// Platform SUPER_ADMIN manages any tenant; restaurant ADMIN is strictly scoped
+// to their own authenticated restaurantId via getRestaurantId().
 const authAdmin = [
   authMiddleware,
-  requireRole(UserRole.SUPER_ADMIN),
+  requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN),
 ];
 
 // Helper to resolve restaurantId from authenticated user

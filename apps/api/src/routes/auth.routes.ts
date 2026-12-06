@@ -1,7 +1,8 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { registerUser, loginUser } from '../services/auth/auth.service';
 import { authMiddleware } from '../middleware/auth.middleware';
-import { loginSchema, createUserSchema } from '@qr-menu/shared';
+import { requireRole } from '../middleware/role.middleware';
+import { loginSchema, createUserSchema, UserRole } from '@qr-menu/shared';
 import { sendSuccess, sendCreated } from '../utils/api-response';
 import { AppError } from '../middleware/error.middleware';
 import { prisma } from '../config/database';
@@ -18,22 +19,31 @@ const router = Router();
 
 /**
  * POST /api/auth/register
- * Register a new staff user account.
- * Body: { restaurantId?, name, email, password, role }
+ * Create a new staff user account (protected: authorized ADMIN / SUPER_ADMIN only).
+ * Public unauthenticated signup and privileged role self-assignment are disabled.
  */
-router.post('/register', async (req: Request, res: Response, next: NextFunction) => {
-  const parsed = createUserSchema.safeParse(req.body);
-  if (!parsed.success) {
-    return next(new AppError(parsed.error.errors[0].message, 400, 'VALIDATION_ERROR'));
-  }
+router.post(
+  '/register',
+  authMiddleware,
+  requireRole(UserRole.SUPER_ADMIN, UserRole.ADMIN),
+  async (req: Request, res: Response, next: NextFunction) => {
+    const parsed = createUserSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return next(new AppError(parsed.error.errors[0].message, 400, 'VALIDATION_ERROR'));
+    }
 
-  try {
-    const user = await registerUser(parsed.data);
-    return sendCreated(res, user, 'User registered successfully');
-  } catch (err) {
-    return next(err);
+    if (parsed.data.role === UserRole.SUPER_ADMIN && req.user?.role !== UserRole.SUPER_ADMIN) {
+      return next(new AppError('Forbidden: privileged role assignment is restricted.', 403, 'FORBIDDEN'));
+    }
+
+    try {
+      const user = await registerUser(parsed.data);
+      return sendCreated(res, user, 'User registered successfully');
+    } catch (err) {
+      return next(err);
+    }
   }
-});
+);
 
 /**
  * POST /api/auth/login
@@ -94,6 +104,7 @@ router.get('/me', authMiddleware, async (req: Request, res: Response, next: Next
         name: true,
         email: true,
         role: true,
+        status: true,
         createdAt: true,
         updatedAt: true,
       },
@@ -101,6 +112,10 @@ router.get('/me', authMiddleware, async (req: Request, res: Response, next: Next
 
     if (!user) {
       return next(new AppError('User not found', 404, 'NOT_FOUND'));
+    }
+
+    if (user.status && user.status !== 'ACTIVE') {
+      return next(new AppError('Account is inactive or suspended. Please contact management.', 403, 'ACCOUNT_DISABLED'));
     }
 
     return sendSuccess(res, user);

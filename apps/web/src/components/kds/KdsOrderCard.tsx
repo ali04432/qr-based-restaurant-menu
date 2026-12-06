@@ -128,10 +128,19 @@ export function KdsOrderCard({ order, onUpdateStatus, kdsTheme = 'dark' }: KdsOr
                 </div>
               </div>
               
-              {item.specialInstructions && (
+              {(item.specialInstructions || (item.modifiers && item.modifiers.length > 0)) && (
                 <div className="ml-8 mt-1 flex items-start gap-1.5 p-1.5 rounded-md bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" strokeWidth={1.5} />
-                  <span className="italic leading-relaxed">{item.specialInstructions}</span>
+                  <span className="italic leading-relaxed">
+                    {item.specialInstructions ||
+                      item.modifiers
+                        ?.map((m) =>
+                          m.actionType === 'REMOVE'
+                            ? `NO ${m.optionName}`
+                            : `${m.quantity > 1 ? `${m.quantity}x ` : ''}${m.optionName}`
+                        )
+                        .join(' | ')}
+                  </span>
                 </div>
               )}
             </li>

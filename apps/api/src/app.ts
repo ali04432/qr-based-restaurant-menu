@@ -54,6 +54,8 @@ export function createApp(): Application {
   // Mounted under both /models and /api/models for single-tunnel routing.
   const publicModelsDir = path.join(__dirname, '..', 'public', 'models');
   const staticModelOptions = {
+    maxAge: '1d',
+    etag: true,
     setHeaders(res: Response, filePath: string) {
       const ext = path.extname(filePath).toLowerCase();
       if (ext === '.glb') {
@@ -61,6 +63,7 @@ export function createApp(): Application {
       } else if (ext === '.usdz') {
         res.setHeader('Content-Type', 'model/vnd.usdz+zip');
       }
+      res.setHeader('Cache-Control', 'public, max-age=86400');
       res.setHeader('Access-Control-Allow-Origin', '*');
       res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     },

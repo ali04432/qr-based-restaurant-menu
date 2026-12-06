@@ -33,6 +33,21 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  openGraph: {
+    title: 'TableTap',
+    description:
+      'Scan, order, and track — a seamless QR-based restaurant dining experience.',
+    siteName: 'TableTap',
+    type: 'website',
+    images: [{ url: '/images/tabletap-logo.png', width: 933, height: 988, alt: 'TableTap logo' }],
+  },
+  twitter: {
+    card: 'summary',
+    title: 'TableTap',
+    description:
+      'Scan, order, and track — a seamless QR-based restaurant dining experience.',
+    images: ['/images/tabletap-logo.png'],
+  },
   icons: {
     icon: '/images/tabletap-logo.png',
     apple: '/images/tabletap-logo.png',

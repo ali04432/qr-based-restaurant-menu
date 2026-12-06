@@ -8,6 +8,7 @@ import { UserRole } from '@qr-menu/shared';
 import { emitToRestaurant } from '../../socket/socket.server';
 import { SOCKET_EVENTS } from '../../socket/events';
 import { logStaffAction } from '../../utils/audit';
+import { isFoodCustomizationEnabled } from '../../config/features';
 
 const router = Router();
 
@@ -83,11 +84,12 @@ router.get(
         }),
       };
 
+      const customizationEnabled = isFoodCustomizationEnabled();
       const [orders, totalCount] = await Promise.all([
         prisma.order.findMany({
           where: whereClause,
           include: {
-            items: true,
+            items: customizationEnabled ? { include: { modifiers: true } } : true,
             table: { select: { id: true, tableNumber: true, status: true } },
           },
           orderBy: { createdAt: 'desc' },
@@ -152,12 +154,14 @@ router.get(
     try {
       const { id } = req.params;
 
+      const customizationEnabled = isFoodCustomizationEnabled();
       const order = await prisma.order.findUnique({
         where: { id },
         include: {
           items: {
             include: {
               menuItem: { select: { id: true, name: true, costPrice: true, image: true, categoryId: true } },
+              ...(customizationEnabled && { modifiers: true }),
             },
           },
           table: true,
@@ -196,6 +200,7 @@ router.get(
           grossProfit: parseFloat(itemGrossProfit.toFixed(2)),
           specialInstructions: item.specialInstructions,
           image: item.menuItem?.image || null,
+          ...((item as any).modifiers && { modifiers: (item as any).modifiers }),
         };
       });
 

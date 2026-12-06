@@ -64,7 +64,7 @@ export default function HiroMarkerModal({ isOpen, onClose }: HiroMarkerModalProp
   const handleDownload = () => {
     const link = document.createElement('a');
     link.href = '/ar/hiro-marker.png';
-    link.download = 'silver-sapoon-hiro-marker.png';
+    link.download = 'tabletap-hiro-marker.png';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

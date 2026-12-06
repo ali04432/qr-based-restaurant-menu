@@ -75,7 +75,7 @@ export function CashierShell({
             type="button"
             onClick={() => {
               if (userRole === UserRole.CHEF) router.push('/kds');
-              else if (userRole === UserRole.WAITER) router.push('/admin/waiter');
+              else if (userRole === UserRole.WAITER) router.push('/waiter');
               else router.push('/admin');
             }}
             className="w-full py-2.5 px-4 bg-[#F5B342] hover:bg-[#D6A84F] text-[#08090B] rounded-xl text-xs font-bold transition shadow-md"

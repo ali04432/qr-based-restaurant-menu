@@ -76,6 +76,13 @@ function mapBackendItemToMenuItem(
     defaultImages[categoryName] ||
     'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&auto=format&fit=crop&q=85';
 
+  const rawModelUrl = item.modelUrl ?? (item as any).arAsset?.modelUrl ?? null;
+  // Presentation-layer safeguard: do not attach the multi-dish Food Table Diorama asset
+  // (braised_lamb_shank.glb) to a single lamb-shank menu item while preserving DB records.
+  const isMismatchedDiorama = Boolean(
+    rawModelUrl && rawModelUrl.includes('braised_lamb_shank.glb')
+  );
+
   return {
     id: item.id,
     restaurantId,
@@ -91,9 +98,9 @@ function mapBackendItemToMenuItem(
     badge: categoryName.toLowerCase().includes('special') ? 'Chef\'s Pick' : 'Popular',
     tags: ['Halal'],
     isAvailable: item.isAvailable !== false,
-    hasAr: item.hasAr ?? !!item.modelUrl,
-    modelUrl: item.modelUrl ?? null,
-    arAsset: (item as any).arAsset ?? null,
+    hasAr: isMismatchedDiorama ? false : (item.hasAr ?? !!item.modelUrl),
+    modelUrl: isMismatchedDiorama ? null : (item.modelUrl ?? null),
+    arAsset: isMismatchedDiorama ? null : ((item as any).arAsset ?? null),
     modifierGroups: (item as any).modifierGroups ?? [],
     hasRequiredModifiers: (item as any).hasRequiredModifiers ?? false,
   };

@@ -8,6 +8,7 @@ import { UserRole } from '@qr-menu/shared';
 import { emitToRestaurant } from '../socket/socket.server';
 import { SOCKET_EVENTS } from '../socket/events';
 import { logStaffAction } from '../utils/audit';
+import { isFoodCustomizationEnabled } from '../config/features';
 import {
   paymentConfirmationSchema,
   paymentRefundSchema,
@@ -138,11 +139,12 @@ router.get('/orders', async (req: AuthenticatedRequest, res: Response, next: Nex
       }),
     };
 
+    const customizationEnabled = isFoodCustomizationEnabled();
     const [orders, totalCount] = await Promise.all([
       prisma.order.findMany({
         where: whereClause,
         include: {
-          items: true,
+          items: customizationEnabled ? { include: { modifiers: true } } : true,
           table: { select: { tableNumber: true } },
           payments: { orderBy: { createdAt: 'desc' }, take: 1 },
         },
@@ -182,10 +184,11 @@ router.get('/orders/:id/bill', async (req: AuthenticatedRequest, res: Response, 
     const restaurantId = getRestaurantId(req);
     const { id } = req.params;
 
+    const customizationEnabled = isFoodCustomizationEnabled();
     const order = await prisma.order.findFirst({
       where: { id, restaurantId },
       include: {
-        items: true,
+        items: customizationEnabled ? { include: { modifiers: true } } : true,
         table: true,
         payments: { orderBy: { createdAt: 'desc' } },
         restaurant: { select: { name: true, taxRate: true, serviceCharge: true } },
@@ -206,12 +209,14 @@ router.get('/orders/:id/bill', async (req: AuthenticatedRequest, res: Response, 
       tableId: order.tableId,
       tableNumber: order.table?.tableNumber || '01',
       createdAt: order.createdAt.toISOString(),
-      items: order.items.map((i) => ({
+      items: order.items.map((i: any) => ({
         id: i.id,
         name: i.name,
         quantity: i.quantity,
         unitPrice: i.unitPrice,
         subtotal: i.subtotal,
+        specialInstructions: i.specialInstructions,
+        ...(i.modifiers && { modifiers: i.modifiers }),
       })),
       subtotal: order.subtotal,
       serviceCharge: order.serviceCharge,
@@ -364,12 +369,13 @@ router.get('/payments/:id/receipt', async (req: AuthenticatedRequest, res: Respo
     const restaurantId = getRestaurantId(req);
     const { id } = req.params;
 
+    const customizationEnabled = isFoodCustomizationEnabled();
     const payment = await prisma.payment.findFirst({
       where: { id, restaurantId },
       include: {
         order: {
           include: {
-            items: true,
+            items: customizationEnabled ? { include: { modifiers: true } } : true,
             table: true,
             restaurant: true,
           },
@@ -391,11 +397,13 @@ router.get('/payments/:id/receipt', async (req: AuthenticatedRequest, res: Respo
         ? new Date(payment.paidAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
         : new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
       cashierName: payment.processedBy?.name || 'Cashier',
-      items: payment.order.items.map((i) => ({
+      items: payment.order.items.map((i: any) => ({
         name: i.name,
         quantity: i.quantity,
         unitPrice: i.unitPrice,
         subtotal: i.subtotal,
+        specialInstructions: i.specialInstructions,
+        ...(i.modifiers && { modifiers: i.modifiers }),
       })),
       subtotal: payment.order.subtotal,
       serviceCharge: payment.order.serviceCharge,

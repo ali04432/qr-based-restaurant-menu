@@ -129,23 +129,16 @@ export function WalkInOrderModal({
     });
   };
 
-  const updateQuantity = (itemId: string, delta: number, lineIndex: number) => {
-    setCart((prev) => {
-      let count = 0;
-      return prev
-        .map((i) => {
-          if (i.item.id === itemId) {
-            if (count === lineIndex) {
-              count++;
-              const newQ = i.quantity + delta;
-              return newQ > 0 ? { ...i, quantity: newQ } : null;
-            }
-            count++;
-          }
-          return i;
+  const updateQuantity = (_itemId: string, delta: number, lineIndex: number) => {
+    setCart((prev) =>
+      prev
+        .map((i, idx) => {
+          if (idx !== lineIndex) return i;
+          const newQ = i.quantity + delta;
+          return newQ > 0 ? { ...i, quantity: newQ } : null;
         })
-        .filter(Boolean) as any;
-    });
+        .filter(Boolean) as any
+    );
   };
 
   const subtotal = cart.reduce((sum, i) => {
@@ -202,6 +195,7 @@ export function WalkInOrderModal({
           ...(c.modifiers && c.modifiers.length > 0 && {
             modifiers: c.modifiers.map(m => ({
               optionId: m.optionId,
+              ...(m.modifierGroupId && { modifierGroupId: m.modifierGroupId }),
               action: m.action,
               quantity: m.quantity ?? 1,
             })),
@@ -486,12 +480,17 @@ export function WalkInOrderModal({
                       <div className="truncate pr-2">
                         <p className="font-semibold text-white truncate">{item.item.name}</p>
                         {item.modifiers && item.modifiers.length > 0 && (
-                          <p className="text-[9px] text-amber-400/70 truncate">
-                            {item.modifiers.filter(m => m.action !== 'REMOVE').map(m => m.optionName).join(', ')}
+                          <p className="text-[9px] text-amber-400/80 truncate">
+                            {item.modifiers.map(m => (m.action === 'REMOVE' ? `No ${m.optionName}` : m.optionName)).join(', ')}
                           </p>
                         )}
                         <p className="text-[10px] text-slate-400 font-mono">
-                          Rs. {item.item.price} x {item.quantity}
+                          Rs. {(
+                            Number(item.item.price) +
+                            (item.modifiers || [])
+                              .filter((m) => m.action !== 'REMOVE')
+                              .reduce((s, m) => s + (m.priceAdjustment || 0) * (m.quantity || 1), 0)
+                          ).toFixed(0)} x {item.quantity}
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5 flex-shrink-0">

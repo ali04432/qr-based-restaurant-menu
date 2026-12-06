@@ -274,16 +274,19 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const removeFromCart = useCallback((cartItemId: string) => {
-    setCart((prev) =>
-      prev.filter((i) => i.id !== cartItemId && i.menuItem.id !== cartItemId)
-    );
+    setCart((prev) => {
+      const hasLineId = prev.some((i) => i.id === cartItemId);
+      return prev.filter((i) => (hasLineId ? i.id !== cartItemId : i.menuItem.id !== cartItemId));
+    });
   }, []);
 
   const updateQuantity = useCallback((cartItemId: string, delta: number) => {
-    setCart((prev) =>
-      prev
+    setCart((prev) => {
+      const hasLineId = prev.some((i) => i.id === cartItemId);
+      return prev
         .map((i) => {
-          if (i.id === cartItemId || i.menuItem.id === cartItemId) {
+          const isMatch = hasLineId ? i.id === cartItemId : i.menuItem.id === cartItemId;
+          if (isMatch) {
             const newQ = i.quantity + delta;
             if (newQ <= 0) return null;
             return {
@@ -294,19 +297,20 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
           return i;
         })
-        .filter(Boolean) as CartItem[]
-    );
+        .filter(Boolean) as CartItem[];
+    });
   }, []);
 
   const updateSpecialInstructions = useCallback(
     (cartItemId: string, instructions: string) => {
-      setCart((prev) =>
-        prev.map((i) =>
-          i.id === cartItemId || i.menuItem.id === cartItemId
+      setCart((prev) => {
+        const hasLineId = prev.some((i) => i.id === cartItemId);
+        return prev.map((i) =>
+          (hasLineId ? i.id === cartItemId : i.menuItem.id === cartItemId)
             ? { ...i, specialInstructions: instructions }
             : i
-        )
-      );
+        );
+      });
     },
     []
   );

@@ -113,7 +113,7 @@ export function DashboardSidebar({ isOpen, onClose }: DashboardSidebarProps) {
               {user?.name || 'Administrator'}
             </p>
             <p className="text-[10px] text-[#A1A1AA] truncate">
-              {user?.email || 'admin@silversapoon.com'}
+              {user?.email || 'admin@tabletap.com'}
             </p>
           </div>
           <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F5B342]/15 text-[#F5B342] border border-[#F5B342]/30 uppercase tracking-wider shrink-0">

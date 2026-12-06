@@ -1,107 +1,176 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  Crown,
+  Shield,
+  Star,
   ChefHat,
   ConciergeBell,
-  CreditCard,
+  Wallet,
   Lock,
+  Award,
   Mail,
   Eye,
   EyeOff,
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   Loader2,
-  CheckCircle2,
-  HelpCircle,
   ShieldCheck,
 } from 'lucide-react';
 import { useAuthContext } from '../../context/AuthContext';
 import { UserRole } from '@qr-menu/shared';
 
-interface RoleConfig {
+interface RoleOption {
   role: UserRole;
-  title: string;
+  label: string;
   description: string;
-  badge: string;
-  icon: React.ComponentType<{ className?: string }>;
+  loginHeading: string;
+  loginSubtitle: string;
+  submitLabel: string;
   defaultRoute: string;
-  demoEmails: string[];
 }
 
-const ROLES: RoleConfig[] = [
+const ROLE_OPTIONS: RoleOption[] = [
   {
     role: UserRole.SUPER_ADMIN,
-    title: 'Platform Administrator',
-    description: 'System oversight, tenant & multi-branch configuration',
-    badge: 'Full Access',
-    icon: Crown,
+    label: 'Super Admin',
+    description: 'Platform Control',
+    loginHeading: 'Super Admin Login',
+    loginSubtitle: 'Access your platform dashboard',
+    submitLabel: 'Login as Super Admin',
     defaultRoute: '/admin',
-    demoEmails: ['superadmin@silversapoon.com', 'admin@silverspoon.com'],
   },
   {
     role: UserRole.CHEF,
-    title: 'Kitchen Display System',
-    description: 'Live kitchen queue, order preparation & expediting station',
-    badge: 'Kitchen KDS',
-    icon: ChefHat,
+    label: 'Chef',
+    description: 'Kitchen Display',
+    loginHeading: 'Chef Login',
+    loginSubtitle: 'Access your kitchen dashboard',
+    submitLabel: 'Login as Chef',
     defaultRoute: '/kds',
-    demoEmails: ['chef@silversapoon.com', 'chef@silverspoon.com'],
   },
   {
     role: UserRole.WAITER,
-    title: 'Floor & Order Management',
-    description: 'Table service, walk-in orders & guest requests',
-    badge: 'Service POS',
-    icon: ConciergeBell,
+    label: 'Waiter',
+    description: 'Service Staff',
+    loginHeading: 'Waiter Login',
+    loginSubtitle: 'Access your service dashboard',
+    submitLabel: 'Login as Waiter',
     defaultRoute: '/waiter',
-    demoEmails: ['waiter@silversapoon.com', 'waiter@silverspoon.com'],
   },
   {
     role: UserRole.CASHIER,
-    title: 'Billing & POS Terminal',
-    description: 'Order settlement, split payments & cash register',
-    badge: 'Billing POS',
-    icon: CreditCard,
+    label: 'Cashier',
+    description: 'Billing & Payments',
+    loginHeading: 'Cashier Login',
+    loginSubtitle: 'Access your billing & payments dashboard',
+    submitLabel: 'Login as Cashier',
     defaultRoute: '/cashier',
-    demoEmails: ['cashier@silversapoon.com', 'cashier@silverspoon.com'],
   },
 ];
+
+function RoleCardIcon({ role, selected }: { role: UserRole; selected: boolean }) {
+  const colorClass = selected ? 'text-[#08090B]' : 'text-[#E6A52E]';
+  switch (role) {
+    case UserRole.SUPER_ADMIN:
+      return (
+        <span className={`relative inline-flex items-center justify-center w-5 h-5 ${colorClass}`}>
+          <Shield className="w-5 h-5" />
+          <Star className="w-2.5 h-2.5 absolute fill-current" />
+        </span>
+      );
+    case UserRole.CHEF:
+      return <ChefHat className={`w-5 h-5 ${colorClass}`} />;
+    case UserRole.WAITER:
+      return <ConciergeBell className={`w-5 h-5 ${colorClass}`} />;
+    case UserRole.CASHIER:
+    default:
+      return <Wallet className={`w-5 h-5 ${colorClass}`} />;
+  }
+}
+
+function resolveAuthorizedRoute(actualRole: UserRole, explicitRedirect: string): string {
+  const defaultRouteForRole = (() => {
+    switch (actualRole) {
+      case UserRole.CHEF:
+        return '/kds';
+      case UserRole.WAITER:
+        return '/waiter';
+      case UserRole.CASHIER:
+        return '/cashier';
+      case UserRole.SUPER_ADMIN:
+      case UserRole.ADMIN:
+      case UserRole.MANAGER:
+      default:
+        return '/admin';
+    }
+  })();
+
+  if (!explicitRedirect || !explicitRedirect.startsWith('/')) {
+    return defaultRouteForRole;
+  }
+
+  // Enforce server-verified role authorization for any explicit redirect target
+  if (explicitRedirect.startsWith('/admin/super-admin')) {
+    return actualRole === UserRole.SUPER_ADMIN ? explicitRedirect : defaultRouteForRole;
+  }
+  if (explicitRedirect.startsWith('/admin')) {
+    return [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER].includes(actualRole)
+      ? explicitRedirect
+      : defaultRouteForRole;
+  }
+  if (explicitRedirect.startsWith('/kds')) {
+    return [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER, UserRole.CHEF].includes(actualRole)
+      ? explicitRedirect
+      : defaultRouteForRole;
+  }
+  if (explicitRedirect.startsWith('/waiter')) {
+    return [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER, UserRole.WAITER].includes(actualRole)
+      ? explicitRedirect
+      : defaultRouteForRole;
+  }
+  if (explicitRedirect.startsWith('/cashier')) {
+    return [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER, UserRole.CASHIER].includes(actualRole)
+      ? explicitRedirect
+      : defaultRouteForRole;
+  }
+
+  return defaultRouteForRole;
+}
 
 export function UnifiedLoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login } = useAuthContext();
 
+  const rolePanelRef = useRef<HTMLDivElement | null>(null);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
+
   const explicitRedirect = searchParams.get('redirect') || searchParams.get('returnUrl') || '';
 
   const [selectedRole, setSelectedRole] = useState<UserRole>(UserRole.SUPER_ADMIN);
-  const [email, setEmail] = useState('superadmin@silversapoon.com');
-  const [password, setPassword] = useState('admin123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showHelpModal, setShowHelpModal] = useState(false);
+  const [showForgotModal, setShowForgotModal] = useState(false);
 
-  // Initialize from remembered preferences or destination redirect
   useEffect(() => {
     if (explicitRedirect) {
       if (explicitRedirect.startsWith('/kds')) {
         setSelectedRole(UserRole.CHEF);
-        setEmail('chef@silversapoon.com');
         return;
       }
       if (explicitRedirect.startsWith('/waiter')) {
         setSelectedRole(UserRole.WAITER);
-        setEmail('waiter@silversapoon.com');
         return;
       }
       if (explicitRedirect.startsWith('/cashier')) {
         setSelectedRole(UserRole.CASHIER);
-        setEmail('cashier@silversapoon.com');
         return;
       }
     }
@@ -109,34 +178,42 @@ export function UnifiedLoginPage() {
     try {
       const savedRole = localStorage.getItem('tabletap_remember_role') as UserRole | null;
       const savedEmail = localStorage.getItem('tabletap_remember_email');
-      if (savedRole && ROLES.some((r) => r.role === savedRole)) {
+      if (savedRole && ROLE_OPTIONS.some((r) => r.role === savedRole)) {
         setSelectedRole(savedRole);
       }
       if (savedEmail) {
         setEmail(savedEmail);
       }
     } catch {
-      // Storage unavailable or disabled
+      // Storage unavailable
     }
   }, [explicitRedirect]);
 
-  const activeRoleConfig = ROLES.find((r) => r.role === selectedRole) || ROLES[0];
-  const ActiveIcon = activeRoleConfig.icon;
+  const activeRole = ROLE_OPTIONS.find((r) => r.role === selectedRole) || ROLE_OPTIONS[0];
 
-  const handleRoleSelect = (roleConfig: RoleConfig) => {
-    setSelectedRole(roleConfig.role);
+  const handleSelectRole = (role: UserRole) => {
+    setSelectedRole(role);
     setError('');
-    // Prefill with first recommended email for that role
-    setEmail(roleConfig.demoEmails[0]);
-    setPassword('admin123');
+    emailInputRef.current?.focus();
+  };
+
+  const handleBackToRoles = () => {
+    setError('');
+    rolePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
-    if (!email.trim() || !password) {
-      setError('Please provide both staff email and password.');
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError('Please enter a valid registered email address.');
+      return;
+    }
+
+    if (!password) {
+      setError('Please enter your account password.');
       return;
     }
 
@@ -145,29 +222,25 @@ export function UnifiedLoginPage() {
     try {
       if (rememberMe) {
         localStorage.setItem('tabletap_remember_role', selectedRole);
-        localStorage.setItem('tabletap_remember_email', email.trim());
+        localStorage.setItem('tabletap_remember_email', trimmedEmail);
       } else {
         localStorage.removeItem('tabletap_remember_role');
         localStorage.removeItem('tabletap_remember_email');
       }
 
-      await login({
-        email: email.trim(),
+      const authenticatedUser = await login({
+        email: trimmedEmail,
         password,
         selectedRole,
+        rememberMe,
       });
 
-      // Role destination mapping:
-      // SUPER_ADMIN -> /admin
-      // CHEF -> /kds
-      // WAITER -> /waiter
-      // CASHIER -> /cashier
-      const destination = explicitRedirect || activeRoleConfig.defaultRoute;
-      router.push(destination);
+      const targetDestination = resolveAuthorizedRoute(authenticatedUser.role, explicitRedirect);
+      router.push(targetDestination);
     } catch (err: any) {
       const message =
         err?.message ||
-        'Authentication failed. Please verify your credentials and network connection.';
+        'Unable to sign in. Please verify your email, password, and selected role.';
       setError(message);
     } finally {
       setIsSubmitting(false);
@@ -175,283 +248,298 @@ export function UnifiedLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#08090B] text-[#F5F5F5] flex items-center justify-center p-4 sm:p-6 lg:p-8 relative overflow-hidden">
-      {/* Ambient background glows */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#E6A52E]/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-[#F3BA49]/5 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen bg-[#08090B] text-[#F5F5F5] relative overflow-x-hidden flex items-center justify-center px-4 py-8 sm:px-6 lg:px-10">
+      {/* Subtle warm restaurant interior radial lighting (non-neon, restrained dark luxury) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0"
+        style={{
+          background:
+            'radial-gradient(circle at 18% 22%, rgba(230, 165, 46, 0.08) 0%, transparent 45%), radial-gradient(circle at 82% 78%, rgba(214, 168, 79, 0.05) 0%, transparent 48%)',
+        }}
+      />
 
-      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 relative z-10 items-stretch">
-        {/* Left Side: Brand & Role Selection Cards */}
-        <div className="lg:col-span-6 flex flex-col justify-between bg-[#151719]/80 border border-[#292B2F] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl">
+      <div className="relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
+        {/* LEFT SECTION — Branding, Heading, Role Selection & Value Props */}
+        <div className="lg:col-span-6 flex flex-col justify-between space-y-6">
+          {/* Top Brand Bar with subtle vertical accent separator */}
           <div>
-            {/* TableTap Logo (Preserves aspect ratio, contains words TABLE TAP) */}
-            <div className="mb-4">
+            <div className="flex items-center gap-4 mb-6">
               <img
                 src="/images/tabletap-logo.png"
-                alt="TableTap"
-                className="h-14 sm:h-16 w-auto object-contain max-w-[260px]"
+                alt="TableTap logo"
+                className="h-14 sm:h-16 w-auto object-contain max-w-[180px]"
               />
-            </div>
-
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[#E6A52E] px-2.5 py-0.5 rounded-full bg-[#E6A52E]/10 border border-[#E6A52E]/20">
-                Hospitality Operating System
+              <div className="h-9 w-px bg-[#E6A52E]/35" />
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#A1A1AA]">
+                Hospitality OS
               </span>
             </div>
 
-            <p className="text-sm text-[#A1A1AA] leading-relaxed mb-6">
-              Unified staff portal for live kitchen expediting, table service, billing, and enterprise administration. Select your operational role below:
-            </p>
+            <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-[1.12] text-[#F5F5F5]">
+              Smart Restaurant
+              <span className="block text-[#E6A52E]">Management</span>
+            </h1>
 
-            {/* Exactly 4 Role Cards */}
-            <div className="space-y-3">
-              {ROLES.map((item) => {
-                const IconComponent = item.icon;
+            <p className="mt-3 text-sm sm:text-base text-[#A1A1AA] font-medium tracking-wide">
+              Manage Orders &bull; Track Operations &bull; Grow Your Business
+            </p>
+          </div>
+
+          {/* Dark Role-Selection Panel */}
+          <div
+            ref={rolePanelRef}
+            className="rounded-2xl bg-[#121418] border border-[#262930] p-5 sm:p-6 shadow-2xl"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-[#D4D4D8]">
+                Select Your Role
+              </h2>
+              <span className="text-xs text-[#A1A1AA]">4 Access Portals</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {ROLE_OPTIONS.map((item) => {
                 const isSelected = selectedRole === item.role;
 
                 return (
                   <button
                     key={item.role}
                     type="button"
-                    onClick={() => handleRoleSelect(item)}
-                    className={`w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 flex items-start gap-3.5 relative ${
+                    onClick={() => handleSelectRole(item.role)}
+                    aria-pressed={isSelected}
+                    className={`w-full text-left rounded-xl p-4 border transition-all duration-200 flex items-center gap-3.5 cursor-pointer ${
                       isSelected
-                        ? 'bg-gradient-to-r from-[#E6A52E]/15 to-[#F3BA49]/5 border-[#E6A52E] shadow-lg shadow-[#E6A52E]/10 ring-1 ring-[#E6A52E]/50'
-                        : 'bg-[#151719] border-[#292B2F] hover:border-[#3E4249] hover:bg-[#1C1F22]'
+                        ? 'bg-[#1B1810] border-[#E6A52E] shadow-[0_0_24px_rgba(230,165,46,0.16)]'
+                        : 'bg-[#16181D] border-[#262930] hover:border-[#3A3E48] hover:bg-[#191C22]'
                     }`}
                   >
                     <div
-                      className={`p-2.5 rounded-xl shrink-0 transition-colors ${
+                      className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
                         isSelected
-                          ? 'bg-[#E6A52E] text-[#08090B]'
-                          : 'bg-[#292B2F]/60 text-[#A1A1AA]'
+                          ? 'bg-[#E6A52E]'
+                          : 'bg-[#1F2229] border border-[#2E323C]'
                       }`}
                     >
-                      <IconComponent className="w-5 h-5" />
+                      <RoleCardIcon role={item.role} selected={isSelected} />
                     </div>
 
-                    <div className="flex-1 min-w-0 pr-6">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`text-sm font-bold tracking-tight ${
-                            isSelected ? 'text-[#F5F5F5]' : 'text-[#D4D4D8]'
-                          }`}
-                        >
-                          {item.title}
-                        </span>
-                        <span
-                          className={`text-[10px] font-semibold px-2 py-0.5 rounded-md ${
-                            isSelected
-                              ? 'bg-[#E6A52E]/25 text-[#F3BA49]'
-                              : 'bg-[#292B2F] text-[#71717A]'
-                          }`}
-                        >
-                          {item.badge}
-                        </span>
+                    <div className="min-w-0">
+                      <div
+                        className={`text-sm font-bold leading-snug ${
+                          isSelected ? 'text-[#F5F5F5]' : 'text-[#E4E4E7]'
+                        }`}
+                      >
+                        {item.label}
                       </div>
-                      <p className="text-xs text-[#A1A1AA] mt-1 leading-snug line-clamp-1 sm:line-clamp-none">
+                      <div className="text-xs text-[#A1A1AA] mt-0.5 truncate">
                         {item.description}
-                      </p>
-                    </div>
-
-                    {isSelected && (
-                      <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
-                        <CheckCircle2 className="w-5 h-5 text-[#E6A52E]" />
                       </div>
-                    )}
+                    </div>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="pt-6 mt-6 border-t border-[#292B2F]/80 flex items-center justify-between text-xs text-[#71717A]">
-            <span>Version 2.4 · High-Availability POS</span>
-            <button
-              type="button"
-              onClick={() => setShowHelpModal(true)}
-              className="text-[#E6A52E] hover:underline flex items-center gap-1 font-medium"
-            >
-              <HelpCircle className="w-3.5 h-3.5" />
-              Need Help?
-            </button>
+          {/* Bottom Value Propositions */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="rounded-xl bg-[#121418] border border-[#23262E] p-4 flex items-center gap-3.5">
+              <div className="w-9 h-9 rounded-lg bg-[#E6A52E]/10 border border-[#E6A52E]/25 flex items-center justify-center text-[#E6A52E] shrink-0">
+                <Lock className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-[#F5F5F5]">Secure &amp; Protected</p>
+                <p className="text-[11px] text-[#A1A1AA] mt-0.5">Your data is safe with us.</p>
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-[#121418] border border-[#23262E] p-4 flex items-center gap-3.5">
+              <div className="w-9 h-9 rounded-lg bg-[#E6A52E]/10 border border-[#E6A52E]/25 flex items-center justify-center text-[#E6A52E] shrink-0">
+                <Award className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-[#F5F5F5]">Built for Excellence</p>
+                <p className="text-[11px] text-[#A1A1AA] mt-0.5">Modern Restaurant Solution.</p>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Right Side: Selected Role Login Form */}
-        <div className="lg:col-span-6 flex flex-col justify-center bg-[#151719] border border-[#292B2F] rounded-3xl p-6 sm:p-8 lg:p-10 shadow-2xl relative">
-          <div className="mb-6">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#E6A52E] mb-1">
-              <ActiveIcon className="w-4 h-4" />
-              <span>{activeRoleConfig.title} Portal</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-black text-[#F5F5F5] tracking-tight">
-              Sign In to Your Station
-            </h2>
-            <p className="text-xs sm:text-sm text-[#A1A1AA] mt-1">
-              Authenticate with your assigned credentials to access {activeRoleConfig.title}.
-            </p>
-          </div>
-
-          {/* Context Notice for Explicit Redirects */}
-          {explicitRedirect && (
-            <div className="mb-5 p-3 rounded-xl bg-[#E6A52E]/10 border border-[#E6A52E]/30 text-[#F3BA49] text-xs flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#E6A52E] shrink-0" />
-              <span>Redirect requested for {explicitRedirect}. Please sign in to proceed.</span>
-            </div>
-          )}
-
-          {/* Error Banner */}
-          {error && (
-            <div className="mb-5 p-3.5 rounded-xl bg-rose-950/60 border border-rose-800/80 text-rose-200 text-xs flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-              <div className="flex-1 leading-relaxed">
-                <span className="font-semibold block mb-0.5">Authentication Blocked</span>
-                {error}
+        {/* RIGHT SECTION — Dynamic Role Login Card */}
+        <div className="lg:col-span-6 flex items-center">
+          <div className="w-full rounded-3xl bg-[#121418] border border-[#262930] p-6 sm:p-8 lg:p-10 shadow-2xl">
+            {/* Top Role Header + Back to Roles */}
+            <div className="flex items-center justify-between gap-3 mb-6">
+              <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#191C22] border border-[#2D313B]">
+                <span className="w-2 h-2 rounded-full bg-[#E6A52E]" />
+                <span className="text-xs font-semibold text-[#E6A52E]">
+                  {activeRole.label} Portal
+                </span>
               </div>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Email Field */}
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#A1A1AA] mb-1.5">
-                Staff Email / ID
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#71717A]">
-                  <Mail className="w-4 h-4" />
-                </div>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="staff@restaurant.com"
-                  className="w-full bg-[#08090B] border border-[#292B2F] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#F5F5F5] placeholder-[#52525B] focus:outline-none focus:border-[#E6A52E] focus:ring-1 focus:ring-[#E6A52E] transition-colors"
-                />
-              </div>
-            </div>
-
-            {/* Password Field */}
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#A1A1AA] mb-1.5">
-                Password
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#71717A]">
-                  <Lock className="w-4 h-4" />
-                </div>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full bg-[#08090B] border border-[#292B2F] rounded-xl pl-10 pr-10 py-2.5 text-sm text-[#F5F5F5] placeholder-[#52525B] focus:outline-none focus:border-[#E6A52E] focus:ring-1 focus:ring-[#E6A52E] transition-colors"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#71717A] hover:text-[#D4D4D8] transition-colors"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-
-            {/* Remember Me & Forgot Password */}
-            <div className="flex items-center justify-between text-xs pt-1">
-              <label className="flex items-center gap-2 cursor-pointer select-none text-[#A1A1AA] hover:text-[#D4D4D8]">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded border-[#292B2F] bg-[#08090B] text-[#E6A52E] focus:ring-0 focus:ring-offset-0 accent-[#E6A52E]"
-                />
-                <span>Remember this terminal</span>
-              </label>
 
               <button
                 type="button"
-                onClick={() => setShowHelpModal(true)}
-                className="text-[#E6A52E] hover:underline font-medium"
+                onClick={handleBackToRoles}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#E6A52E] transition-colors cursor-pointer"
               >
-                Forgot password?
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to Roles</span>
               </button>
             </div>
 
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full mt-2 py-3 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-[#E6A52E] to-[#F3BA49] text-[#08090B] hover:brightness-110 active:scale-[0.99] transition-all duration-150 flex items-center justify-center gap-2 shadow-lg shadow-[#E6A52E]/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Authenticating Station...</span>
-                </>
-              ) : (
-                <>
-                  <span>Sign In to {activeRoleConfig.title}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          </form>
+            <div className="mb-6">
+              <h2 className="text-2xl sm:text-[26px] font-bold tracking-tight text-[#F5F5F5]">
+                {activeRole.loginHeading}
+              </h2>
+              <p className="mt-1.5 text-sm text-[#A1A1AA]">{activeRole.loginSubtitle}</p>
+            </div>
 
-          {/* Quick Credential Evaluator for Reviewers / Evaluation */}
-          <div className="mt-6 pt-5 border-t border-[#292B2F]">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A] mb-2">
-              Quick Demo Presets ({activeRoleConfig.title})
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {activeRoleConfig.demoEmails.map((demoEmail) => (
-                <button
-                  key={demoEmail}
-                  type="button"
-                  onClick={() => {
-                    setEmail(demoEmail);
-                    setPassword('admin123');
-                    setError('');
-                  }}
-                  className={`text-xs px-2.5 py-1 rounded-lg border transition-all ${
-                    email === demoEmail
-                      ? 'bg-[#E6A52E]/15 border-[#E6A52E]/60 text-[#F3BA49]'
-                      : 'bg-[#08090B] border-[#292B2F] text-[#A1A1AA] hover:text-[#F5F5F5]'
-                  }`}
+            {explicitRedirect && (
+              <div className="mb-5 p-3 rounded-xl bg-[#1B1810] border border-[#E6A52E]/35 text-[#F3BA49] text-xs flex items-center gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-[#E6A52E] shrink-0" />
+                <span>Please sign in with your authorized account to continue.</span>
+              </div>
+            )}
+
+            {error && (
+              <div
+                role="alert"
+                className="mb-5 p-3.5 rounded-xl bg-rose-950/60 border border-rose-800/80 text-rose-200 text-xs flex items-start gap-2.5"
+              >
+                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <div className="leading-relaxed">
+                  <span className="font-semibold block mb-0.5">Authentication Failed</span>
+                  {error}
+                </div>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+              <div>
+                <label
+                  htmlFor="login-email"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#D4D4D8] mb-2"
                 >
-                  {demoEmail}
+                  Registered Email Address
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#71717A]">
+                    <Mail className="w-4 h-4" />
+                  </div>
+                  <input
+                    ref={emailInputRef}
+                    id="login-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@restaurant.com"
+                    className="w-full bg-[#0B0D10] border border-[#292C34] rounded-xl pl-10 pr-4 py-3 text-sm text-[#F5F5F5] placeholder-[#52525B] focus:outline-none focus:border-[#E6A52E] focus:ring-1 focus:ring-[#E6A52E] transition-colors"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="login-password"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#D4D4D8] mb-2"
+                >
+                  Password
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#71717A]">
+                    <Lock className="w-4 h-4" />
+                  </div>
+                  <input
+                    id="login-password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    className="w-full bg-[#0B0D10] border border-[#292C34] rounded-xl pl-10 pr-11 py-3 text-sm text-[#F5F5F5] placeholder-[#52525B] focus:outline-none focus:border-[#E6A52E] focus:ring-1 focus:ring-[#E6A52E] transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#71717A] hover:text-[#E4E4E7] transition-colors cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 text-xs pt-0.5">
+                <label className="flex items-center gap-2 cursor-pointer select-none text-[#A1A1AA] hover:text-[#E4E4E7]">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="w-4 h-4 rounded border-[#2E323C] bg-[#0B0D10] accent-[#E6A52E] cursor-pointer"
+                  />
+                  <span>Remember Me</span>
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() => setShowForgotModal(true)}
+                  className="text-[#E6A52E] hover:text-[#F3BA49] hover:underline font-medium cursor-pointer"
+                >
+                  Forgot Password?
                 </button>
-              ))}
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full py-3.5 px-5 rounded-xl font-bold text-sm bg-[#E6A52E] hover:bg-[#F3BA49] text-[#08090B] transition-colors flex items-center justify-center gap-2 shadow-lg shadow-[#E6A52E]/15 disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Authenticating...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{activeRole.submitLabel}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </form>
+
+            <div className="mt-6 pt-5 border-t border-[#23262E] text-center">
+              <p className="text-xs text-[#71717A] leading-relaxed">
+                Sign in with your individual registered staff credentials. Account creation and role assignment are managed exclusively by your Super Admin.
+              </p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Help / Password Reset Modal */}
-      {showHelpModal && (
-        <div className="fixed inset-0 z-50 bg-[#08090B]/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#151719] border border-[#292B2F] rounded-2xl max-w-md w-full p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+      {/* Password Recovery Modal */}
+      {showForgotModal && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <div className="bg-[#121418] border border-[#262930] rounded-2xl max-w-md w-full p-6 shadow-2xl">
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2.5 rounded-xl bg-[#E6A52E]/15 text-[#E6A52E]">
+              <div className="p-2.5 rounded-xl bg-[#E6A52E]/15 text-[#E6A52E] border border-[#E6A52E]/25">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <h3 className="text-lg font-bold text-[#F5F5F5]">Staff Credential Support</h3>
+              <h3 className="text-lg font-bold text-[#F5F5F5]">Password Recovery</h3>
             </div>
-            <p className="text-sm text-[#A1A1AA] leading-relaxed mb-4">
-              For security compliance in restaurant POS systems, password resets must be issued by a Platform Administrator from the Staff Management console.
+            <p className="text-sm text-[#A1A1AA] leading-relaxed mb-5">
+              For staff account security, employee password resets are issued directly by your authorized Super Admin through the Staff Management console. Contact your administrator to reset your individual password.
             </p>
-            <div className="bg-[#08090B] p-3 rounded-xl border border-[#292B2F] text-xs text-[#D4D4D8] space-y-1 mb-5">
-              <p>• Super Admin credentials: <code className="text-[#E6A52E]">superadmin@silversapoon.com</code></p>
-              <p>• Default evaluation password: <code className="text-[#E6A52E]">admin123</code></p>
-            </div>
             <button
               type="button"
-              onClick={() => setShowHelpModal(false)}
-              className="w-full py-2.5 rounded-xl bg-[#292B2F] text-[#F5F5F5] font-semibold text-sm hover:bg-[#3E4249] transition-colors"
+              onClick={() => setShowForgotModal(false)}
+              className="w-full py-2.5 rounded-xl bg-[#1F2229] hover:bg-[#2A2E37] text-[#F5F5F5] font-semibold text-sm border border-[#2E323C] transition-colors cursor-pointer"
             >
               Close
             </button>

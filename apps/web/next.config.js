@@ -13,6 +13,20 @@ const nextConfig = {
       },
     ],
   },
+  // Apply 24-hour public caching for large GLB assets served from /models/*
+  async headers() {
+    return [
+      {
+        source: '/models/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=86400',
+          },
+        ],
+      },
+    ];
+  },
   // Proxy /api/* and /models/* to the backend API server.
   // This enables single-tunnel phone AR testing without 404s for uploaded 3D assets.
   async rewrites() {

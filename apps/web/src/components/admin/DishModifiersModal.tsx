@@ -89,7 +89,7 @@ export default function DishModifiersModal({
   if (!isOpen || !dish) return null;
 
   // Unattached groups available to link
-  const attachedGroupIds = new Set(attachedGroups.map((a) => a.modifierGroupId || a.modifierGroup?.id));
+  const attachedGroupIds = new Set(attachedGroups.map((a) => a.modifierGroupId || a.modifierGroup?.id || a.id));
   const unattachedGroups = allRestaurantGroups.filter((g) => !attachedGroupIds.has(g.id));
 
   // Handle Attach

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Heart,
@@ -43,6 +43,13 @@ export default function FoodCard({
   const [isFavorite, setIsFavorite] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isAndroid, setIsAndroid] = useState(false);
+
+  useEffect(() => {
+    if (typeof navigator !== 'undefined') {
+      setIsAndroid(/Android/i.test(navigator.userAgent || ''));
+    }
+  }, []);
 
   const available = item.available !== false;
   const hasModifiers = Boolean(
@@ -144,11 +151,11 @@ export default function FoodCard({
             </span>
           )}
 
-          {/* 3D / AR Badge */}
+          {/* 3D / AR Badge (AR shown only on Android) */}
           {(item.hasAr || !!item.modelUrl) && (
             <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-black/80 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-400 backdrop-blur-md shadow-lg transition-transform duration-300 group-hover:scale-105">
               <Box className="h-3 w-3 text-amber-400 animate-pulse" />
-              <span>3D / AR</span>
+              <span>{isAndroid ? '3D / AR' : '3D View'}</span>
             </span>
           )}
 

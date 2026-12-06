@@ -209,6 +209,7 @@ export default function CheckoutPage() {
                             cartItem.selectedModifiers && cartItem.selectedModifiers.length > 0
                                 ? cartItem.selectedModifiers.map((m) => ({
                                     optionId: m.optionId,
+                                    ...(m.modifierGroupId && { modifierGroupId: m.modifierGroupId }),
                                     action: m.action,
                                     quantity: m.quantity || 1,
                                 }))

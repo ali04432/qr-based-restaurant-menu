@@ -6,11 +6,12 @@ import { z } from 'zod';
 // ============================================================
 
 // Modifier selection sent by customer or waiter.
-// Server will verify the option and calculate its actual price.
+// Server will verify the option, group link, and calculate its actual price.
 export const modifierSelectionSchema = z.object({
   optionId: z.string().min(1, 'Modifier option ID is required'),
+  modifierGroupId: z.string().min(1).optional(),
   action: z.enum(['ADD', 'REMOVE', 'SELECT']),
-  quantity: z.number().int().min(1).max(20).default(1),
+  quantity: z.number().int().min(1, 'Modifier quantity must be at least 1').max(20).default(1),
 });
 
 export type ModifierSelectionInput = z.infer<

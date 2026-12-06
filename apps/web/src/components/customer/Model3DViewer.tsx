@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import QRCode from 'qrcode';
 import {
   Box,
   Eye,
@@ -14,42 +13,26 @@ import {
   X,
   Smartphone,
   RefreshCw,
-  QrCode,
-  ShieldAlert,
   ZoomIn,
   ZoomOut,
-  Scan,
-  Layers,
-  HelpCircle,
-  ChevronDown,
 } from 'lucide-react';
 
 import {
   detectArCapabilities,
   ArResolution,
-  ArMode,
   getPlatformDetails,
 } from '../../utils/arDetection';
-import MarkerArModal from './MarkerArModal';
-import HiroMarkerModal from './HiroMarkerModal';
 
 // ============================================================
-// Model3DViewer — Production Cross-Platform AR/3D Component
-// Priority AR Engine:
-// 1. Android Google Scene Viewer / WebXR
-// 2. Apple Quick Look (USDZ)
-// 3. Marker-based WebAR (AR.js Hiro pattern)
-// 4. Interactive 360° 3D Viewer Fallback
+// Model3DViewer — Cross-Platform 3D GLB Viewer + Android-Only AR
+// - iPhone / iOS: Full interactive 3D GLB viewer, NO AR.
+// - Android: Full interactive 3D GLB viewer + Android AR using the exact same GLB.
+// - Desktop: Full interactive 3D GLB viewer, NO AR or QR fallback.
 // ============================================================
 
-// Track the model-viewer import state at module level so multiple
-// component instances coordinate rather than racing.
 let mvImportState: 'idle' | 'loading' | 'ready' | 'error' = 'idle';
 let mvImportPromise: Promise<void> | null = null;
 
-/**
- * Safely checks if <model-viewer> is registered in the custom elements registry.
- */
 function isModelViewerDefined(): boolean {
   return (
     typeof window !== 'undefined' &&
@@ -58,9 +41,6 @@ function isModelViewerDefined(): boolean {
   );
 }
 
-/**
- * Loads the @google/model-viewer custom element safely exactly once.
- */
 function ensureModelViewerLoaded(): Promise<void> {
   if (typeof window === 'undefined') {
     return Promise.resolve();
@@ -93,7 +73,10 @@ function ensureModelViewerLoaded(): Promise<void> {
         await Promise.race([
           customElements.whenDefined('model-viewer'),
           new Promise((_, reject) =>
-            setTimeout(() => reject(new Error('Timeout waiting for <model-viewer> custom element definition')), 10000)
+            setTimeout(
+              () => reject(new Error('Timeout waiting for <model-viewer> custom element definition')),
+              15000
+            )
           ),
         ]);
       }
@@ -109,6 +92,32 @@ function ensureModelViewerLoaded(): Promise<void> {
   })();
 
   return mvImportPromise;
+}
+
+type ModelViewerElement = HTMLElement & {
+  canActivateAR?: boolean;
+  activateAR?: () => Promise<void> | void;
+  loaded?: boolean;
+  modelIsVisible?: boolean;
+  dismissPoster?: () => void;
+  cameraOrbit?: string;
+  minCameraOrbit?: string;
+  maxCameraOrbit?: string;
+  cameraTarget?: string;
+  fieldOfView?: string;
+  jumpCameraToGoal?: () => void;
+  zoom?: (keyPresses: number) => void;
+  getDimensions?: () => { x: number; y: number; z: number };
+  getBoundingBoxCenter?: () => { x: number; y: number; z: number };
+  removeAttribute: (qualifiedName: string) => void;
+};
+
+interface ComputedFraming {
+  orbit: string;
+  target: string;
+  fov: string;
+  minOrbit: string;
+  maxOrbit: string;
 }
 
 interface Model3DViewerProps {
@@ -143,6 +152,8 @@ const ctrlBtn: React.CSSProperties = {
   transition: 'all 0.2s ease',
 };
 
+const STALL_TIMEOUT_MS = 45000;
+
 export default function Model3DViewer({
   modelUrl,
   iosModelUrl,
@@ -153,27 +164,23 @@ export default function Model3DViewer({
   heightCm,
   depthCm,
   portionLabel,
-  fixedArScale = true,
+  fixedArScale = false,
   isSample = false,
   onEvent,
   compact = false,
   defaultMode = 'preview',
 }: Model3DViewerProps) {
-  const modelViewerRef = useRef<(HTMLElement & {
-    canActivateAR?: boolean;
-    activateAR?: () => void;
-    loaded?: boolean;
-    modelIsVisible?: boolean;
-    dismissPoster?: () => void;
-    cameraOrbit?: string;
-    cameraTarget?: string;
-    fieldOfView?: string;
-    jumpCameraToGoal?: () => void;
-    zoom?: (keyPresses: number) => void;
-  }) | null>(null);
+  const modelViewerRef = useRef<ModelViewerElement | null>(null);
   const cleanupListenersRef = useRef<(() => void) | null>(null);
+  const framingRef = useRef<ComputedFraming>({
+    orbit: '0deg 55deg 135%',
+    target: 'auto auto auto',
+    fov: '32deg',
+    minOrbit: 'auto auto 80%',
+    maxOrbit: 'auto auto 300%',
+  });
+  const pendingArLaunchRef = useRef(false);
 
-  // Stable references for props/callbacks
   const onEventRef = useRef(onEvent);
   onEventRef.current = onEvent;
   const modelUrlRef = useRef(modelUrl);
@@ -181,26 +188,17 @@ export default function Model3DViewer({
 
   const [mvLoaded, setMvLoaded] = useState(() => isModelViewerDefined());
   const [modelReady, setModelReady] = useState(false);
+  const [loadProgress, setLoadProgress] = useState<number>(0);
   const [loadError, setLoadError] = useState(false);
   const [viewMode, setViewMode] = useState<'preview' | '3d'>(defaultMode);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showDims, setShowDims] = useState(false);
   const [arAvailable, setArAvailable] = useState(false);
-  const [arStatus, setArStatus] = useState<'unknown' | 'available' | 'unavailable'>('unknown');
   const [platform, setPlatform] = useState(() => getPlatformDetails());
   const [arResolution, setArResolution] = useState<ArResolution | null>(null);
-  const [showQrModal, setShowQrModal] = useState(false);
-  const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string | null>(null);
-  const [qrEncodedUrl, setQrEncodedUrl] = useState<string>('');
-  const [permissionError, setPermissionError] = useState(false);
+  const [arUnsupportedNotice, setArUnsupportedNotice] = useState<string | null>(null);
   const [retryKey, setRetryKey] = useState(0);
 
-  // Cross-platform Marker AR states
-  const [isMarkerArOpen, setIsMarkerArOpen] = useState(false);
-  const [showHiroGuide, setShowHiroGuide] = useState(false);
-  const [showArMenu, setShowArMenu] = useState(false);
-
-  // Sample model verification
   const isSampleModel =
     isSample ||
     modelUrl?.includes('avocado.glb') ||
@@ -210,14 +208,85 @@ export default function Model3DViewer({
   const hasDims = Boolean(widthCm || heightCm || depthCm);
   const dimStr = [widthCm, heightCm, depthCm].filter(Boolean).map(Number).join(' × ');
 
-  // Platform and Capability Detection
+  // Android-only AR visibility flag
+  const isAndroid = platform.isAndroid;
+  const showAndroidArButton = isAndroid && arAvailable;
+
+  // Frame the complete 3D food model cleanly within any mobile or desktop viewport
+  // without altering original geometry or scale.
+  const frameCompleteModel = useCallback((el: ModelViewerElement | null, resetOrbit: boolean) => {
+    if (!el || typeof el.getDimensions !== 'function' || typeof el.getBoundingBoxCenter !== 'function') {
+      return;
+    }
+
+    try {
+      const dims = el.getDimensions();
+      const center = el.getBoundingBoxCenter();
+      if (!dims || (dims.x === 0 && dims.y === 0 && dims.z === 0)) {
+        return;
+      }
+
+      const radius = Math.sqrt(dims.x * dims.x + dims.y * dims.y + dims.z * dims.z) / 2;
+      if (!Number.isFinite(radius) || radius <= 0) {
+        return;
+      }
+
+      const width = Math.max(el.clientWidth || 400, 200);
+      const height = Math.max(el.clientHeight || 320, 200);
+      const aspect = width / height;
+
+      const fovDeg = aspect < 1 ? 36 : 30;
+      const vHalfRad = (fovDeg * Math.PI) / 360;
+      const hHalfRad = Math.atan(Math.tan(vHalfRad) * aspect);
+
+      const distV = radius / Math.sin(vHalfRad);
+      const distH = radius / Math.sin(Math.max(hHalfRad, 0.1));
+      const framingDist = Math.max(distV, distH) * 1.24;
+
+      const minDist = Math.max(radius * 1.15, framingDist * 0.45);
+      const maxDist = Math.max(framingDist * 2.8, radius * 6);
+
+      const targetStr = `${center.x.toFixed(4)}m ${center.y.toFixed(4)}m ${center.z.toFixed(4)}m`;
+      const orbitStr = `0deg 55deg ${framingDist.toFixed(3)}m`;
+      const minOrbitStr = `auto auto ${minDist.toFixed(3)}m`;
+      const maxOrbitStr = `auto auto ${maxDist.toFixed(3)}m`;
+      const fovStr = `${fovDeg}deg`;
+
+      framingRef.current = {
+        orbit: orbitStr,
+        target: targetStr,
+        fov: fovStr,
+        minOrbit: minOrbitStr,
+        maxOrbit: maxOrbitStr,
+      };
+
+      el.cameraTarget = targetStr;
+      el.fieldOfView = fovStr;
+      el.minCameraOrbit = minOrbitStr;
+      el.maxCameraOrbit = maxOrbitStr;
+
+      if (resetOrbit) {
+        el.cameraOrbit = orbitStr;
+        el.jumpCameraToGoal?.();
+      }
+    } catch (err) {
+      console.warn('[Model3DViewer] Unable to calculate bounding framing:', err);
+    }
+  }, []);
+
+  // Platform & Android-only AR capability detection + lazy @google/model-viewer import
   useEffect(() => {
-    setPlatform(getPlatformDetails());
+    const detected = getPlatformDetails();
+    setPlatform(detected);
+    setArAvailable(false);
+    setArUnsupportedNotice(null);
+
     detectArCapabilities({ modelUrl, iosModelUrl }).then((res) => {
       setArResolution(res);
-      if (res.availableModes.some((m) => m === 'scene-viewer' || m === 'quick-look' || m === 'marker-webar')) {
+      if (res.platform.isAndroid && res.availableModes.includes('scene-viewer')) {
         setArAvailable(true);
-        setArStatus('available');
+      } else {
+        setArAvailable(false);
       }
     });
 
@@ -250,29 +319,33 @@ export default function Model3DViewer({
   }, [retryKey, modelUrl, iosModelUrl]);
 
   const checkAr = useCallback(() => {
+    if (!platform.isAndroid) {
+      setArAvailable(false);
+      return;
+    }
     const mv = modelViewerRef.current;
     if (mv && typeof mv.canActivateAR !== 'undefined') {
-      const can = !!mv.canActivateAR;
-      if (can) {
+      if (mv.canActivateAR) {
         setArAvailable(true);
-        setArStatus('available');
       }
     }
-  }, []);
+  }, [platform.isAndroid]);
 
   const checkArRef = useRef(checkAr);
   checkArRef.current = checkAr;
 
-  // Camera view controls: Reset view, Zoom in, Zoom out
+  // Camera view controls
   const handleResetView = useCallback(() => {
     const mv = modelViewerRef.current;
-    if (mv) {
-      mv.cameraOrbit = '0deg 75deg 105%';
-      mv.cameraTarget = 'auto auto auto';
-      mv.fieldOfView = 'auto';
+    if (!mv) return;
+    frameCompleteModel(mv, true);
+    if (!mv.cameraTarget || mv.cameraTarget === 'auto auto auto') {
+      mv.cameraOrbit = framingRef.current.orbit;
+      mv.cameraTarget = framingRef.current.target;
+      mv.fieldOfView = framingRef.current.fov;
       mv.jumpCameraToGoal?.();
     }
-  }, []);
+  }, [frameCompleteModel]);
 
   const handleZoomIn = useCallback(() => {
     const mv = modelViewerRef.current;
@@ -288,20 +361,26 @@ export default function Model3DViewer({
     }
   }, []);
 
-  // Stable callback ref attached directly to <model-viewer>
+  // Re-frame cleanly on viewport resize / orientation change
+  useEffect(() => {
+    if (!modelReady || !modelViewerRef.current || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+
+    const el = modelViewerRef.current;
+    const observer = new ResizeObserver(() => {
+      frameCompleteModel(el, true);
+    });
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [modelReady, isFullscreen, frameCompleteModel]);
+
+  // Attach listeners cleanly and dispose model resources on switch/unmount
   const handleModelViewerRef = useCallback(
-    (el: (HTMLElement & {
-      canActivateAR?: boolean;
-      activateAR?: () => void;
-      loaded?: boolean;
-      modelIsVisible?: boolean;
-      dismissPoster?: () => void;
-      cameraOrbit?: string;
-      cameraTarget?: string;
-      fieldOfView?: string;
-      jumpCameraToGoal?: () => void;
-      zoom?: (keyPresses: number) => void;
-    }) | null) => {
+    (el: ModelViewerElement | null) => {
       if (cleanupListenersRef.current) {
         cleanupListenersRef.current();
         cleanupListenersRef.current = null;
@@ -320,28 +399,83 @@ export default function Model3DViewer({
       }
 
       let handled = false;
+      let stallTimer: number | null = null;
+
+      const resetStallTimer = () => {
+        if (stallTimer !== null) {
+          window.clearTimeout(stallTimer);
+        }
+        stallTimer = window.setTimeout(() => {
+          if (!handled && !el.loaded && !el.modelIsVisible) {
+            console.warn('[Model3DViewer] Model load stalled after 45s of inactivity:', currentUrl);
+            handled = true;
+            setModelReady(false);
+            setLoadError(true);
+            onEventRef.current?.('ar.model.timeout');
+          }
+        }, STALL_TIMEOUT_MS);
+      };
+
+      const onProgress = (e: Event) => {
+        const totalProgress = Number((e as CustomEvent)?.detail?.totalProgress ?? 0);
+        if (Number.isFinite(totalProgress)) {
+          setLoadProgress(Math.min(100, Math.max(0, Math.round(totalProgress * 100))));
+        }
+        resetStallTimer();
+      };
 
       const onLoad = () => {
         if (handled) return;
         handled = true;
+        if (stallTimer !== null) {
+          window.clearTimeout(stallTimer);
+          stallTimer = null;
+        }
+        setLoadProgress(100);
         console.info('[Model3DViewer] Model loaded successfully:', currentUrl);
+        frameCompleteModel(el, true);
         setModelReady(true);
         setLoadError(false);
         checkArRef.current();
         onEventRef.current?.('ar.model.loaded');
+
+        if (pendingArLaunchRef.current && platform.isAndroid) {
+          pendingArLaunchRef.current = false;
+          if (el.canActivateAR && el.activateAR) {
+            try {
+              el.activateAR();
+              onEventRef.current?.('ar.session.started');
+            } catch {
+              setArUnsupportedNotice(
+                'Native AR is unavailable on this Android browser. You can continue using the full 3D viewer.'
+              );
+            }
+          } else {
+            setArUnsupportedNotice(
+              'AR View requires Google Play Services for AR or WebXR on Android. Full 3D viewing remains available.'
+            );
+          }
+        }
       };
 
       const onError = (e: Event) => {
         if (handled) return;
         handled = true;
+        if (stallTimer !== null) {
+          window.clearTimeout(stallTimer);
+          stallTimer = null;
+        }
+        pendingArLaunchRef.current = false;
         console.error('[Model3DViewer] Model failed to load:', currentUrl, (e as any)?.detail || e);
         setModelReady(false);
         setLoadError(true);
         onEventRef.current?.('ar.model.error');
       };
 
+      el.addEventListener('progress', onProgress);
       el.addEventListener('load', onLoad);
       el.addEventListener('error', onError);
+      resetStallTimer();
 
       if (el.loaded || el.modelIsVisible) {
         onLoad();
@@ -358,26 +492,23 @@ export default function Model3DViewer({
         }
       }, 250);
 
-      const timeout = window.setTimeout(() => {
-        window.clearInterval(interval);
-        if (!handled && !el.loaded && !el.modelIsVisible) {
-          console.warn('[Model3DViewer] Model load timed out after 15s:', currentUrl);
-          handled = true;
-          setModelReady(false);
-          setLoadError(true);
-          onEventRef.current?.('ar.model.timeout');
-        }
-      }, 15000);
-
       cleanupListenersRef.current = () => {
         handled = true;
         window.clearInterval(interval);
-        window.clearTimeout(timeout);
+        if (stallTimer !== null) {
+          window.clearTimeout(stallTimer);
+        }
+        el.removeEventListener('progress', onProgress);
         el.removeEventListener('load', onLoad);
         el.removeEventListener('error', onError);
+        try {
+          el.removeAttribute('src');
+        } catch {
+          // Safe cleanup when custom element already disconnected
+        }
       };
     },
-    []
+    [frameCompleteModel, platform.isAndroid]
   );
 
   useEffect(() => {
@@ -392,120 +523,62 @@ export default function Model3DViewer({
   useEffect(() => {
     setViewMode(defaultMode);
     setModelReady(false);
+    setLoadProgress(0);
     setLoadError(false);
+    setArUnsupportedNotice(null);
     setRetryKey(0);
+    pendingArLaunchRef.current = false;
   }, [modelUrl, defaultMode]);
 
   useEffect(() => {
-    if (!mvLoaded) return;
+    if (!mvLoaded || !platform.isAndroid) return;
     checkAr();
     const t = window.setTimeout(checkAr, 1200);
     return () => clearTimeout(t);
-  }, [mvLoaded, viewMode, checkAr]);
+  }, [mvLoaded, viewMode, platform.isAndroid, checkAr]);
 
-  // Generate mobile QR Code for desktop or cross-device scanning
-  const generateAndShowQrModal = useCallback(() => {
-    let targetUrl = '';
-    if (typeof window !== 'undefined') {
-      const pathnameAndSearch = window.location.pathname + window.location.search + window.location.hash;
-      const tunnelUrl = process.env.NEXT_PUBLIC_TUNNEL_URL?.trim();
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
-
-      if (tunnelUrl && !tunnelUrl.includes('localhost') && !tunnelUrl.includes('127.0.0.1')) {
-        targetUrl = `${tunnelUrl.replace(/\/$/, '')}${pathnameAndSearch}`;
-      } else if (appUrl && !appUrl.includes('localhost') && !appUrl.includes('127.0.0.1')) {
-        targetUrl = `${appUrl.replace(/\/$/, '')}${pathnameAndSearch}`;
-      } else {
-        targetUrl = window.location.href;
-      }
+  // Android-only AR launcher (passes the exact same GLB file used by the 3D viewer)
+  const handleLaunchAndroidAr = useCallback(() => {
+    if (!platform.isAndroid) {
+      return;
     }
 
-    setQrEncodedUrl(targetUrl);
-
-    QRCode.toDataURL(targetUrl, {
-      width: 260,
-      margin: 2,
-      color: { dark: '#000000', light: '#ffffff' },
-    })
-      .then((url) => {
-        setQrCodeDataUrl(url);
-        setShowQrModal(true);
-        onEventRef.current?.('ar.qr_modal.opened');
-      })
-      .catch(() => {
-        setShowQrModal(true);
-      });
-  }, []);
-
-  // Priority Cross-Platform AR Dispatcher:
-  // 1. Android Scene Viewer / WebXR
-  // 2. Apple Quick Look (USDZ)
-  // 3. Marker-Based WebAR
-  // 4. Desktop Mobile QR Modal
-  const handleLaunchAr = useCallback((explicitMode?: ArMode) => {
-    setPermissionError(false);
-    setShowArMenu(false);
+    setArUnsupportedNotice(null);
     onEventRef.current?.('ar.viewer.opened');
 
-    // If explicit Marker AR requested:
-    if (explicitMode === 'marker-webar') {
-      setIsMarkerArOpen(true);
-      onEventRef.current?.('ar.marker.launched');
+    if (viewMode !== '3d') {
+      pendingArLaunchRef.current = true;
+      setViewMode('3d');
       return;
     }
 
-    // iOS Quick Look:
-    if ((explicitMode === 'quick-look' || (!explicitMode && platform.isIOS)) && iosModelUrl) {
-      const a = document.createElement('a');
-      a.setAttribute('rel', 'ar');
-      a.setAttribute('href', iosModelUrl);
-      const img = document.createElement('img');
-      img.alt = name;
-      a.appendChild(img);
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      onEventRef.current?.('ar.quicklook.launched');
-      return;
-    }
-
-    // Android Scene Viewer / WebXR via model-viewer:
-    if (
-      (explicitMode === 'scene-viewer' || (!explicitMode && platform.isAndroid)) &&
-      modelViewerRef.current?.canActivateAR &&
-      modelViewerRef.current?.activateAR
-    ) {
+    const mv = modelViewerRef.current;
+    if (mv?.canActivateAR && mv?.activateAR) {
       try {
-        modelViewerRef.current.activateAR();
+        mv.activateAR();
         onEventRef.current?.('ar.session.started');
         return;
       } catch (err) {
-        console.warn('[Model3DViewer] Native AR launch error:', err);
-        // Fallback to Marker AR if native activation fails
-        if (arResolution?.capabilities.markerAr) {
-          setIsMarkerArOpen(true);
-          return;
-        }
-        setPermissionError(true);
-        return;
+        console.warn('[Model3DViewer] Android AR activation error:', err);
       }
     }
 
-    // Fallback for mobile browsers without native AR (or Firefox / other engines):
-    if (platform.isMobile && arResolution?.capabilities.markerAr) {
-      setIsMarkerArOpen(true);
-      onEventRef.current?.('ar.marker.launched');
-      return;
+    if (!arResolution?.capabilities.sceneViewer && !arResolution?.capabilities.webxrAr) {
+      setArUnsupportedNotice(
+        'Native AR is not supported on this Android device or browser. You can continue viewing the full 3D model.'
+      );
+    } else {
+      setArUnsupportedNotice(
+        'Google Scene Viewer / WebXR could not start on this browser. Please open in Chrome on a supported Android device.'
+      );
     }
+  }, [platform.isAndroid, viewMode, arResolution]);
 
-    // Desktop or non-mobile environment: show QR code modal
-    generateAndShowQrModal();
-  }, [platform, iosModelUrl, name, arResolution, generateAndShowQrModal]);
-
-  // Genuine Retry handler
+  // Explicit cache-bypass retry only when user retries after error
   const handleRetry = useCallback(() => {
     setLoadError(false);
     setModelReady(false);
+    setLoadProgress(0);
     if (mvImportState === 'error') {
       mvImportState = 'idle';
       mvImportPromise = null;
@@ -513,9 +586,6 @@ export default function Model3DViewer({
     setRetryKey((k) => k + 1);
   }, []);
 
-  const arButtonShown = arAvailable || (platform.isIOS && !!iosModelUrl) || !platform.isMobile;
-
-  // Sample Model Badge
   const SampleBadge = () =>
     !isSampleModel ? null : (
       <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-[11px] font-bold text-amber-300 backdrop-blur-md shadow-sm">
@@ -524,7 +594,6 @@ export default function Model3DViewer({
       </div>
     );
 
-  // Dish Dimensions Badge
   const DimBadge = () =>
     !hasDims ? null : (
       <div className="absolute bottom-3 left-3 z-20 rounded-xl border border-amber-500/30 bg-black/75 px-3 py-2 text-xs font-semibold text-amber-400 backdrop-blur-md shadow-md">
@@ -534,7 +603,6 @@ export default function Model3DViewer({
       </div>
     );
 
-  // Core <model-viewer> renderer
   const renderModelViewer = (fullH: boolean) => {
     const style: React.CSSProperties = {
       width: '100%',
@@ -585,7 +653,7 @@ export default function Model3DViewer({
           <AlertTriangle className="h-10 w-10 text-rose-400/80" />
           <div className="text-sm font-semibold text-white">Failed to load 3D model</div>
           <p className="text-xs text-slate-400 max-w-xs">
-            The 3D model file could not be rendered or is temporarily unreachable.
+            The 3D model file could not be rendered or your connection timed out while downloading.
           </p>
           <button
             onClick={handleRetry}
@@ -617,10 +685,21 @@ export default function Model3DViewer({
               justifyContent: 'center',
               flexDirection: 'column',
               gap: 12,
+              padding: 24,
             }}
           >
             <div className="h-8 w-8 animate-spin rounded-full border-3 border-amber-500 border-t-transparent shadow-lg" />
-            <span className="text-xs font-semibold text-slate-300">Loading 3D Food Model…</span>
+            <span className="text-xs font-semibold text-slate-300">
+              {loadProgress > 0 && loadProgress < 100
+                ? `Loading 3D Food Model… ${loadProgress}%`
+                : 'Loading 3D Food Model…'}
+            </span>
+            <div className="w-44 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div
+                className="h-full bg-amber-400 transition-all duration-200"
+                style={{ width: `${Math.max(loadProgress, 8)}%` }}
+              />
+            </div>
           </div>
         )}
 
@@ -631,28 +710,29 @@ export default function Model3DViewer({
             key={`${modelUrl}-${retryKey}`}
             ref={handleModelViewerRef}
             src={effectiveSrc}
-            ios-src={iosModelUrl || undefined}
             alt={`3D realistic model of ${name}`}
             camera-controls
             auto-rotate
             rotation-per-second="25deg"
             auto-rotate-delay="0"
             touch-action="pan-y"
+            interaction-prompt="none"
             interpolation-decay="150"
-            min-camera-orbit="auto auto 50%"
-            max-camera-orbit="auto auto 220%"
-            camera-orbit="0deg 75deg 105%"
+            bounds="tight"
+            camera-orbit="0deg 55deg 135%"
+            min-camera-orbit="auto auto 80%"
+            max-camera-orbit="auto auto 300%"
             environment-image="neutral"
             shadow-intensity="1.5"
             shadow-softness="0.75"
             exposure="1.05"
             tone-mapping="commerce"
-            ar
-            ar-modes="webxr scene-viewer quick-look"
+            ar={isAndroid ? true : undefined}
+            ar-modes={isAndroid ? 'webxr scene-viewer' : undefined}
             ar-scale={fixedArScale ? 'fixed' : 'auto'}
             ar-placement="floor"
-            xr-environment
-            loading="eager"
+            xr-environment={isAndroid ? true : undefined}
+            loading="lazy"
             reveal="auto"
             style={style}
             scale={`${scale} ${scale} ${scale}`}
@@ -662,7 +742,6 @@ export default function Model3DViewer({
     );
   };
 
-  // Compact trigger (used inside cards/summaries)
   if (compact) {
     return (
       <button
@@ -679,7 +758,6 @@ export default function Model3DViewer({
     );
   }
 
-  // Fullscreen modal
   if (isFullscreen) {
     return (
       <div className="fixed inset-0 z-[9999] flex flex-col bg-slate-950/98">
@@ -718,9 +796,9 @@ export default function Model3DViewer({
             >
               <ZoomOut size={16} />
             </button>
-            {arButtonShown && (
+            {showAndroidArButton && (
               <button
-                onClick={() => handleLaunchAr()}
+                onClick={handleLaunchAndroidAr}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-400 transition hover:bg-emerald-500/25"
               >
                 <Camera className="h-4 w-4" />
@@ -746,8 +824,8 @@ export default function Model3DViewer({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-[24px] border border-[var(--border-color)] bg-[var(--bg-card)] shadow-xl">
-      {/* ── PREVIEW MODE (Photo view with 3D and AR action buttons) ── */}
+    <div className="relative w-full overflow-hidden rounded-[24px] border border-[var(--border-color)] bg-[var(--bg-card)] shadow-xl">
+      {/* ── PREVIEW MODE ── */}
       {viewMode === 'preview' && (
         <div className="relative aspect-[4/3] min-h-[300px]">
           {previewImage ? (
@@ -758,16 +836,11 @@ export default function Model3DViewer({
             </div>
           )}
 
-          {/* Vignette overlay */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
-          {/* Sample Badge */}
           <SampleBadge />
-
-          {/* Real dimensions badge */}
           {hasDims && <DimBadge />}
 
-          {/* Action Button Bar */}
           <div className="absolute bottom-3 right-3 z-20 flex flex-wrap items-center gap-2">
             <button
               onClick={() => {
@@ -781,67 +854,16 @@ export default function Model3DViewer({
               <span>View in 3D (360°)</span>
             </button>
 
-            {/* View on My Table (AR) Button with Options */}
-            <div className="relative inline-flex items-center">
+            {showAndroidArButton && (
               <button
-                onClick={() => handleLaunchAr()}
+                onClick={handleLaunchAndroidAr}
                 aria-label={`View ${name} on My Table in Augmented Reality`}
-                className="inline-flex items-center gap-2 rounded-l-xl border border-emerald-500/50 bg-emerald-500/20 px-3.5 py-2.5 text-xs font-bold text-emerald-300 backdrop-blur-md shadow-lg transition hover:bg-emerald-500/30 hover:border-emerald-400"
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/50 bg-emerald-500/20 px-3.5 py-2.5 text-xs font-bold text-emerald-300 backdrop-blur-md shadow-lg transition hover:bg-emerald-500/30 hover:border-emerald-400"
               >
                 <Camera className="h-4 w-4" />
                 <span>View on My Table (AR)</span>
               </button>
-              <button
-                onClick={() => setShowArMenu((v) => !v)}
-                aria-label="AR Modes options"
-                title="Select AR Mode"
-                className="inline-flex items-center justify-center rounded-r-xl border border-l-0 border-emerald-500/50 bg-emerald-500/20 px-2 py-2.5 text-xs font-bold text-emerald-300 backdrop-blur-md shadow-lg transition hover:bg-emerald-500/30"
-              >
-                <ChevronDown className="h-3.5 w-3.5" />
-              </button>
-
-              {/* AR Modes Dropdown */}
-              {showArMenu && (
-                <div className="absolute bottom-full right-0 mb-2 w-64 rounded-2xl border border-slate-700 bg-slate-900/95 p-2 shadow-2xl backdrop-blur-md z-30">
-                  <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Choose AR Experience
-                  </div>
-                  <button
-                    onClick={() => handleLaunchAr(platform.isIOS ? 'quick-look' : 'scene-viewer')}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-white transition hover:bg-slate-800"
-                  >
-                    <Camera className="h-4 w-4 text-emerald-400 shrink-0" />
-                    <div>
-                      <div>Surface AR (Real Table)</div>
-                      <div className="text-[10px] text-slate-400">Scene Viewer / Apple Quick Look</div>
-                    </div>
-                  </button>
-                  <button
-                    onClick={() => handleLaunchAr('marker-webar')}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-white transition hover:bg-slate-800"
-                  >
-                    <Scan className="h-4 w-4 text-[var(--accent-gold)] shrink-0" />
-                    <div>
-                      <div>Marker WebAR</div>
-                      <div className="text-[10px] text-slate-400">In-browser camera tracking (Hiro)</div>
-                    </div>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setShowArMenu(false);
-                      setShowHiroGuide(true);
-                    }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-300 transition hover:bg-slate-800"
-                  >
-                    <HelpCircle className="h-4 w-4 text-slate-400 shrink-0" />
-                    <div>
-                      <div>Hiro Marker Guide</div>
-                      <div className="text-[10px] text-slate-500">Display or print target pattern</div>
-                    </div>
-                  </button>
-                </div>
-              )}
-            </div>
+            )}
           </div>
         </div>
       )}
@@ -852,10 +874,8 @@ export default function Model3DViewer({
           <div className="relative bg-[#07090e]">
             {renderModelViewer(false)}
 
-            {/* Sample Badge */}
             <SampleBadge />
 
-            {/* Top-right overlay controls */}
             <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
               <button
                 onClick={handleResetView}
@@ -913,7 +933,6 @@ export default function Model3DViewer({
               )}
             </div>
 
-            {/* Dimension info floating panel */}
             {showDims && hasDims && (
               <div className="absolute top-12 left-3 right-16 z-30 rounded-xl border border-amber-500/30 bg-black/90 p-3.5 backdrop-blur-md shadow-xl text-left">
                 <div className="text-[10px] uppercase tracking-wider text-amber-400 font-bold mb-1">
@@ -928,86 +947,37 @@ export default function Model3DViewer({
               </div>
             )}
 
-            {/* Bottom-right AR trigger in 3D mode */}
-            <div className="absolute bottom-3 right-3 z-20 flex items-center">
-              <button
-                onClick={() => handleLaunchAr()}
-                aria-label="View on My Table (AR)"
-                className="inline-flex items-center gap-2 rounded-l-xl border border-emerald-500/50 bg-black/85 px-4 py-2.5 text-xs font-bold text-emerald-300 backdrop-blur-md shadow-xl transition hover:bg-emerald-500/20"
-              >
-                <Camera className="h-4 w-4" />
-                <span>View on My Table (AR)</span>
-              </button>
-              <button
-                onClick={() => setShowArMenu((v) => !v)}
-                aria-label="AR Modes options"
-                title="Select AR Mode"
-                className="inline-flex items-center justify-center rounded-r-xl border border-l-0 border-emerald-500/50 bg-black/85 px-2 py-2.5 text-xs font-bold text-emerald-300 backdrop-blur-md shadow-xl transition hover:bg-emerald-500/20"
-              >
-                <ChevronDown className="h-3.5 w-3.5" />
-              </button>
-
-              {/* AR Modes Dropdown */}
-              {showArMenu && (
-                <div className="absolute bottom-full right-0 mb-2 w-64 rounded-2xl border border-slate-700 bg-slate-900/95 p-2 shadow-2xl backdrop-blur-md z-30">
-                  <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Choose AR Experience
-                  </div>
-                  <button
-                    onClick={() => handleLaunchAr(platform.isIOS ? 'quick-look' : 'scene-viewer')}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-white transition hover:bg-slate-800"
-                  >
-                    <Camera className="h-4 w-4 text-emerald-400 shrink-0" />
-                    <div>
-                      <div>Surface AR (Real Table)</div>
-                      <div className="text-[10px] text-slate-400">Scene Viewer / Apple Quick Look</div>
-                    </div>
-                  </button>
-                  <button
-                    onClick={() => handleLaunchAr('marker-webar')}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-white transition hover:bg-slate-800"
-                  >
-                    <Scan className="h-4 w-4 text-[var(--accent-gold)] shrink-0" />
-                    <div>
-                      <div>Marker WebAR</div>
-                      <div className="text-[10px] text-slate-400">In-browser camera tracking (Hiro)</div>
-                    </div>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setShowArMenu(false);
-                      setShowHiroGuide(true);
-                    }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-300 transition hover:bg-slate-800"
-                  >
-                    <HelpCircle className="h-4 w-4 text-slate-400 shrink-0" />
-                    <div>
-                      <div>Hiro Marker Guide</div>
-                      <div className="text-[10px] text-slate-500">Display or print target pattern</div>
-                    </div>
-                  </button>
-                </div>
-              )}
-            </div>
+            {/* Android-Only AR Trigger */}
+            {showAndroidArButton && (
+              <div className="absolute bottom-3 right-3 z-20 flex items-center">
+                <button
+                  onClick={handleLaunchAndroidAr}
+                  aria-label="View on My Table (AR)"
+                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/50 bg-black/85 px-4 py-2.5 text-xs font-bold text-emerald-300 backdrop-blur-md shadow-xl transition hover:bg-emerald-500/20"
+                >
+                  <Camera className="h-4 w-4" />
+                  <span>View on My Table (AR)</span>
+                </button>
+              </div>
+            )}
 
             {hasDims && !showDims && <DimBadge />}
           </div>
 
-          {/* AR Capability / Instructions Footer Bar */}
           <div className="flex items-center justify-between border-t border-slate-800 bg-slate-950 px-4 py-2.5 text-xs">
             <div className="flex items-center gap-2">
-              {arStatus === 'available' ? (
+              {showAndroidArButton ? (
                 <>
                   <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
                   <span className="text-emerald-400 font-medium">
-                    AR Ready (Surface & Marker) — tap "View on My Table" to preview in AR
+                    AR Ready on Android — drag to rotate 360° or tap "View on My Table (AR)"
                   </span>
                 </>
               ) : (
                 <>
                   <Smartphone className="h-4 w-4 text-amber-400 shrink-0" />
                   <span className="text-slate-400">
-                    Drag to rotate 360° • Scroll / Pinch to zoom • Tap "View on My Table" for AR
+                    Drag to rotate 360° • Pinch / Scroll to zoom • Interactive 3D Preview
                   </span>
                 </>
               )}
@@ -1020,118 +990,20 @@ export default function Model3DViewer({
         </div>
       )}
 
-      {/* ── PERMISSION ERROR TOAST ── */}
-      {permissionError && (
-        <div className="m-3 flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
-          <ShieldAlert className="h-4 w-4 shrink-0 text-rose-400" />
-          <span>Camera access was declined. Enable camera permissions in your mobile browser settings to use AR.</span>
+      {/* Graceful Android AR Fallback Notice (only shown on Android if AR fails to launch) */}
+      {arUnsupportedNotice && isAndroid && (
+        <div className="m-3 flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+          <span>{arUnsupportedNotice}</span>
           <button
-            onClick={() => setPermissionError(false)}
-            className="ml-auto text-rose-400 hover:text-white"
+            onClick={() => setArUnsupportedNotice(null)}
+            className="ml-auto text-amber-300 hover:text-white"
+            aria-label="Dismiss AR notice"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
       )}
-
-      {/* ── DESKTOP QR CODE & AR CHOOSER MODAL ── */}
-      {showQrModal && (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
-              <div className="flex items-center gap-2 font-bold text-white text-sm">
-                <QrCode className="h-5 w-5 text-emerald-400" />
-                <span>Experience in AR on Your Phone</span>
-              </div>
-              <button
-                onClick={() => setShowQrModal(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white transition"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <p className="text-xs text-slate-300 mb-4">
-              Point your smartphone camera at this QR code to view <strong className="text-white">{name}</strong> right on your dining table in Augmented Reality.
-            </p>
-
-            {qrCodeDataUrl ? (
-              <div className="inline-block rounded-2xl bg-white p-3 shadow-inner">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={qrCodeDataUrl}
-                  alt="Scan for Mobile AR"
-                  className="h-52 w-52 rounded-lg object-contain"
-                />
-              </div>
-            ) : (
-              <div className="h-52 w-52 flex items-center justify-center mx-auto text-xs text-slate-500">
-                Generating QR code…
-              </div>
-            )}
-
-            <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-slate-400">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-              <span>Works directly in Safari (iOS) and Chrome (Android)</span>
-            </div>
-
-            {/* Desktop Webcam Marker AR option */}
-            <div className="mt-4 pt-3 border-t border-slate-800/80">
-              <button
-                onClick={() => {
-                  setShowQrModal(false);
-                  setIsMarkerArOpen(true);
-                }}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/10 py-2.5 text-xs font-bold text-[var(--accent-gold)] transition hover:bg-[var(--accent-gold)]/20"
-              >
-                <Scan className="h-4 w-4" />
-                <span>Try Marker AR with Webcam</span>
-              </button>
-            </div>
-
-            {qrEncodedUrl && (
-              <div className="mt-3 rounded-lg bg-slate-950/70 p-2 border border-slate-800 text-left">
-                <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-0.5">Encoded URL</span>
-                <span className="text-[11px] font-mono text-emerald-400 break-all select-all block">{qrEncodedUrl}</span>
-              </div>
-            )}
-
-            {qrEncodedUrl && (qrEncodedUrl.includes('localhost') || qrEncodedUrl.includes('127.0.0.1')) && (
-              <div className="mt-2 rounded-lg bg-amber-950/40 border border-amber-800/60 p-2 text-left">
-                <p className="text-[10px] text-amber-300 leading-tight">
-                  <span className="font-bold">⚠️ Scanning on phone?</span> Because this URL uses localhost, set <code className="bg-amber-900/40 px-1 py-0.5 rounded text-[9px] text-amber-200">NEXT_PUBLIC_TUNNEL_URL</code> in your <code className="bg-amber-900/40 px-1 py-0.5 rounded text-[9px] text-amber-200">.env</code> to your public HTTPS tunnel URL (e.g. Cloudflare or ngrok).
-                </p>
-              </div>
-            )}
-
-            <button
-              onClick={() => setShowQrModal(false)}
-              className="mt-4 w-full rounded-xl bg-slate-800 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-700 transition"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* ── MARKER-BASED WEBAR MODAL ── */}
-      <MarkerArModal
-        isOpen={isMarkerArOpen}
-        onClose={() => setIsMarkerArOpen(false)}
-        modelUrl={modelUrl}
-        name={name}
-        scale={scale}
-        widthCm={widthCm}
-        heightCm={heightCm}
-        depthCm={depthCm}
-        onEvent={onEvent}
-      />
-
-      {/* ── HIRO MARKER GUIDE MODAL ── */}
-      <HiroMarkerModal
-        isOpen={showHiroGuide}
-        onClose={() => setShowHiroGuide(false)}
-      />
     </div>
   );
 }

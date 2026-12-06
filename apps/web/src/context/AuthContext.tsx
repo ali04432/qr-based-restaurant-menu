@@ -9,7 +9,7 @@ interface AuthContextState {
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (credentials: LoginInput) => Promise<void>;
+  login: (credentials: LoginInput & { rememberMe?: boolean }) => Promise<SafeUser>;
   logout: () => void;
   quickChefLogin: (restaurantId: string) => void;
   quickWaiterLogin: (restaurantId: string) => void;
@@ -24,7 +24,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const storedToken = localStorage.getItem('qr_staff_token');
+    const storedToken =
+      localStorage.getItem('qr_staff_token') ||
+      (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('qr_staff_token') : null);
 
     if (!storedToken) {
       setIsLoading(false);
@@ -95,6 +97,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => {
         localStorage.removeItem('qr_staff_token');
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.removeItem('qr_staff_token');
+        }
         setToken(null);
         setUser(null);
         if (typeof document !== 'undefined') {
@@ -107,21 +112,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
   }, []);
 
-  const login = async (credentials: LoginInput) => {
-    const data = await apiClient.post<{ user: SafeUser; accessToken: string }>('/api/auth/login', credentials);
+  const login = async (credentials: LoginInput & { rememberMe?: boolean }): Promise<SafeUser> => {
+    const { rememberMe = true, ...authCredentials } = credentials;
+    const data = await apiClient.post<{ user: SafeUser; accessToken: string }>(
+      '/api/auth/login',
+      authCredentials
+    );
     setToken(data.accessToken);
     setUser(data.user);
-    localStorage.setItem('qr_staff_token', data.accessToken);
-    if (typeof document !== 'undefined') {
-      document.cookie = `qr_staff_token=${data.accessToken}; path=/; max-age=86400; SameSite=Lax`;
-      document.cookie = `qr_staff_role=${data.user.role}; path=/; max-age=86400; SameSite=Lax`;
+
+    if (rememberMe) {
+      localStorage.setItem('qr_staff_token', data.accessToken);
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.removeItem('qr_staff_token');
+      }
+    } else {
+      localStorage.removeItem('qr_staff_token');
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem('qr_staff_token', data.accessToken);
+      }
     }
+
+    if (typeof document !== 'undefined') {
+      const isHttps = window.location.protocol === 'https:';
+      const secureFlag = isHttps ? '; Secure' : '';
+      const maxAgeAttr = rememberMe ? '; max-age=86400' : '';
+      document.cookie = `qr_staff_token=${data.accessToken}; path=/${maxAgeAttr}; SameSite=Lax${secureFlag}`;
+      document.cookie = `qr_staff_role=${data.user.role}; path=/${maxAgeAttr}; SameSite=Lax${secureFlag}`;
+    }
+
+    return data.user;
   };
 
   const logout = () => {
     setToken(null);
     setUser(null);
     localStorage.removeItem('qr_staff_token');
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem('qr_staff_token');
+    }
     if (typeof document !== 'undefined') {
       document.cookie = 'qr_staff_token=; path=/; max-age=0';
       document.cookie = 'qr_staff_role=; path=/; max-age=0';

@@ -79,7 +79,7 @@ export default function FoodDetailsPage() {
     // Attempt to fetch dedicated AR asset metadata if available
     try {
       const asset = await getArAssetForItem(itemId);
-      if (asset) {
+      if (asset && !asset.modelUrl?.includes('braised_lamb_shank.glb')) {
         setArAsset(asset);
       }
     } catch (err) {
@@ -243,7 +243,7 @@ export default function FoodDetailsPage() {
     );
   }
 
-  const activeAr: ArAssetData | null =
+  const candidateAr: ArAssetData | null =
     arAsset ||
     ((item as any)?.arAsset as ArAssetData) ||
     (item.hasAr && item.modelUrl
@@ -260,6 +260,12 @@ export default function FoodDetailsPage() {
           status: 'ACTIVE',
         }
       : null);
+
+  // Do not display the multi-dish Food Table Diorama as a single-dish Lamb Shank 3D model
+  const activeAr: ArAssetData | null =
+    candidateAr && !candidateAr.modelUrl?.includes('braised_lamb_shank.glb')
+      ? candidateAr
+      : null;
 
   return (
     <CustomerLayout>

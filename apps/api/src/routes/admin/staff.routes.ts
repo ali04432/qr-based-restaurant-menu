@@ -144,13 +144,30 @@ router.post(
         return next(new AppError('Restaurant ID is required', 400, 'VALIDATION_ERROR'));
       }
 
-      // Security: Only SUPER_ADMIN can create SUPER_ADMIN accounts
-      if (parsed.data.role === UserRole.SUPER_ADMIN && req.user?.role !== UserRole.SUPER_ADMIN) {
-        return next(new AppError('Only Super Admin can assign the Super Admin role.', 403, 'FORBIDDEN'));
+      // Security: Only SUPER_ADMIN can create SUPER_ADMIN accounts, and at most one may exist
+      if (parsed.data.role === UserRole.SUPER_ADMIN) {
+        if (req.user?.role !== UserRole.SUPER_ADMIN) {
+          return next(new AppError('Only Super Admin can assign the Super Admin role.', 403, 'FORBIDDEN'));
+        }
+        const existingSuperAdmin = await prisma.user.findFirst({
+          where: { role: 'SUPER_ADMIN' },
+          select: { id: true },
+        });
+        if (existingSuperAdmin) {
+          return next(
+            new AppError(
+              'Only one authorized Super Admin account is permitted on the platform.',
+              409,
+              'SUPER_ADMIN_EXISTS'
+            )
+          );
+        }
       }
 
+      const normalizedEmail = parsed.data.email.trim().toLowerCase();
+
       // Check email uniqueness
-      const existing = await prisma.user.findUnique({ where: { email: parsed.data.email } });
+      const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
       if (existing) {
         return next(new AppError('A user with this email address already exists.', 409, 'EMAIL_EXISTS'));
       }
@@ -161,7 +178,7 @@ router.post(
         data: {
           restaurantId,
           name: parsed.data.name,
-          email: parsed.data.email,
+          email: normalizedEmail,
           passwordHash,
           role: parsed.data.role,
           salary: parsed.data.salary,
@@ -226,9 +243,24 @@ router.patch(
         return next(new AppError('You cannot change your own role.', 403, 'SELF_ROLE_CHANGE_BLOCKED'));
       }
 
-      // Security: Only SUPER_ADMIN can assign the SUPER_ADMIN role
-      if (parsed.data.role === UserRole.SUPER_ADMIN && req.user?.role !== UserRole.SUPER_ADMIN) {
-        return next(new AppError('Only Super Admin can promote a user to Super Admin.', 403, 'FORBIDDEN'));
+      // Security: Only SUPER_ADMIN can assign the SUPER_ADMIN role, and at most one may exist
+      if (parsed.data.role === UserRole.SUPER_ADMIN && staff.role !== 'SUPER_ADMIN') {
+        if (req.user?.role !== UserRole.SUPER_ADMIN) {
+          return next(new AppError('Only Super Admin can promote a user to Super Admin.', 403, 'FORBIDDEN'));
+        }
+        const existingSuperAdmin = await prisma.user.findFirst({
+          where: { role: 'SUPER_ADMIN' },
+          select: { id: true },
+        });
+        if (existingSuperAdmin) {
+          return next(
+            new AppError(
+              'Only one authorized Super Admin account is permitted on the platform.',
+              409,
+              'SUPER_ADMIN_EXISTS'
+            )
+          );
+        }
       }
 
       let passwordHash: string | undefined = undefined;

@@ -70,6 +70,7 @@ export default function FoodCustomizationModal({
           const defaultOpt = options.find((o) => o.isDefault) || options[0];
           if (defaultOpt) {
             newMap.set(defaultOpt.id, {
+              modifierGroupId: group.id,
               optionId: defaultOpt.id,
               action: "SELECT",
               quantity: 1,
@@ -103,6 +104,7 @@ export default function FoodCustomizationModal({
         // Customer wants to remove the included ingredient
         if (option.isRemovable) {
           next.set(option.id, {
+            modifierGroupId: group.id,
             optionId: option.id,
             action: "REMOVE",
             quantity: 1,
@@ -127,6 +129,7 @@ export default function FoodCustomizationModal({
       });
 
       next.set(option.id, {
+        modifierGroupId: group.id,
         optionId: option.id,
         action: "SELECT",
         quantity: 1,
@@ -158,6 +161,7 @@ export default function FoodCustomizationModal({
 
         const action = group.groupType === "CHOICE" || group.groupType === "VARIANT" ? "SELECT" : "ADD";
         next.set(option.id, {
+          modifierGroupId: group.id,
           optionId: option.id,
           action,
           quantity: 1,
@@ -183,8 +187,9 @@ export default function FoodCustomizationModal({
       (m) => groupOptions.has(m.optionId) && m.action !== "REMOVE"
     );
 
-    if (isRequired && currentSelections.length < Math.max(1, min)) {
-      validationErrors.push(`Please select at least ${Math.max(1, min)} option for "${group.name}".`);
+    const effectiveMin = isRequired ? Math.max(1, min) : min;
+    if (effectiveMin > 0 && currentSelections.length < effectiveMin) {
+      validationErrors.push(`Please select at least ${effectiveMin} option for "${group.name}".`);
     } else if (max > 0 && currentSelections.length > max) {
       validationErrors.push(`You can select at most ${max} option(s) for "${group.name}".`);
     }

@@ -35,9 +35,18 @@ export function CheckoutModal({ onClose }: CheckoutModalProps) {
         items: items.map(i => ({
           menuItemId: i.menuItem.id,
           name: i.menuItem.name,
-          price: i.menuItem.price,
+          price: i.unitPrice || i.menuItem.price,
           quantity: i.quantity,
-          specialInstructions: i.specialInstructions
+          specialInstructions: i.specialInstructions,
+          modifiers:
+            i.selectedModifiers && i.selectedModifiers.length > 0
+              ? i.selectedModifiers.map((m) => ({
+                  optionId: m.optionId,
+                  ...(m.modifierGroupId && { modifierGroupId: m.modifierGroupId }),
+                  action: m.action,
+                  quantity: m.quantity || 1,
+                }))
+              : undefined,
         })),
         paymentMethod: 'ONLINE'
       });

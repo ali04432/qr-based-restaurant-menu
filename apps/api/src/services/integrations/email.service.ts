@@ -116,7 +116,7 @@ export class EmailService {
         details: {
           recipient: payload.to,
           subject: payload.subject,
-          from: config?.fromEmail || 'receipts@silversapoon.com',
+          from: config?.fromEmail || 'receipts@tabletap.com',
           timestamp: new Date().toISOString(),
         },
       };

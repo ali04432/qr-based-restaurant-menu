@@ -10,11 +10,12 @@ export function BottomInfoBar() {
 
         {/* Brand */}
         <div className="col-span-1 md:col-span-1 flex flex-col items-center md:items-start">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D6A84F]/20 to-transparent border border-[#D6A84F]/40 flex items-center justify-center font-black text-[#D6A84F] text-lg shadow-[0_0_15px_rgba(214,168,79,0.2)]">
-              L
-            </div>
-            <span className="font-display font-bold text-[#F8FAFC] tracking-widest uppercase">LUMIÈRE</span>
+          <div className="mb-4">
+            <img
+              src="/images/tabletap-logo.png"
+              alt="TableTap logo"
+              className="h-12 w-auto object-contain max-w-[160px]"
+            />
           </div>
           <p className="text-xs text-[#A1A1AA] leading-relaxed">Redefining the fine dining experience with technology and taste.</p>
         </div>
@@ -37,7 +38,7 @@ export function BottomInfoBar() {
             <Phone className="w-3.5 h-3.5 text-[#D6A84F]" /> +1 (555) 123-4567
           </p>
           <p className="text-xs text-[#D6A84F] hover:underline cursor-pointer flex items-center justify-center md:justify-start gap-1.5">
-            <Mail className="w-3.5 h-3.5" /> reservations@lumiere.com
+            <Mail className="w-3.5 h-3.5" /> reservations@tabletap.com
           </p>
         </div>
 
@@ -56,7 +57,7 @@ export function BottomInfoBar() {
 
       <div className="max-w-7xl mx-auto mt-12 pt-6 border-t border-[#1D1F23] text-center">
         <p className="text-xs text-[#71717A]">
-          &copy; {new Date().getFullYear()} Lumière Restaurant. All rights reserved. Powered by QR Platform Phase 2.
+          &copy; {new Date().getFullYear()} TableTap. All rights reserved.
         </p>
       </div>
     </div>

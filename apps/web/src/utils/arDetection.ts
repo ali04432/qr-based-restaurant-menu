@@ -124,23 +124,12 @@ export function checkWebRtcSupport(): boolean {
 }
 
 /**
- * Check Apple Quick Look native AR support.
- * Checks both the official WebKit 'ar' relList test and iOS environment.
+ * Check Apple Quick Look support.
+ * Disabled intentionally: AR is restricted to supported Android devices only.
+ * iPhone/iOS devices use the full interactive 3D GLB viewer without AR.
  */
-export function checkQuickLookSupport(isIOS: boolean): boolean {
-  if (typeof document === 'undefined') return false;
-  if (!isIOS) return false;
-
-  try {
-    const anchor = document.createElement('a');
-    if (anchor.relList && typeof anchor.relList.supports === 'function') {
-      return anchor.relList.supports('ar');
-    }
-    // Safari on iOS 12+ supports Quick Look by default
-    return isIOS;
-  } catch {
-    return isIOS;
-  }
+export function checkQuickLookSupport(_isIOS: boolean): boolean {
+  return false;
 }
 
 /**
@@ -199,8 +188,10 @@ export async function checkWebXrArSupport(): Promise<boolean> {
 }
 
 /**
- * Comprehensive cross-platform AR evaluation.
- * Inspects all hardware and software layers to determine the best AR experience.
+ * Comprehensive cross-platform 3D/AR capability evaluation.
+ * - Android: Interactive 3D viewer + Android-only AR (Scene Viewer / WebXR) using the original GLB.
+ * - iPhone / iOS: Full interactive 3D GLB viewer, NO AR.
+ * - Desktop: Full interactive 3D GLB viewer, NO AR button or QR fallback.
  */
 export async function detectArCapabilities(options?: {
   modelUrl?: string;
@@ -209,56 +200,40 @@ export async function detectArCapabilities(options?: {
   const platform = getPlatformDetails();
   const { webgl, webgl2 } = checkWebGLSupport();
   const webrtc = checkWebRtcSupport();
-  const quickLookSupported = checkQuickLookSupport(platform.isIOS);
   const cameraPermission = await queryCameraPermission();
   const cameraAvailable = await checkCameraAvailability();
-  const webxrAr = await checkWebXrArSupport();
+  const webxrAr = platform.isAndroid ? await checkWebXrArSupport() : false;
 
-  // Scene Viewer is available on Android with Google Chrome / Google Play Services
+  // Android-only AR: Scene Viewer or WebXR using the exact same original GLB
   const sceneViewer = platform.isAndroid && Boolean(options?.modelUrl);
-
-  // Marker AR requires WebGL and Camera (WebRTC)
-  const markerAr = webgl && webrtc && (cameraAvailable || platform.isMobile);
+  const androidArSupported = platform.isAndroid && (sceneViewer || webxrAr);
 
   const availableModes: ArMode[] = [];
 
-  if (platform.isAndroid && (sceneViewer || webxrAr)) {
+  if (androidArSupported) {
     availableModes.push('scene-viewer');
   }
 
-  if (platform.isIOS && quickLookSupported && options?.iosModelUrl) {
-    availableModes.push('quick-look');
-  }
-
-  if (markerAr) {
-    availableModes.push('marker-webar');
-  }
-
-  // Always have 3D interactive viewer as baseline fallback
+  // Interactive 3D GLB viewer is enabled across iPhone, Android, and Desktop
   if (webgl) {
     availableModes.push('3d-fallback');
   }
 
-  // Priority selection:
-  // 1. Android Scene Viewer (if Android and supported)
-  // 2. Apple Quick Look (if iOS and USDZ available)
-  // 3. Marker-based WebAR (if camera + WebGL available)
-  // 4. 3D interactive viewer fallback
   let recommendedMode: ArMode = '3d-fallback';
   let reason = '';
 
-  if (platform.isAndroid && (sceneViewer || webxrAr)) {
+  if (androidArSupported) {
     recommendedMode = 'scene-viewer';
-    reason = 'Android device detected with native Scene Viewer / WebXR support.';
-  } else if (platform.isIOS && quickLookSupported && options?.iosModelUrl) {
-    recommendedMode = 'quick-look';
-    reason = 'iOS device detected with native Apple Quick Look (USDZ) support.';
-  } else if (markerAr) {
-    recommendedMode = 'marker-webar';
-    reason = 'Device supports in-browser camera and WebGL for Marker-based WebAR.';
+    reason = 'Android device detected with GLB AR support (Scene Viewer / WebXR).';
+  } else if (platform.isIOS) {
+    recommendedMode = '3d-fallback';
+    reason = 'iOS device detected — interactive 3D GLB viewer enabled (AR is Android-only).';
+  } else if (platform.isAndroid) {
+    recommendedMode = '3d-fallback';
+    reason = 'Android AR unavailable for this asset; interactive 3D GLB viewer enabled.';
   } else {
     recommendedMode = '3d-fallback';
-    reason = 'Native AR and camera access are unavailable; falling back to 360° 3D viewer.';
+    reason = 'Desktop browser detected — interactive 3D GLB viewer enabled (AR is Android-only).';
   }
 
   const capabilities: ArCapabilities = {
@@ -267,10 +242,10 @@ export async function detectArCapabilities(options?: {
     webrtc,
     cameraAvailable,
     cameraPermission,
-    quickLook: quickLookSupported && Boolean(options?.iosModelUrl),
+    quickLook: false,
     sceneViewer,
     webxrAr,
-    markerAr,
+    markerAr: false,
   };
 
   return {

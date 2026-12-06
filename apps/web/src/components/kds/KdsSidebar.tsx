@@ -51,14 +51,15 @@ export function KdsSidebar({ activeTab, onTabChange, kdsTheme = 'dark' }: KdsSid
     >
       {/* Brand Header */}
       <div className="p-6 pb-8">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-500 border border-amber-500/20">
-            <ChefHat className="w-5 h-5" strokeWidth={1.5} />
-          </div>
-          <div>
-            <h2 className={`text-lg font-bold leading-tight ${titleColor}`}>LUMIÈRE</h2>
-            <p className="text-[10px] text-amber-500 uppercase tracking-wider font-semibold">Kitchen Display System</p>
-          </div>
+        <div>
+          <img
+            src="/images/tabletap-logo.png"
+            alt="TableTap logo"
+            className="h-10 w-auto object-contain max-w-[150px]"
+          />
+          <p className="text-[10px] text-amber-500 uppercase tracking-wider font-semibold mt-1.5">
+            Kitchen Display System
+          </p>
         </div>
       </div>
 
@@ -121,14 +122,6 @@ export function KdsSidebar({ activeTab, onTabChange, kdsTheme = 'dark' }: KdsSid
           >
             <LogOut className="w-4 h-4" strokeWidth={1.5} />
           </button>
-        </div>
-        {/* TableTap Platform Footer */}
-        <div className="pt-1 flex items-center justify-center opacity-75">
-          <img
-            src="/images/tabletap-logo.png"
-            alt="TableTap"
-            className="h-6 w-auto object-contain max-w-[120px]"
-          />
         </div>
       </div>
     </aside>
