@@ -1048,6 +1048,13 @@ async function runRouteIntegrationTests() {
             .filter((o) => (!where?.restaurantId || o.restaurantId === where.restaurantId) && (!statuses || statuses.includes(o.status)))
             .map((o) => hydrateOrder(o, Boolean(include?.items?.include?.modifiers)));
         },
+        count: async ({ where }: any) => {
+          const statuses: string[] | undefined = where?.status?.in;
+          return storedOrders.filter((o) =>
+            (!where?.restaurantId || o.restaurantId === where.restaurantId) &&
+            (!statuses || statuses.includes(o.status))
+          ).length;
+        },
         update: async ({ where, data, include }: any) => {
           const o = storedOrders.find((x) => x.id === where.id);
           Object.assign(o, data, { updatedAt: new Date() });
